@@ -69,7 +69,7 @@ OAuth2 인증 완료 후 Provider로부터의 콜백을 처리하고, 프론트�
 5. 시스템이 세션과 JWT 토큰을 생성합니다.
 6. 시스템이 토큰을 Redis `browser:token-handoff:{userSessionId}` 에 60초 동안 맡깁니다(URL 에 싣지 않는다).
 7. 시스템이 브라우저 세션 ID 를 바꾸고(세션 고정 방지) 그 세션에 사용자를 로그인시킵니다.
-8. 시스템이 쿼리 없이 `/demo/auth/callback` 으로 리다이렉트합니다.
+8. 시스템이 토큰 쿼리 없이 결과 페이지(`oauth2.social-callback-page-url`, 기본 `/demo/auth/callback` — 아래 `/demo/auth/callback` 은 이 페이지다)로 리다이렉트합니다.
 9. 페이지가 세션 쿠키와 CSRF 헤더로 `POST /auth/session/token` 을 한 번 호출해 토큰을 받습니다(`GETDEL` — 두 번째는 401).
 
 ### 대안 흐름
@@ -86,7 +86,7 @@ OAuth2 인증 완료 후 Provider로부터의 콜백을 처리하고, 프론트�
 - Query: `error_description` (선택) - 에러 설명
 
 ### 출력
-- 성공: `/demo/auth/callback` 로 리다이렉트(쿼리 없음, 토큰은 `POST /auth/session/token` 으로)
+- 성공: 결과 페이지(기본 `/demo/auth/callback`)로 리다이렉트(토큰 쿼리 없음, 토큰은 `POST /auth/session/token` 으로)
 - 실패: `/demo/auth/callback?error=...&error_description=...` 로 리다이렉트
 
 ---
@@ -312,7 +312,7 @@ Browser                         Backend                          Provider
    |                               |-- find user · create session · JWT
    |                               |-- 토큰 → Redis browser:token-handoff:{userSessionId} (60초)
    |                               |-- 세션 ID 교체 + SecurityContext 저장
-   |<-- 302 /demo/auth/callback ---|   (쿼리 없음 — 토큰은 URL 에 없다)
+   |<-- 302 /demo/auth/callback ---|   (토큰 쿼리 없음 — 토큰은 URL 에 없다)
    |-- POST /auth/session/token (쿠키 + CSRF 헤더) ->|               |
    |                               |-- GETDEL handoff                |
    |<-- 200 {accessToken, refreshToken} (한 번만) ---|               |

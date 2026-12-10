@@ -30,6 +30,7 @@ import org.springframework.security.web.util.matcher.AnyRequestMatcher
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import org.springframework.web.util.UriComponentsBuilder
 
 @Configuration
 @EnableWebSecurity
@@ -42,6 +43,7 @@ class SecurityConfiguration(
     private val customPermissionEvaluator: CustomPermissionEvaluator,
     private val auditProperties: AuditProperties,
     private val authBizService: AuthBizService,
+    private val oAuth2Properties: OAuth2Properties,
 ) {
     /**
      * 감사 주체를 채우는 필터.
@@ -81,11 +83,21 @@ class SecurityConfiguration(
      * 대기 중인 authorize URL·2단계 challenge 토큰(문자열)뿐이다 — 요청 캐시를 끄는 이유다. 1회 소비 값(state·토큰 교환)은 세션이 아니라 Redis `GETDEL` 로 다룬다.
      * CORS 는 끈다: 쿠키를 싣는 경로를 교차 출처에 열지 않는다.
      */
+
+    /**
+     * `oauth2.social-callback-page-url` 이 이 서버의 경로(`/` 로 시작)면 그 경로 — 브라우저 체인에 넣는다. 절대 URL 은 다른 서버(같은 출처
+     * 프록시 뒤 SPA 등)가 렌더링하는 페이지라 이 서버의 체인이 다루지 않는다.
+     */
+    private fun socialCallbackPagePath(): String? =
+        oAuth2Properties.socialCallbackPageUrl
+            .takeIf { it.startsWith("/") && !it.startsWith("//") }
+            ?.let { UriComponentsBuilder.fromUriString(it).build().path }
+
     @Bean
     @Order(1)
     fun browserSecurityFilterChain(http: HttpSecurity): SecurityFilterChain =
         http
-            .securityMatcher(*BrowserSecurityPaths.PATHS)
+            .securityMatcher(*(BrowserSecurityPaths.PATHS + listOfNotNull(socialCallbackPagePath())).distinct().toTypedArray())
             .cors { it.disable() }
             .csrf { it.csrfTokenRepository(HttpSessionCsrfTokenRepository()) }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED) }
@@ -97,6 +109,8 @@ class SecurityConfiguration(
                         BrowserSecurityPaths.SOCIAL_AUTHORIZE,
                         BrowserSecurityPaths.SOCIAL_CALLBACK,
                         BrowserSecurityPaths.DEMO_CALLBACK,
+                        // 설정한 소셜 결과 페이지 — 이 서버가 렌더링하는 경로면 데모 페이지와 같은 취급(세션 CSRF 토큰을 받아 토큰 교환을 부른다)
+                        socialCallbackPagePath() ?: BrowserSecurityPaths.DEMO_CALLBACK,
                         BrowserSecurityPaths.OAUTH2_AUTHORIZE,
                         BrowserSecurityPaths.OAUTH2_LOGIN,
                         // 2단계 화면 — 진행 근거는 세션의 challenge 토큰과 Redis challenge 뿐이다(로그인 전 상태)

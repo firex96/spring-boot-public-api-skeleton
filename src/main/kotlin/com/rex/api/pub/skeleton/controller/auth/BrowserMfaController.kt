@@ -1,5 +1,6 @@
 package com.rex.api.pub.skeleton.controller.auth
 
+import com.rex.api.pub.skeleton.config.security.OAuth2Properties
 import com.rex.api.pub.skeleton.config.security.browser.AuthorizationRequestStore
 import com.rex.api.pub.skeleton.config.security.browser.BrowserSecurityPaths
 import com.rex.api.pub.skeleton.config.security.browser.BrowserSessionAuthenticator
@@ -28,7 +29,7 @@ import org.springframework.web.bind.annotation.RequestParam
  * 브라우저 2단계 화면 — 인가 서버 로그인 화면·소셜 콜백이 2차 인증 대상을 여기로 보낸다(브라우저 체인, CSRF).
  *
  * 세션에는 challenge 토큰만 있고 로그인 상태가 아니다. 통과하면 그때 세션을 발급하고 브라우저 세션에 로그인시킨 뒤,
- * 인가 서버 출처는 기다리던 authorize 로, 소셜 출처는 데모 콜백(토큰 교환 페이지)으로 보낸다.
+ * 인가 서버 출처는 기다리던 authorize 로, 소셜 출처는 결과 페이지(`oauth2.social-callback-page-url`, 토큰 교환 페이지)로 보낸다.
  */
 @Tag(name = "Auth", description = "인증 API")
 @Controller
@@ -39,6 +40,7 @@ class BrowserMfaController(
     private val browserSessionAuthenticator: BrowserSessionAuthenticator,
     private val authorizationRequestStore: AuthorizationRequestStore,
     private val clientIpResolver: ClientIpResolver,
+    private val oAuth2Properties: OAuth2Properties,
 ) {
     @Operation(summary = "2단계 화면", description = "기다리는 challenge 가 없거나 만료됐으면 로그인 화면으로")
     @GetMapping
@@ -77,7 +79,7 @@ class BrowserMfaController(
         browserSessionAuthenticator.signIn(request, response, result.principal)
         return "redirect:" +
             when (result.origin) {
-                MfaOrigin.SOCIAL_BROWSER -> BrowserSecurityPaths.DEMO_CALLBACK
+                MfaOrigin.SOCIAL_BROWSER -> oAuth2Properties.socialCallbackPageUrl
                 else -> authorizationRequestStore.take(request) ?: "${BrowserSecurityPaths.OAUTH2_LOGIN}?success"
             }
     }

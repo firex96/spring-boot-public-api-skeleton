@@ -116,7 +116,7 @@ class SocialAuthControllerTest(
             When("state 가 맞고 error·error_description 에 &·#·공백이 섞여 오면") {
                 every { socialAuthMappingService.consumeState(SocialProvider.GOOGLE, any(), "issued") } returns true
 
-                Then("데모 콜백으로 302 하되 값 하나에 인코딩 한 번 — 구분자로 새지 않는다") {
+                Then("결과 페이지(기본값 데모 콜백)로 302 하되 값 하나에 인코딩 한 번 — 구분자로 새지 않는다") {
                     mockMvc.get("/auth/oauth2/google/callback") {
                         param("state", "issued")
                         param("error", "access denied")

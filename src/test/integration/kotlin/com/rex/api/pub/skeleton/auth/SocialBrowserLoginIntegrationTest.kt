@@ -44,6 +44,9 @@ import java.net.http.HttpResponse
 import java.nio.charset.StandardCharsets
 import java.util.UUID
 
+/** 이 스펙이 설정하는 결과 페이지 — 데모 페이지 경로라 세션 토큰 교환까지 그대로 돈다. */
+private const val CALLBACK_PAGE = "/demo/auth/callback?from=social"
+
 /**
  * 브라우저 소셜 로그인 흐름 — 실제 `SecurityConfiguration`(브라우저 체인)·Spring Session·Redis(클러스터) 를 지난다.
  *
@@ -58,7 +61,13 @@ import java.util.UUID
 @ActiveProfiles("testcontainers")
 @ContextConfiguration(initializers = [TestcontainersConfiguration.Initializer::class])
 // 로그인 보호(계정 잠금)를 켠다 — testcontainers 프로필은 꺼 두고, 꺼진 상태의 isUserLocked 는 항상 false 다. IP 차단은 꺼 둔 채로 둔다
-@TestPropertySource(properties = ["security.login-protection.enable-brute-force-protection=true"])
+// 결과 페이지를 기본값이 아닌 값으로 둔다 — 컨트롤러가 상수가 아니라 설정 키로 보내는지 성공·2차 인증 완료·실패 모두에서 본다(데모 페이지라 세션 토큰 교환도 그대로 돈다)
+@TestPropertySource(
+    properties = [
+        "security.login-protection.enable-brute-force-protection=true",
+        "oauth2.social-callback-page-url=$CALLBACK_PAGE",
+    ],
+)
 class SocialBrowserLoginIntegrationTest(
     @LocalServerPort private val port: Int,
     private val userEntityService: UserEntityService,
@@ -124,18 +133,18 @@ class SocialBrowserLoginIntegrationTest(
     private fun postSessionToken(cookie: String?, csrf: Pair<String, String>?): HttpResponse<String> =
         post("/auth/session/token", cookie, csrf?.let { mapOf(it.first to it.second) } ?: emptyMap())
 
-    /** 콜백 성공 응답 — Location 이 정확히 데모 콜백이고 토큰이 URL 에 없다. */
+    /** 콜백 성공 응답 — Location 이 정확히 설정한 결과 페이지이고 토큰이 URL 에 없다. */
     private fun assertNoTokenInLocation(response: HttpResponse<*>) {
         response.statusCode() shouldBe 302
-        response.location() shouldBe "/demo/auth/callback"
+        response.location() shouldBe CALLBACK_PAGE
         response.location() shouldNotContain "access_token"
         response.location() shouldNotContain "refresh_token"
     }
 
-    /** 실패 콜백의 공통 단언 — 기대한 `error` 와 고정 문장으로 데모 콜백에 302 하고, 로그인도 2차 인증 대기도 만들지 않는다. */
+    /** 실패 콜백의 공통 단언 — 기대한 `error` 와 고정 문장으로 결과 페이지에 302 하고, 로그인도 2차 인증 대기도 만들지 않는다. */
     private fun assertFailureRedirect(cookie: String, response: HttpResponse<String>, error: String, description: String) {
         response.statusCode() shouldBe 302
-        response.location() shouldBe "/demo/auth/callback?error=$error&error_description=${URLEncoder.encode(description, StandardCharsets.UTF_8)}"
+        response.location() shouldBe "$CALLBACK_PAGE&error=$error&error_description=${URLEncoder.encode(description, StandardCharsets.UTF_8)}"
         val session = sessionCookie(response) ?: cookie
         postSessionToken(session, csrfOf(session)).statusCode() shouldBe 401
         // 2차 인증 대기가 없으면 2단계 화면은 로그인 화면으로 돌려보낸다
@@ -236,7 +245,7 @@ class SocialBrowserLoginIntegrationTest(
             it("쿠키 없이 같은 state 로 오면 invalid_state 다") {
                 val (_, state) = startAuthorization()
 
-                callbackWithState(null, "google", state).location() shouldStartWith "/demo/auth/callback?error=invalid_state"
+                callbackWithState(null, "google", state).location() shouldStartWith "$CALLBACK_PAGE&error=invalid_state"
                 verify(exactly = 0) { googleClient.getAccessToken(any(), any()) }
             }
 
@@ -244,20 +253,20 @@ class SocialBrowserLoginIntegrationTest(
                 val (cookie, state) = startAuthorization()
                 callbackWithState(cookie, "google", state)
 
-                callbackWithState(cookie, "google", state).location() shouldStartWith "/demo/auth/callback?error=invalid_state"
+                callbackWithState(cookie, "google", state).location() shouldStartWith "$CALLBACK_PAGE&error=invalid_state"
                 verify(exactly = 1) { googleClient.getAccessToken(any(), any()) }
             }
 
             it("다른 provider 콜백에 그 state 를 쓰면 invalid_state 다") {
                 val (cookie, state) = startAuthorization()
 
-                callbackWithState(cookie, "naver", state).location() shouldStartWith "/demo/auth/callback?error=invalid_state"
+                callbackWithState(cookie, "naver", state).location() shouldStartWith "$CALLBACK_PAGE&error=invalid_state"
             }
 
             it("state 없이 provider 오류만 오면 invalid_state 다") {
                 val (cookie, _) = startAuthorization()
 
-                get("/auth/oauth2/google/callback?error=access_denied", cookie).location() shouldStartWith "/demo/auth/callback?error=invalid_state"
+                get("/auth/oauth2/google/callback?error=access_denied", cookie).location() shouldStartWith "$CALLBACK_PAGE&error=invalid_state"
             }
 
             it("같은 쿠키·state 로 콜백 8개를 동시에 보내면 state 통과는 exactly one") {
@@ -269,12 +278,12 @@ class SocialBrowserLoginIntegrationTest(
                     }
 
                 verify(exactly = 1) { googleClient.getAccessToken(any(), any()) }
-                responses.count { it.location().startsWith("/demo/auth/callback?error=invalid_state") } shouldBe 7
+                responses.count { it.location().startsWith("$CALLBACK_PAGE&error=invalid_state") } shouldBe 7
             }
         }
 
         describe("콜백 토큰 교환") {
-            it("성공 콜백은 쿼리 없이 데모 콜백으로 302 하고 세션 ID 를 바꾼다") {
+            it("성공 콜백은 토큰 쿼리 없이 설정한 결과 페이지로 302 하고 세션 ID 를 바꾼다") {
                 val (cookie, state) = startAuthorization()
                 every { googleClient.getUserInfo(any()) } returns
                     SocialUserInfo(provider = SocialProvider.GOOGLE, providerId = LINKED_PROVIDER_ID, email = null, name = null, profileImage = null)
@@ -394,7 +403,7 @@ class SocialBrowserLoginIntegrationTest(
                 response.body() shouldNotContain "accessToken"
             }
 
-            it("브라우저 콜백은 로그인시키지 않고 /auth/mfa 로 보낸다 — 2단계 전 토큰 교환 401, 통과 뒤 데모 콜백·교환 200") {
+            it("브라우저 콜백은 로그인시키지 않고 /auth/mfa 로 보낸다 — 2단계 전 토큰 교환 401, 통과 뒤 결과 페이지·교환 200") {
                 val (cookie, state) = startAuthorization()
                 val callback = callbackWithState(cookie, "google", state)
                 callback.statusCode() shouldBe 302
@@ -409,7 +418,7 @@ class SocialBrowserLoginIntegrationTest(
                 val csrf = Regex("""name="_csrf"\s+value="([^"]+)"""").find(page.body()).shouldNotBeNull().groupValues[1]
                 val submitted = postForm("/auth/mfa", pendingCookie, mapOf("method" to "totp", "code" to mfaCodes.next(), "_csrf" to csrf))
                 submitted.statusCode() shouldBe 302
-                submitted.location() shouldBe "/demo/auth/callback"
+                submitted.location() shouldBe CALLBACK_PAGE
                 val signedIn = sessionCookie(submitted) ?: pendingCookie
 
                 postSessionToken(signedIn, csrfOf(signedIn)).statusCode() shouldBe 200

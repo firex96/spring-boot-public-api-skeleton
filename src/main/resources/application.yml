@@ -179,6 +179,7 @@ oidc:
 # OAuth2 소셜 로그인 — provider 블록이 없으면 비활성(OAuth2Properties 는 nullable). 켤 provider 만 주석을 푼다.
 oauth2:
   redirect-base-url: ${oauth2-redirect-base-url}
+  # social-callback-page-url: /demo/auth/callback # 소셜 로그인 결과 페이지(이 값이 기본값) — 파생 프로젝트는 자기 화면으로 바꾼다
   # naver:
   #   client-id: ${naver-client-id}
   #   client-secret: ${naver-client-secret}

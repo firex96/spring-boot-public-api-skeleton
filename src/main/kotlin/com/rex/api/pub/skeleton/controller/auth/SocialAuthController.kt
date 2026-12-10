@@ -1,6 +1,7 @@
 package com.rex.api.pub.skeleton.controller.auth
 
 import com.rex.api.pub.skeleton.config.security.AuthenticatedUser
+import com.rex.api.pub.skeleton.config.security.OAuth2Properties
 import com.rex.api.pub.skeleton.config.security.browser.BrowserSecurityPaths
 import com.rex.api.pub.skeleton.config.security.browser.BrowserSessionAuthenticator
 import com.rex.api.pub.skeleton.config.security.browser.MfaPendingTokenStore
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.util.UriComponentsBuilder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -41,6 +43,7 @@ class SocialAuthController(
     private val clientIpResolver: ClientIpResolver,
     private val browserSessionAuthenticator: BrowserSessionAuthenticator,
     private val mfaPendingTokenStore: MfaPendingTokenStore,
+    private val oAuth2Properties: OAuth2Properties,
 ) {
     companion object {
         // 콜백의 로그인 처리 실패 — error_description 은 고정 문장이다(예외 메시지를 URL 에 싣지 않는다). 테스트가 참조한다
@@ -97,8 +100,8 @@ class SocialAuthController(
             return
         }
 
-        // 로그인 처리 — 토큰은 URL 에 싣지 않는다. 서버에 맡기고(교환 대기) 브라우저 세션에 로그인시킨 뒤 쿼리 없이 리다이렉트한다.
-        // 실패도 콜백 페이지로 보낸다 — try 는 로그인 처리만 감싸고, 세션 로그인·2차 인증 대기는 성공 결과에서만 만든다
+        // 로그인 처리 — 토큰은 URL 에 싣지 않는다. 서버에 맡기고(교환 대기) 브라우저 세션에 로그인시킨 뒤 결과 페이지로 토큰 쿼리 없이 리다이렉트한다.
+        // 실패도 결과 페이지로 보낸다 — try 는 로그인 처리만 감싸고, 세션 로그인·2차 인증 대기는 성공 결과에서만 만든다
         val outcome =
             try {
                 socialAuthMappingService.socialLoginForBrowser(
@@ -115,7 +118,7 @@ class SocialAuthController(
         when (outcome) {
             is BrowserLoginOutcomeModel.SignedIn -> {
                 browserSessionAuthenticator.signIn(httpRequest, httpResponse, outcome.principal)
-                httpResponse.sendRedirect(BrowserSecurityPaths.DEMO_CALLBACK)
+                httpResponse.sendRedirect(oAuth2Properties.socialCallbackPageUrl)
             }
             // 2차 인증 — 세션에는 challenge 토큰만 두고(로그인시키지 않는다) 세션 ID 를 바꿔 2단계 화면으로
             is BrowserLoginOutcomeModel.MfaRequired -> {
@@ -205,10 +208,17 @@ class SocialAuthController(
         redirectToCallbackError(response, error, description)
     }
 
-    /** 데모 콜백으로 오류 리다이렉트 — 값 하나에 인코딩 한 번(provider 가 준 &·#·공백이 쿼리 구분자로 새지 않게). */
+    /**
+     * 결과 페이지(`oauth2.social-callback-page-url`)로 오류 리다이렉트 — 값 하나에 인코딩 한 번(provider 가 준 &·#·공백이 쿼리 구분자로 새지 않게).
+     * 설정 URL 의 기존 쿼리·fragment 는 보존한다.
+     */
     private fun redirectToCallbackError(response: HttpServletResponse, error: String, description: String) {
-        val encodedError = URLEncoder.encode(error, StandardCharsets.UTF_8)
-        val encodedDescription = URLEncoder.encode(description, StandardCharsets.UTF_8)
-        response.sendRedirect("${BrowserSecurityPaths.DEMO_CALLBACK}?error=$encodedError&error_description=$encodedDescription")
+        val location =
+            UriComponentsBuilder.fromUriString(oAuth2Properties.socialCallbackPageUrl)
+                .queryParam("error", URLEncoder.encode(error, StandardCharsets.UTF_8))
+                .queryParam("error_description", URLEncoder.encode(description, StandardCharsets.UTF_8))
+                .build(true)
+                .toUriString()
+        response.sendRedirect(location)
     }
 }

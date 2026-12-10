@@ -1,8 +1,10 @@
 package com.rex.api.pub.skeleton.support
 
+import com.rex.api.pub.skeleton.config.security.OAuth2Properties
 import com.rex.api.pub.skeleton.service.auth.AuthBizService
 import com.rex.api.pub.skeleton.service.auth.JwtTokenBizService
 import io.mockk.mockk
+import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Primary
@@ -16,6 +18,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
  * @WebMvcTest에서 필요한 의존성 Bean들을 Mock으로 제공합니다.
  * JwtAuthenticationFilter, GlobalExceptionHandler 등이 요구하는 Bean들을 정의합니다.
  */
+// @WebMvcTest 는 SecurityConfiguration 의 @EnableConfigurationProperties 를 읽지 않는다 — OAuth2Properties 를 주입받는 컨트롤러가 기본값 빈을 받게 한다
+@EnableConfigurationProperties(OAuth2Properties::class)
 @TestConfiguration
 class ControllerTestConfiguration {
     @Bean

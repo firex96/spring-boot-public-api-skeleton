@@ -1570,7 +1570,7 @@ router.get('/oauth/callback', async (req, res) => {
 
 | 흐름 | 진입 | 토큰 전달 |
 |---|---|---|
-| 웹(브라우저) | `GET /auth/oauth2/{provider}/authorize` | 서버 콜백 → 고정 콜백 페이지 → `POST /auth/session/token` (세션 쿠키 + CSRF) |
+| 웹(브라우저) | `GET /auth/oauth2/{provider}/authorize` | 서버 콜백 → 결과 페이지(`oauth2.social-callback-page-url`) → `POST /auth/session/token` (세션 쿠키 + CSRF) |
 | 네이티브 앱 | 앱이 provider 인가 코드를 직접 받음 | `POST /auth/oauth2/{provider}/login` `{code}` → 200 토큰 또는 202 2차 인증 |
 
 ### Web Application 소셜 로그인
@@ -1581,23 +1581,23 @@ router.get('/oauth/callback', async (req, res) => {
 1. 브라우저 → GET /auth/oauth2/{provider}/authorize   (서버가 이 브라우저 세션에 묶인 state 를 만들고 provider 로 302)
 2. provider 로그인·동의
 3. provider → GET /auth/oauth2/{provider}/callback    (서버가 state 검증·코드 교환, 브라우저 세션 로그인)
-4. 서버 → 302 /demo/auth/callback                    (URL 에 토큰 없음)
-     - 실패 시: /demo/auth/callback?error=…&error_description=…
-     - 2차 인증이 켜진 계정: /auth/mfa (서버 화면에서 코드 입력) → 완료 후 /demo/auth/callback
+4. 서버 → 302 결과 페이지 — 설정 oauth2.social-callback-page-url, 기본값 /demo/auth/callback   (URL 에 토큰 없음)
+     - 실패 시: 결과 페이지에 error=…&error_description=… 쿼리를 더한다
+     - 2차 인증이 켜진 계정: /auth/mfa (서버 화면에서 코드 입력) → 완료 후 결과 페이지
 5. 콜백 페이지 → POST /auth/session/token             (SKELETON_SESSION 쿠키 + CSRF 헤더, 한 번만 성공)
      → 200 TokenResponseModel
 ```
 
 #### 제약 — React 앱에 그대로 붙지 않습니다
 
-- 4단계의 리다이렉트 대상은 서버 상수 `BrowserSecurityPaths.DEMO_CALLBACK` = `/demo/auth/callback` 으로 **고정**되어 있고, 그 경로는 스켈레톤의 Thymeleaf 데모 페이지(`templates/demo/auth/callback.html`)입니다.
+- 4단계의 리다이렉트 대상은 설정 `oauth2.social-callback-page-url` 이고 기본값 `/demo/auth/callback` 은 스켈레톤의 Thymeleaf 데모 페이지(`templates/demo/auth/callback.html`)입니다.
 - `/auth/oauth2/*/authorize`·`/callback`·`/auth/session/**` 는 브라우저 체인(세션 쿠키 + CSRF)이고 **CORS 가 꺼져 있습니다.** 다른 출처의 SPA 는 `POST /auth/session/token` 을 부를 수 없고, **같은 출처에서만** 동작합니다.
 - CSRF 토큰은 서버가 렌더링한 페이지에 심어 줍니다(데모 페이지는 `_csrf` 를 `data-token`·`data-header` 로 넣습니다). 이를 따로 조회하는 API 는 없습니다.
 
 그래서 React 앱에서 웹 소셜 로그인을 쓰려면 파생 프로젝트가 서버를 바꿔야 합니다.
 
 1. 앱과 API 를 같은 출처로 서비스합니다(리버스 프록시 등).
-2. 콜백 리다이렉트 대상(`DEMO_CALLBACK`)을 앱의 콜백 경로로 바꾸고, 그 페이지에 CSRF 토큰과 헤더 이름을 서버가 넣어 줍니다. 아래 예시는 `<meta name="_csrf">`·`<meta name="_csrf_header">` 로 받는다고 가정합니다.
+2. `oauth2.social-callback-page-url` 을 앱의 콜백 경로로 바꾸고(이 서버의 경로면 브라우저 체인이 그 경로를 자동으로 허용합니다), 그 페이지에 CSRF 토큰과 헤더 이름을 서버가 넣어 줍니다. 아래 예시는 `<meta name="_csrf">`·`<meta name="_csrf_header">` 로 받는다고 가정합니다.
 
 이 변경 없이 쓸 수 있는 것은 스켈레톤의 `/demo/auth/callback` 페이지뿐입니다. 다른 출처의 SPA 라면 [OAuth2 Client 연동](#oauth2-client-연동)처럼 앱 백엔드를 두는 구성을 검토합니다.
 

@@ -323,19 +323,21 @@ curl -X POST https://api.example.com/auth/logout \
 
 소셜 로그인 콜백 (리다이렉트)
 
-OAuth Provider로부터의 콜백을 처리합니다. state 를 먼저 소비하고, 성공하면 **토큰을 URL 에 싣지 않고** 서버에 60초 동안 맡긴 뒤(교환 대기) 브라우저 세션에 로그인시키고 쿼리 없이 리다이렉트합니다. 세션 ID 는 이때 바뀝니다(세션 고정 방지).
+OAuth Provider로부터의 콜백을 처리합니다. state 를 먼저 소비하고, 성공하면 **토큰을 URL 에 싣지 않고** 서버에 60초 동안 맡긴 뒤(교환 대기) 브라우저 세션에 로그인시키고 결과 페이지로 토큰 쿼리 없이 리다이렉트합니다. 세션 ID 는 이때 바뀝니다(세션 고정 방지).
 
 #### Query Parameters
 
 | 파라미터 | 타입 | 설명 |
 |---------|------|------|
 | code | string | Authorization Code |
-| state | string | `authorize` 가 이 브라우저 세션에 발급한 값. 세션·provider 가 다르거나, 만료되거나, 이미 쓰였으면 코드 교환 없이 `/demo/auth/callback?error=invalid_state` 로 302 한다 |
+| state | string | `authorize` 가 이 브라우저 세션에 발급한 값. 세션·provider 가 다르거나, 만료되거나, 이미 쓰였으면 코드 교환 없이 결과 페이지에 `error=invalid_state` 를 붙여 302 한다 |
 
 #### Response `302 Redirect`
 
-성공: `/demo/auth/callback` (쿼리 없음) — 페이지가 `POST /auth/session/token` 으로 토큰을 받는다
-실패: `/demo/auth/callback?error=...&error_description=...` — `invalid_state`·`missing_code`·provider 가 준 `error`, 로그인 처리 실패는 `social_account_not_linked`(미연동)·`login_failed`(계정 잠금·차단 IP·provider 통신 실패 등 4xx)·`server_error`(그 밖). `error_description` 은 이 세 코드에서 고정 문장이다
+결과 페이지는 `oauth2.social-callback-page-url`(기본 `/demo/auth/callback`)이다.
+
+성공: 결과 페이지 그대로(토큰 쿼리 없음) — 페이지가 `POST /auth/session/token` 으로 토큰을 받는다
+실패: 결과 페이지에 `error=...&error_description=...` 를 더한다 — `invalid_state`·`missing_code`·provider 가 준 `error`, 로그인 처리 실패는 `social_account_not_linked`(미연동)·`login_failed`(계정 잠금·차단 IP·provider 통신 실패 등 4xx)·`server_error`(그 밖). `error_description` 은 이 세 코드에서 고정 문장이다
 
 ---
 
