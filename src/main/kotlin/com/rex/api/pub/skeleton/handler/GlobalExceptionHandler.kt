@@ -216,11 +216,7 @@ class GlobalExceptionHandler {
         headers: HttpHeaders = HttpHeaders.EMPTY,
     ): ResponseEntity<ErrorResponseModel> {
         val serverError = errorCode.status >= 500
-        if (serverError) {
-            logger.error("{} {}", errorCode.divisionCode, ex.javaClass.simpleName, ex)
-        } else {
-            logger.warn("{} {}: {}", errorCode.divisionCode, ex.javaClass.simpleName, reason)
-        }
+        logger.logHandled(clientError = !serverError, errorCode.divisionCode, ex, reason)
         val body = ErrorResponseModel.of(errorCode, if (serverError) ErrorReason.forServerError(errorCode.status) else reason)
         return ResponseEntity(body, headers, HttpStatus.valueOf(errorCode.status))
     }

@@ -10,6 +10,8 @@ import com.rex.api.pub.skeleton.dto.auth.SocialLoginRequestDto
 import com.rex.api.pub.skeleton.enums.auth.SocialProvider
 import com.rex.api.pub.skeleton.exception.CodedException
 import com.rex.api.pub.skeleton.exception.auth.SocialAccountNotLinkedException
+import com.rex.api.pub.skeleton.handler.isClientBusinessError
+import com.rex.api.pub.skeleton.handler.logHandled
 import com.rex.api.pub.skeleton.model.auth.BrowserLoginOutcomeModel
 import com.rex.api.pub.skeleton.model.auth.SocialAccountModel
 import com.rex.api.pub.skeleton.service.mapping.SocialAuthMappingService
@@ -193,18 +195,14 @@ class SocialAuthController(
      * 401 로 감싸 [ERROR_LOGIN_FAILED] 가 된다. 4xx 는 warn(원인 코드만), 5xx 와 업무 예외가 아닌 예외는 error + 스택.
      */
     private fun redirectLoginFailure(response: HttpServletResponse, provider: SocialProvider, e: Exception) {
-        val clientError = e is CodedException && e.errorCode.status in 400..499
+        val clientError = e.isClientBusinessError()
         val (error, description) =
             when {
                 e is SocialAccountNotLinkedException -> ERROR_NOT_LINKED to DESCRIPTION_NOT_LINKED
                 clientError -> ERROR_LOGIN_FAILED to DESCRIPTION_LOGIN_FAILED
                 else -> ERROR_SERVER to DESCRIPTION_SERVER
             }
-        if (clientError) {
-            log.warn("소셜 로그인 콜백 실패: provider={}, error={}", provider, error)
-        } else {
-            log.error("소셜 로그인 콜백 처리 오류: provider={}", provider, e)
-        }
+        log.logHandled(clientError, "SOCIAL_CALLBACK:$provider", e, error)
         redirectToCallbackError(response, error, description)
     }
 
