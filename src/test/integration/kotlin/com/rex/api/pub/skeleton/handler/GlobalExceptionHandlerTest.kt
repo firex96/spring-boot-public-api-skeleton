@@ -1,10 +1,19 @@
 package com.rex.api.pub.skeleton.handler
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import com.rex.api.pub.skeleton.config.IntegrationTestConfiguration
 import com.rex.api.pub.skeleton.config.TestcontainersConfiguration
 import com.rex.api.pub.skeleton.enums.AccessDenial
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
+import org.slf4j.LoggerFactory
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
@@ -248,6 +257,61 @@ class GlobalExceptionHandlerTest(
                         .andExpect(status().isInternalServerError)
                         .andExpect(jsonPath("$.code").value("INTERNAL_SERVER_ERROR"))
                         .andExpect(jsonPath("$.reason").value(ErrorReason.SERVER_ERROR))
+                }
+            }
+
+            describe("4xx 경고 로그 — 응답 문장만 남긴다") {
+                // 예외 메시지에는 거부된 입력값이 들어간다(검증 실패의 rejected value, 형 변환 실패의 원래 문자열)
+                val marker = "LEAK-MARKER-" + "x".repeat(50)
+
+                /** [action] 동안 `GlobalExceptionHandler` 가 [level] 로 남긴 로그. */
+                fun captureLogs(level: Level, action: () -> Unit): List<ILoggingEvent> {
+                    val logger = LoggerFactory.getLogger(GlobalExceptionHandler::class.java) as Logger
+                    val appender = ListAppender<ILoggingEvent>().apply { start() }
+                    logger.addAppender(appender)
+                    try {
+                        action()
+                    } finally {
+                        logger.detachAppender(appender)
+                    }
+                    return appender.list.filter { it.level == level }
+                }
+
+                /** [action] 이 남긴 경고 로그가 한 건이고, 그 문장에 표식이 없고, 예외(스택)가 붙지 않았는지 본다. */
+                fun assertWarnLogOmitsMarker(action: () -> Unit) {
+                    val warnings = captureLogs(Level.WARN, action)
+                    warnings shouldHaveSize 1
+                    warnings.single().formattedMessage shouldNotContain marker
+                    warnings.single().throwableProxy.shouldBeNull()
+                }
+
+                it("검증 실패의 거부된 입력값이 경고 로그에 없다") {
+                    assertWarnLogOmitsMarker {
+                        mockMvc
+                            .perform(
+                                post("/test/exception/validate")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content("""{"user_name": "$marker", "user_email": "kim@example.com"}"""),
+                            ).andExpect(status().isBadRequest)
+                    }
+                }
+
+                it("형 변환 실패의 원래 문자열이 경고 로그에 없다") {
+                    assertWarnLogOmitsMarker {
+                        mockMvc
+                            .perform(get("/test/exception/type-mismatch/$marker"))
+                            .andExpect(status().isBadRequest)
+                    }
+                }
+
+                it("5xx 는 지금처럼 예외(스택)를 error 로그에 남긴다") {
+                    val errors =
+                        captureLogs(Level.ERROR) {
+                            mockMvc.perform(get("/test/exception/generic")).andExpect(status().isInternalServerError)
+                        }
+
+                    errors shouldHaveSize 1
+                    errors.single().throwableProxy.shouldNotBeNull()
                 }
             }
         }

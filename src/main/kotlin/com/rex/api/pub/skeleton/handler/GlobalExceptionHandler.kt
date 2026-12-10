@@ -35,7 +35,7 @@ import java.io.IOException
  *
  * - HTTP 상태는 언제나 응답에 실은 [ErrorCode] 의 status 다 — 본문 `status` 와 HTTP 상태가 갈리지 않게 상태를 정하는 곳을 [respond] 하나로 둔다.
  * - `reason` 에는 사용자에게 보여도 되는 문장만 싣는다. 업무 예외 4xx 는 예외 메시지, 그 밖은 [ErrorReason] 의 고정 문장(검증 실패는 필드별 검증 메시지)이다.
- *   원래 예외 메시지는 [respond] 가 로그에만 남긴다.
+ *   4xx 로그에도 그 문장만 남긴다 — 예외 메시지에는 거부된 입력값(검증 실패 값, 형 변환 실패 원문)이 들어간다. 5xx 는 [respond] 가 스택을 로그에 남긴다.
  * - 전용 핸들러가 없는 Spring 예외(`ErrorResponse` — 405·406·413·415·503 등)는 그 HTTP 상태와 그 상태의 코드([ErrorCode.fromStatus])로 응답한다.
  */
 @RestControllerAdvice
@@ -213,7 +213,7 @@ class GlobalExceptionHandler {
     // ================================
 
     /**
-     * 응답 상태를 [errorCode] 의 status 로 정하고 원래 예외를 로그에 남긴다 — 4xx 는 `warn`(메시지), 5xx 는 `error`(스택).
+     * 응답 상태를 [errorCode] 의 status 로 정하고 로그를 남긴다 — 4xx 는 `warn`(응답 [reason] 만 — 예외 메시지는 거부된 입력값을 담을 수 있다), 5xx 는 `error`(스택).
      * 5xx 는 [reason] 과 무관하게 [ErrorReason.forServerError] 의 고정 문장을 싣는다 — 어느 핸들러가 무엇을 넘겨도 내부 상세가 나가지 않는다.
      * 이 클래스에서 HTTP 상태·응답 문구를 확정하고 로그를 남기는 유일한 곳이다.
      */
@@ -227,7 +227,7 @@ class GlobalExceptionHandler {
         if (serverError) {
             logger.error("{} {}", errorCode.divisionCode, ex.javaClass.simpleName, ex)
         } else {
-            logger.warn("{} {}: {}", errorCode.divisionCode, ex.javaClass.simpleName, ex.message)
+            logger.warn("{} {}: {}", errorCode.divisionCode, ex.javaClass.simpleName, reason)
         }
         val body = ErrorResponseModel.of(errorCode, if (serverError) ErrorReason.forServerError(errorCode.status) else reason)
         return ResponseEntity(body, headers, HttpStatus.valueOf(errorCode.status))
