@@ -92,12 +92,12 @@ class RoleEntityServiceTest : DescribeSpec({
         }
     }
 
-    describe("getDefault / getCodesByIds") {
+    describe("getDefault / getAllCodeByIds") {
         it("기본 그룹을 DTO 로 돌려주고, 빈 id 목록은 리포지토리를 부르지 않는다") {
             every { roleRepository.findByIsDefaultTrue() } returns Optional.of(role())
 
             service.getDefault()?.code shouldBe "STAFF"
-            service.getCodesByIds(emptyList()) shouldBe emptyList()
+            service.getAllCodeByIds(emptyList()) shouldBe emptyList()
             verify(exactly = 0) { roleRepository.findAllById(any()) }
         }
     }

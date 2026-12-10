@@ -56,7 +56,7 @@ class LoginAttemptBizServiceTest : BehaviorSpec({
     Given("LA-3 IP 카운터가 임계(maxIpLoginAttempts)에 닿는 실패") {
         every { valueOperations.increment("login:attempt:user:u") } returns 1L
         every { valueOperations.increment("login:attempt:ip:203.0.113.9") } returns 10L
-        every { blockedIpEntityService.isBlocked("203.0.113.9") } returns false
+        every { blockedIpEntityService.existsActiveBlock("203.0.113.9") } returns false
 
         Then("BRUTE_FORCE 사유로 IP 차단 행을 저장한다") {
             service().recordFailedAttempt("u", "203.0.113.9")

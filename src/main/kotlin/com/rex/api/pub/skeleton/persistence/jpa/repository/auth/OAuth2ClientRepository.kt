@@ -13,7 +13,7 @@ interface OAuth2ClientRepository : JpaRepository<OAuth2ClientEntity, Long> {
 
     fun existsByClientId(clientId: String): Boolean
 
-    fun findByIsActiveTrue(): List<OAuth2ClientEntity>
+    fun findAllByIsActiveTrue(): List<OAuth2ClientEntity>
 
-    fun findByIsFirstPartyTrue(): List<OAuth2ClientEntity>
+    fun findAllByIsFirstPartyTrue(): List<OAuth2ClientEntity>
 }

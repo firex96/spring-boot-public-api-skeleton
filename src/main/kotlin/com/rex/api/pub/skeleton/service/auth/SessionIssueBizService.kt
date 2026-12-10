@@ -38,7 +38,7 @@ class SessionIssueBizService(
         ipAddress: String?,
     ): IssuedSessionDto {
         val sessionId = UUID.randomUUID().toString()
-        val groups = userGroupEntityService.getActiveGroupCodesByUserId(user.id)
+        val groups = userGroupEntityService.getAllActiveGroupCodeByUserId(user.id)
         val now = LocalDateTime.now()
         val accessTokenExpiration = now.plusSeconds(jwtTokenBizService.getAccessTokenExpirationSeconds())
         val refreshTokenExpiration = now.plusSeconds(jwtTokenBizService.getRefreshTokenExpirationSeconds())

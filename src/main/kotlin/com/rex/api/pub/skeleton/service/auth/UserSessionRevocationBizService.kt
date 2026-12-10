@@ -20,7 +20,7 @@ class UserSessionRevocationBizService(
     /** [exceptSessionId] 를 뺀 그 사용자의 살아 있는 세션을 [reason] 으로 폐기하고 캐시를 지운다. */
     @Transactional(transactionManager = "authTransactionManager")
     fun revokeAll(userId: Long, reason: String, exceptSessionId: String?) {
-        val sessionIds = userSessionEntityService.getUnrevokedByUserId(userId).map { it.sessionId }.filter { it != exceptSessionId }
+        val sessionIds = userSessionEntityService.getAllUnrevokedByUserId(userId).map { it.sessionId }.filter { it != exceptSessionId }
         userSessionEntityService.revokeAll(sessionIds, reason)
         sessionCacheBizService.evictRevokedSessions(sessionIds, userId)
     }

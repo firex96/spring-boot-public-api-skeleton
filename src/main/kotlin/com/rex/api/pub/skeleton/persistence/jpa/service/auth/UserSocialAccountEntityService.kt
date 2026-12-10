@@ -24,7 +24,7 @@ class UserSocialAccountEntityService(
         userSocialAccountRepository.findByUserIdAndProvider(userId, provider).getOrNull()?.let { mapper.toUserSocialAccountDto(it) }
 
     fun getAllByUserId(userId: Long): List<UserSocialAccountDto> =
-        mapper.toUserSocialAccountDtoList(userSocialAccountRepository.findByUserId(userId))
+        mapper.toUserSocialAccountDtoList(userSocialAccountRepository.findAllByUserId(userId))
 
     @Transactional(transactionManager = "authTransactionManager")
     fun link(

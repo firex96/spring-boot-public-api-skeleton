@@ -11,7 +11,7 @@ import java.util.Optional
 interface PermissionRepository : JpaRepository<PermissionEntity, Long> {
     fun findByCode(code: String): Optional<PermissionEntity>
 
-    fun findByResourceType(resourceType: String): List<PermissionEntity>
+    fun findAllByResourceType(resourceType: String): List<PermissionEntity>
 
     fun existsByCode(code: String): Boolean
 

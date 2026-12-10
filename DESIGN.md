@@ -428,7 +428,7 @@ fun validateSession(sessionId: String): SessionInfo? {
     if (dbSession.accessTokenExpiresAt < now()) return null
 
     // 3. 권한 정보 조회
-    val permissions = permissionRepository.findByUserId(dbSession.userId)
+    val permissions = permissionRepository.findAllByUserId(dbSession.userId)
 
     // 4. Redis 캐시 저장
     val sessionInfo = SessionInfo(

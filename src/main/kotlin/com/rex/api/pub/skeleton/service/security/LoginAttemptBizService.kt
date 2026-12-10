@@ -87,7 +87,7 @@ class LoginAttemptBizService(
     fun isIpBlocked(ipAddress: String): Boolean {
         if (!securityProperties.enableIpBlocking) return false
 
-        return blockedIpEntityService.isBlocked(ipAddress)
+        return blockedIpEntityService.existsActiveBlock(ipAddress)
     }
 
     /**

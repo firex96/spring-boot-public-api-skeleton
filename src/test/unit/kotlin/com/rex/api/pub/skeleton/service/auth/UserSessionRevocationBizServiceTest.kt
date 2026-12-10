@@ -32,7 +32,7 @@ class UserSessionRevocationBizServiceTest : BehaviorSpec({
 
     beforeContainer {
         clearAllMocks()
-        every { userSessionEntityService.getUnrevokedByUserId(7) } returns listOf(record("current"), record("phone"), record("laptop"))
+        every { userSessionEntityService.getAllUnrevokedByUserId(7) } returns listOf(record("current"), record("phone"), record("laptop"))
         justRun { userSessionEntityService.revokeAll(any(), any()) }
         justRun { sessionCacheBizService.evictRevokedSessions(any(), any()) }
     }

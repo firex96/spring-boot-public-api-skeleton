@@ -27,7 +27,7 @@ class ProductJpaEntityService(
     @CacheableNullSafe(value = ["ProductDtoList"], key = "#categoryId")
     fun getAllByCategoryId(
         categoryId: Long,
-    ): List<ProductDto> = productJpaRepository.getAllByCategoryId(
+    ): List<ProductDto> = productJpaRepository.findAllByCategoryId(
         categoryId = categoryId,
     ).let {
         mapper.toDtoList(it)

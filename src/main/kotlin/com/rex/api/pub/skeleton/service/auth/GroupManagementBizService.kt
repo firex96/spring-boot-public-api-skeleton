@@ -32,8 +32,8 @@ class GroupManagementBizService(
 
     fun getGroupDetail(id: Long): RoleDetailDto {
         val role = requireGroup(id)
-        val permissions = groupPermissionEntityService.getPermissionsByGroupId(id)
-        val userCount = userGroupEntityService.getUserIdsByGroupId(id).size
+        val permissions = groupPermissionEntityService.getAllPermissionByGroupId(id)
+        val userCount = userGroupEntityService.getAllUserIdByGroupId(id).size
         return RoleDetailDto(
             id = role.id,
             code = role.code,

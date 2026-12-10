@@ -14,21 +14,21 @@ import java.time.LocalDateTime
 @Repository
 interface AuditLogRepository : JpaRepository<AuditLogEntity, Long> {
 
-    fun findByUserId(userId: Long, pageable: Pageable): Page<AuditLogEntity>
+    fun findAllByUserId(userId: Long, pageable: Pageable): Page<AuditLogEntity>
 
-    fun findByEventType(eventType: AuditEventType, pageable: Pageable): Page<AuditLogEntity>
+    fun findAllByEventType(eventType: AuditEventType, pageable: Pageable): Page<AuditLogEntity>
 
-    fun findByEventCategory(eventCategory: String, pageable: Pageable): Page<AuditLogEntity>
+    fun findAllByEventCategory(eventCategory: String, pageable: Pageable): Page<AuditLogEntity>
 
-    fun findByIpAddress(ipAddress: String, pageable: Pageable): Page<AuditLogEntity>
+    fun findAllByIpAddress(ipAddress: String, pageable: Pageable): Page<AuditLogEntity>
 
-    fun findByResourceTypeAndResourceId(
+    fun findAllByResourceTypeAndResourceId(
         resourceType: String,
         resourceId: String,
         pageable: Pageable,
     ): Page<AuditLogEntity>
 
-    fun findByCreatedAtBetween(
+    fun findAllByCreatedAtBetween(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
         pageable: Pageable,
@@ -46,7 +46,7 @@ interface AuditLogRepository : JpaRepository<AuditLogEntity, Long> {
         ORDER BY a.createdAt DESC
         """,
     )
-    fun searchAuditLogs(
+    fun findAllByCondition(
         @Param("userId") userId: Long?,
         @Param("eventType") eventType: AuditEventType?,
         @Param("eventCategory") eventCategory: String?,
@@ -85,7 +85,7 @@ interface AuditLogRepository : JpaRepository<AuditLogEntity, Long> {
     ): Long
 
     // 최근 의심스러운 활동 조회
-    fun findByEventTypeInAndCreatedAtAfterOrderByCreatedAtDesc(
+    fun findAllByEventTypeInAndCreatedAtAfterOrderByCreatedAtDesc(
         eventTypes: List<AuditEventType>,
         since: LocalDateTime,
     ): List<AuditLogEntity>

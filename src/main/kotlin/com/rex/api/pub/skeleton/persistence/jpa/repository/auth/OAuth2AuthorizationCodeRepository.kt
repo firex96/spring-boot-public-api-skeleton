@@ -15,6 +15,8 @@ interface OAuth2AuthorizationCodeRepository : JpaRepository<OAuth2AuthorizationC
 
     fun findByCodeAndIsUsedFalse(code: String): Optional<OAuth2AuthorizationCodeEntity>
 
+    fun countByClientId(clientId: String): Long
+
     @Modifying
     @Query("UPDATE OAuth2AuthorizationCodeEntity c SET c.isUsed = true, c.usedAt = :usedAt WHERE c.code = :code")
     fun markAsUsed(

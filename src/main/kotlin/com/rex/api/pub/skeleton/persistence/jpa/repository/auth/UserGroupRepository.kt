@@ -14,9 +14,9 @@ interface UserGroupRepository : JpaRepository<UserGroupEntity, Long> {
         groupId: Long,
     ): Optional<UserGroupEntity>
 
-    fun findByUserId(userId: Long): List<UserGroupEntity>
+    fun findAllByUserId(userId: Long): List<UserGroupEntity>
 
-    fun findByGroupId(groupId: Long): List<UserGroupEntity>
+    fun findAllByGroupId(groupId: Long): List<UserGroupEntity>
 
     fun deleteByUserIdAndGroupId(
         userId: Long,
@@ -35,7 +35,7 @@ interface UserGroupRepository : JpaRepository<UserGroupEntity, Long> {
         AND (ug.expiresAt IS NULL OR ug.expiresAt > CURRENT_TIMESTAMP)
     """,
     )
-    fun findActiveByUserId(
+    fun findAllActiveByUserId(
         @Param("userId") userId: Long,
     ): List<UserGroupEntity>
 }

@@ -24,17 +24,17 @@ class UserGroupBizService(
 
     fun getGroupsByUserId(userId: Long): List<RoleDto> {
         requireUserExists(userId)
-        return userGroupEntityService.getActiveGroupsByUserId(userId)
+        return userGroupEntityService.getAllActiveGroupByUserId(userId)
     }
 
     fun getUserGroupMappings(userId: Long): List<UserRoleDto> {
         requireUserExists(userId)
-        return userGroupEntityService.getMappingsByUserId(userId)
+        return userGroupEntityService.getAllMappingByUserId(userId)
     }
 
     fun getUsersByGroupId(groupId: Long): List<Long> {
         requireGroupExists(groupId)
-        return userGroupEntityService.getUserIdsByGroupId(groupId)
+        return userGroupEntityService.getAllUserIdByGroupId(groupId)
     }
 
     @Transactional(transactionManager = "authTransactionManager")
@@ -53,12 +53,12 @@ class UserGroupBizService(
     @Transactional(transactionManager = "authTransactionManager")
     fun assignUsersToGroup(userIds: List<Long>, groupId: Long, assignedBy: Long?, expiresAt: LocalDateTime? = null): List<UserRoleDto> {
         val role = requireGroup(groupId)
-        val existingUserIds = userEntityService.getExistingUserIds(userIds)
+        val existingUserIds = userEntityService.getAllExistingUserId(userIds)
         val notFoundUserIds = userIds.filter { it !in existingUserIds }
         if (notFoundUserIds.isNotEmpty()) {
             throw ResourceNotFoundException("사용자를 찾을 수 없습니다: $notFoundUserIds")
         }
-        val existingAssignments = userGroupEntityService.getUserIdsByGroupId(groupId).toSet()
+        val existingAssignments = userGroupEntityService.getAllUserIdByGroupId(groupId).toSet()
         val newUserIds = userIds.filter { it !in existingAssignments }
         val saved = newUserIds.map { userGroupEntityService.assign(it, groupId, assignedBy, expiresAt) }
         newUserIds.forEach { sessionCacheBizService.deleteAllUserSessions(it) }
@@ -70,7 +70,7 @@ class UserGroupBizService(
     fun assignGroupsToUser(userId: Long, groupIds: List<Long>, assignedBy: Long?, expiresAt: LocalDateTime? = null): List<UserRoleDto> {
         requireUserExists(userId)
         requireGroupsExist(groupIds)
-        val existingAssignments = userGroupEntityService.getGroupIdsByUserId(userId).toSet()
+        val existingAssignments = userGroupEntityService.getAllGroupIdByUserId(userId).toSet()
         val saved = groupIds.filter { it !in existingAssignments }.map { userGroupEntityService.assign(userId, it, assignedBy, expiresAt) }
         sessionCacheBizService.deleteAllUserSessions(userId)
         log.info("사용자 $userId 에 ${saved.size}개 그룹이 할당됨")

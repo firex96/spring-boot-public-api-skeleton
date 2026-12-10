@@ -50,8 +50,8 @@ class MailSendFailureIntegrationTest(
 
         afterSpec {
             createdUserIds.forEach { userId ->
-                passwordResetTokenRepository.deleteAll(passwordResetTokenRepository.findByUserIdAndIsUsedFalseOrderByCreatedAtDesc(userId))
-                emailVerificationTokenRepository.deleteAll(emailVerificationTokenRepository.findByUserIdAndIsVerifiedFalseOrderByCreatedAtDesc(userId))
+                passwordResetTokenRepository.deleteAll(passwordResetTokenRepository.findAllByUserIdAndIsUsedFalseOrderByCreatedAtDesc(userId))
+                emailVerificationTokenRepository.deleteAll(emailVerificationTokenRepository.findAllByUserIdAndIsVerifiedFalseOrderByCreatedAtDesc(userId))
             }
             userRepository.deleteAllById(createdUserIds)
         }
@@ -63,7 +63,7 @@ class MailSendFailureIntegrationTest(
 
                     shouldThrow<IllegalStateException> { userSelfBizService.requestPasswordReset(user.email!!) }
 
-                    passwordResetTokenRepository.findByUserIdAndIsUsedFalseOrderByCreatedAtDesc(user.id).shouldBeEmpty()
+                    passwordResetTokenRepository.findAllByUserIdAndIsUsedFalseOrderByCreatedAtDesc(user.id).shouldBeEmpty()
                 }
             }
 
@@ -73,7 +73,7 @@ class MailSendFailureIntegrationTest(
 
                     shouldThrow<IllegalStateException> { userSelfBizService.requestEmailVerification(user.id, user.email!!) }
 
-                    emailVerificationTokenRepository.findByUserIdAndIsVerifiedFalseOrderByCreatedAtDesc(user.id).shouldBeEmpty()
+                    emailVerificationTokenRepository.findAllByUserIdAndIsVerifiedFalseOrderByCreatedAtDesc(user.id).shouldBeEmpty()
                 }
             }
         }

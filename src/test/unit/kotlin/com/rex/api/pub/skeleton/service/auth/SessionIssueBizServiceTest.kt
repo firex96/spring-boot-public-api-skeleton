@@ -39,7 +39,7 @@ class SessionIssueBizServiceTest : StringSpec({
     "세션 행·캐시·마지막 로그인을 같은 세션 ID 로 만들고 토큰을 돌려준다" {
         val record = slot<UserSessionRecordDto>()
         val cached = slot<SessionInfo>()
-        every { userGroupEntityService.getActiveGroupCodesByUserId(7L) } returns listOf("USER")
+        every { userGroupEntityService.getAllActiveGroupCodeByUserId(7L) } returns listOf("USER")
         every { jwtTokenBizService.getAccessTokenExpirationSeconds() } returns 3600L
         every { jwtTokenBizService.getRefreshTokenExpirationSeconds() } returns 604800L
         every { jwtTokenBizService.generateAccessToken(7L, any(), listOf("USER")) } returns "access-token"

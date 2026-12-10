@@ -50,7 +50,7 @@ class UserSelfBizServicePasswordChangeTest : BehaviorSpec({
                     profileImage = null, status = UserStatus.ACTIVE, lastLoginAt = null, createdAt = LocalDateTime.now(), updatedAt = LocalDateTime.now(),
                 )
             every { passwordEncoder.encode(any()) } returns "new-hash"
-            every { userSessionEntityService.getUnrevokedByUserId(7L) } returns listOf(session("current"), session("phone"), session("laptop"))
+            every { userSessionEntityService.getAllUnrevokedByUserId(7L) } returns listOf(session("current"), session("phone"), session("laptop"))
         }
     }
 

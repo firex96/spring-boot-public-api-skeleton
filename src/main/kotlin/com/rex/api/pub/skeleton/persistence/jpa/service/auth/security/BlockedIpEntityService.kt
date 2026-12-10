@@ -25,11 +25,11 @@ class BlockedIpEntityService(
     fun getById(id: Long): BlockedIpDto? =
         blockedIpRepository.findByIdOrNull(id)?.let { mapper.toDto(it) }
 
-    fun getActiveBlockedIps(pageable: Pageable): Page<BlockedIpDto> =
-        blockedIpRepository.findByIsActiveTrue(pageable).map { mapper.toDto(it) }
+    fun getAllActive(pageable: Pageable): Page<BlockedIpDto> =
+        blockedIpRepository.findAllByIsActiveTrue(pageable).map { mapper.toDto(it) }
 
-    fun getByBlockReason(blockReason: BlockReason, pageable: Pageable): Page<BlockedIpDto> =
-        blockedIpRepository.findByBlockReason(blockReason, pageable).map { mapper.toDto(it) }
+    fun getAllByBlockReason(blockReason: BlockReason, pageable: Pageable): Page<BlockedIpDto> =
+        blockedIpRepository.findAllByBlockReason(blockReason, pageable).map { mapper.toDto(it) }
 
     fun getActiveBlockByIpAddress(ipAddress: String): BlockedIpDto? =
         blockedIpRepository.findByIpAddressAndIsActiveTrue(ipAddress)
@@ -41,8 +41,8 @@ class BlockedIpEntityService(
             .map { mapper.toDto(it) }
             .orElse(null)
 
-    fun isBlocked(ipAddress: String): Boolean =
-        blockedIpRepository.isBlocked(ipAddress, LocalDateTime.now())
+    fun existsActiveBlock(ipAddress: String): Boolean =
+        blockedIpRepository.existsActiveBlock(ipAddress, LocalDateTime.now())
 
     @Transactional(transactionManager = "authTransactionManager")
     fun create(dto: BlockedIpDto): BlockedIpDto {

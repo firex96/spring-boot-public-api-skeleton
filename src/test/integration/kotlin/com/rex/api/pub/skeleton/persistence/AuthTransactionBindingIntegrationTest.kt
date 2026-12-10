@@ -74,9 +74,9 @@ class AuthTransactionBindingIntegrationTest(
                 .also { createdGroupIds += it }
 
         afterSpec {
-            createdGroupIds.forEach { groupId -> userGroupRepository.deleteAll(userGroupRepository.findByGroupId(groupId)) }
+            createdGroupIds.forEach { groupId -> userGroupRepository.deleteAll(userGroupRepository.findAllByGroupId(groupId)) }
             createdUserIds.forEach { userId ->
-                passwordResetTokenRepository.deleteAll(passwordResetTokenRepository.findByUserIdAndIsUsedFalseOrderByCreatedAtDesc(userId))
+                passwordResetTokenRepository.deleteAll(passwordResetTokenRepository.findAllByUserIdAndIsUsedFalseOrderByCreatedAtDesc(userId))
             }
             roleRepository.deleteAllById(createdGroupIds)
             userRepository.deleteAllById(createdUserIds)
@@ -105,7 +105,7 @@ class AuthTransactionBindingIntegrationTest(
 
                     userSelfBizService.requestPasswordReset(user.email!!)
 
-                    passwordResetTokenRepository.findByUserIdAndIsUsedFalseOrderByCreatedAtDesc(user.id) shouldHaveSize 1
+                    passwordResetTokenRepository.findAllByUserIdAndIsUsedFalseOrderByCreatedAtDesc(user.id) shouldHaveSize 1
                 }
             }
         }

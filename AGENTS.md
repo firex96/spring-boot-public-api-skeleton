@@ -15,7 +15,7 @@
 - 각 파일의 front matter를 확인한다. `paths`가 없으면 항상 적용하는 규칙으로 보고 본문을 읽는다.
 - `paths`가 있으면 그 glob을 레포 루트 기준 작업 대상 경로와 대조하고, 하나라도 일치하는 규칙은 본문을 읽고 적용한다. 여러 규칙이 일치하면 모두 읽는다.
 - `.claude/rules/conventions.md` 같은 규칙은 원본 파일을 직접 공유한다. `.agents/rules/` 등에 사본을 만들거나 별도의 적용 경로 표를 복제하지 않는다.
-- `.claude/rules/conventions.md`가 있다(front matter `paths`: `**/*.kt` · `**/build.gradle*` · `**/*.sql` · `**/*.yml`). 그 경로를 만지는 작업이면 본문을 읽고 적용한다. 세 스켈레톤의 「데이터베이스」「타입 선언 (Model·DTO·JdbcEntity·Entity)」「설정값·비밀값 규약」 절은 글자 단위로 동일하며 한 레포만 고치지 않는다.
+- `.claude/rules/conventions.md`가 있다(front matter `paths`: `**/*.kt` · `**/build.gradle*` · `**/*.sql` · `**/*.yml`). 그 경로를 만지는 작업이면 본문을 읽고 적용한다. 세 스켈레톤의 「데이터베이스」「타입 선언 (Model·DTO·JdbcEntity·Entity)」「설정값·비밀값 규약」「명명」 절은 글자 단위로 동일하며 한 레포만 고치지 않는다.
 - 다른 에이전트에서도 Claude의 경로별 규칙 로딩이 자동 실행된다고 가정하지 않는다.
 
 ## 도구와 작업 경계

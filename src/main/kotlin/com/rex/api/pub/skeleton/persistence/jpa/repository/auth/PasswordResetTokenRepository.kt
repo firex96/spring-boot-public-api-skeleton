@@ -14,7 +14,7 @@ interface PasswordResetTokenRepository : JpaRepository<PasswordResetTokenEntity,
 
     fun findByTokenHashAndIsUsedFalse(tokenHash: String): Optional<PasswordResetTokenEntity>
 
-    fun findByUserIdAndIsUsedFalseOrderByCreatedAtDesc(userId: Long): List<PasswordResetTokenEntity>
+    fun findAllByUserIdAndIsUsedFalseOrderByCreatedAtDesc(userId: Long): List<PasswordResetTokenEntity>
 
     @Modifying
     @Query("UPDATE PasswordResetTokenEntity t SET t.isUsed = true WHERE t.userId = :userId AND t.isUsed = false")

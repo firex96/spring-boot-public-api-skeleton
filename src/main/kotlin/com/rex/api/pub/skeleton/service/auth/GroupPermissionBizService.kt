@@ -23,12 +23,12 @@ class GroupPermissionBizService(
 
     fun getPermissionsByGroupId(groupId: Long): List<PermissionDto> {
         requireGroupExists(groupId)
-        return groupPermissionEntityService.getPermissionsByGroupId(groupId)
+        return groupPermissionEntityService.getAllPermissionByGroupId(groupId)
     }
 
     fun getGroupPermissionMappings(groupId: Long): List<GroupPermissionDto> {
         requireGroupExists(groupId)
-        return groupPermissionEntityService.getMappingsByGroupId(groupId)
+        return groupPermissionEntityService.getAllMappingByGroupId(groupId)
     }
 
     @Transactional(transactionManager = "authTransactionManager")
@@ -47,7 +47,7 @@ class GroupPermissionBizService(
     fun assignPermissionsToGroup(groupId: Long, permissionIds: List<Long>, grantedBy: Long?): List<GroupPermissionDto> {
         val role = requireGroup(groupId)
         requirePermissionsExist(permissionIds)
-        val existingPermissionIds = groupPermissionEntityService.getPermissionIdsByGroupId(groupId).toSet()
+        val existingPermissionIds = groupPermissionEntityService.getAllPermissionIdByGroupId(groupId).toSet()
         val saved = permissionIds.filter { it !in existingPermissionIds }.map { groupPermissionEntityService.assign(groupId, it, grantedBy) }
         log.info("${saved.size}개의 권한이 그룹 '${role.code}'에 할당됨")
         return saved

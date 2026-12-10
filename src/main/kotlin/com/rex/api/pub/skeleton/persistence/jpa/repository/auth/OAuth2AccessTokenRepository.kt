@@ -15,11 +15,11 @@ interface OAuth2AccessTokenRepository : JpaRepository<OAuth2AccessTokenEntity, L
 
     fun findByTokenIdAndIsRevokedFalse(tokenId: String): Optional<OAuth2AccessTokenEntity>
 
-    fun findByClientIdAndIsRevokedFalse(clientId: String): List<OAuth2AccessTokenEntity>
+    fun findAllByClientIdAndIsRevokedFalse(clientId: String): List<OAuth2AccessTokenEntity>
 
-    fun findByUserIdAndIsRevokedFalse(userId: Long): List<OAuth2AccessTokenEntity>
+    fun findAllByUserIdAndIsRevokedFalse(userId: Long): List<OAuth2AccessTokenEntity>
 
-    fun findByRefreshTokenId(refreshTokenId: String): List<OAuth2AccessTokenEntity>
+    fun findAllByRefreshTokenId(refreshTokenId: String): List<OAuth2AccessTokenEntity>
 
     @Modifying
     @Query(

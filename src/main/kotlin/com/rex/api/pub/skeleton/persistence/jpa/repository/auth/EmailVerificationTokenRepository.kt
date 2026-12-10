@@ -14,7 +14,7 @@ interface EmailVerificationTokenRepository : JpaRepository<EmailVerificationToke
 
     fun findByTokenHashAndIsVerifiedFalse(tokenHash: String): Optional<EmailVerificationTokenEntity>
 
-    fun findByUserIdAndIsVerifiedFalseOrderByCreatedAtDesc(userId: Long): List<EmailVerificationTokenEntity>
+    fun findAllByUserIdAndIsVerifiedFalseOrderByCreatedAtDesc(userId: Long): List<EmailVerificationTokenEntity>
 
     /**
      * 그 이메일을 실제로 인증했는가 — `verifiedAt` 은 링크 확인(`markAsVerified`)만 채운다.

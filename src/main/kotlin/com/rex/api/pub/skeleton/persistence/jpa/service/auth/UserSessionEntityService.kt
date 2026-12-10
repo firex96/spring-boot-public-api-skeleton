@@ -48,12 +48,12 @@ class UserSessionEntityService(
     fun getById(id: Long): UserSessionRecordDto? =
         userSessionRepository.findByIdOrNull(id)?.let { mapper.toUserSessionRecordDto(it) }
 
-    fun getUnrevokedByUserId(userId: Long): List<UserSessionRecordDto> =
-        userSessionRepository.findByUserIdAndIsRevokedFalseOrderByLastActivityAtDesc(userId).map { mapper.toUserSessionRecordDto(it) }
+    fun getAllUnrevokedByUserId(userId: Long): List<UserSessionRecordDto> =
+        userSessionRepository.findAllByUserIdAndIsRevokedFalseOrderByLastActivityAtDesc(userId).map { mapper.toUserSessionRecordDto(it) }
 
     /** 살아 있는(폐기 안 됨·refresh 미만료) 세션을 사용자 응답용으로 — sessionId 는 매퍼가 마스킹한다. */
-    fun getActiveSessionDtosByUserId(userId: Long, currentSessionId: String?): List<UserSessionDto> =
-        userSessionRepository.findByUserIdAndIsRevokedFalseOrderByLastActivityAtDesc(userId)
+    fun getAllActiveSessionByUserId(userId: Long, currentSessionId: String?): List<UserSessionDto> =
+        userSessionRepository.findAllByUserIdAndIsRevokedFalseOrderByLastActivityAtDesc(userId)
             .filter { it.isActive() }
             .map { mapper.toUserSessionDto(it, currentSessionId) }
 

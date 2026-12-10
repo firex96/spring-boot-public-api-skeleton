@@ -12,7 +12,7 @@ interface UserSocialAccountRepository : JpaRepository<UserSocialAccountEntity, L
         providerId: String,
     ): Optional<UserSocialAccountEntity>
 
-    fun findByUserId(userId: Long): List<UserSocialAccountEntity>
+    fun findAllByUserId(userId: Long): List<UserSocialAccountEntity>
 
     fun findByUserIdAndProvider(
         userId: Long,

@@ -21,7 +21,7 @@ class SecurityBizService(
 ) {
     // ===== IP 차단 =====
 
-    fun getBlockedIps(pageable: Pageable): Page<BlockedIpDto> = blockedIpEntityService.getActiveBlockedIps(pageable)
+    fun getBlockedIps(pageable: Pageable): Page<BlockedIpDto> = blockedIpEntityService.getAllActive(pageable)
 
     @Transactional(transactionManager = "authTransactionManager")
     fun blockIp(request: BlockIpRequestDto, blockedBy: Long): BlockedIpDto {
@@ -47,7 +47,7 @@ class SecurityBizService(
         blockedIpEntityService.unblockByIpAddress(ipAddress, unblockedBy)
     }
 
-    fun isIpBlocked(ipAddress: String): Boolean = blockedIpEntityService.isBlocked(ipAddress)
+    fun isIpBlocked(ipAddress: String): Boolean = blockedIpEntityService.existsActiveBlock(ipAddress)
 
     fun getActiveBlock(ipAddress: String): BlockedIpDto? = blockedIpEntityService.getActiveBlock(ipAddress)
 

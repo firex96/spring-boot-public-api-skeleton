@@ -22,18 +22,18 @@ class UserGroupEntityService(
     private val mapper: AccessControlMapper,
 ) {
     /** 만료되지 않은 매핑의 그룹 코드 — 토큰·세션 캐시·권한 판정이 쓰는 값. */
-    fun getActiveGroupCodesByUserId(userId: Long): List<String> {
-        val groupIds = userGroupRepository.findActiveByUserId(userId).map { it.groupId }
+    fun getAllActiveGroupCodeByUserId(userId: Long): List<String> {
+        val groupIds = userGroupRepository.findAllActiveByUserId(userId).map { it.groupId }
         return if (groupIds.isEmpty()) emptyList() else roleRepository.findAllById(groupIds).map { it.code }
     }
 
-    fun getActiveGroupsByUserId(userId: Long): List<RoleDto> {
-        val groupIds = userGroupRepository.findActiveByUserId(userId).map { it.groupId }
+    fun getAllActiveGroupByUserId(userId: Long): List<RoleDto> {
+        val groupIds = userGroupRepository.findAllActiveByUserId(userId).map { it.groupId }
         return if (groupIds.isEmpty()) emptyList() else mapper.toRoleDtoList(roleRepository.findAllById(groupIds))
     }
 
-    fun getMappingsByUserId(userId: Long): List<UserRoleDto> {
-        val userGroups = userGroupRepository.findByUserId(userId)
+    fun getAllMappingByUserId(userId: Long): List<UserRoleDto> {
+        val userGroups = userGroupRepository.findAllByUserId(userId)
         val groupIds = userGroups.map { it.groupId }
         val groupsMap = if (groupIds.isEmpty()) emptyMap() else roleRepository.findAllById(groupIds).associateBy { it.id }
         return userGroups.mapNotNull { ug ->
@@ -51,9 +51,9 @@ class UserGroupEntityService(
         }
     }
 
-    fun getGroupIdsByUserId(userId: Long): List<Long> = userGroupRepository.findByUserId(userId).map { it.groupId }
+    fun getAllGroupIdByUserId(userId: Long): List<Long> = userGroupRepository.findAllByUserId(userId).map { it.groupId }
 
-    fun getUserIdsByGroupId(groupId: Long): List<Long> = userGroupRepository.findByGroupId(groupId).map { it.userId }
+    fun getAllUserIdByGroupId(groupId: Long): List<Long> = userGroupRepository.findAllByGroupId(groupId).map { it.userId }
 
     fun existsByUserIdAndGroupId(userId: Long, groupId: Long): Boolean =
         userGroupRepository.existsByUserIdAndGroupId(userId, groupId)
@@ -81,6 +81,6 @@ class UserGroupEntityService(
 
     @Transactional(transactionManager = "authTransactionManager")
     fun removeAllByUserId(userId: Long) {
-        userGroupRepository.deleteAll(userGroupRepository.findByUserId(userId))
+        userGroupRepository.deleteAll(userGroupRepository.findAllByUserId(userId))
     }
 }

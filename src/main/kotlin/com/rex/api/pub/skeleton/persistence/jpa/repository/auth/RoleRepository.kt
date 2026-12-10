@@ -11,7 +11,7 @@ interface RoleRepository : JpaRepository<RoleEntity, Long> {
 
     fun findByIsDefaultTrue(): Optional<RoleEntity>
 
-    fun findByIsSystemTrue(): List<RoleEntity>
+    fun findAllByIsSystemTrue(): List<RoleEntity>
 
     fun existsByCode(code: String): Boolean
 }

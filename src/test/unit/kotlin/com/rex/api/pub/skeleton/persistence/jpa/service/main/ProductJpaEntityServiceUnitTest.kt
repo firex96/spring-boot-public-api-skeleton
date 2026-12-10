@@ -74,7 +74,7 @@ class ProductJpaEntityServiceUnitTest : DescribeSpec({
                 ProductBuilder.productDtoBuilder().set(ProductDto::categoryId, categoryId).sample(),
             )
 
-            every { productJpaRepository.getAllByCategoryId(categoryId) } returns entities
+            every { productJpaRepository.findAllByCategoryId(categoryId) } returns entities
             every { mapper.toDtoList(entities) } returns expectedDtos
 
             // when
@@ -82,7 +82,7 @@ class ProductJpaEntityServiceUnitTest : DescribeSpec({
 
             // then
             result shouldHaveSize 2
-            verify(exactly = 1) { productJpaRepository.getAllByCategoryId(categoryId) }
+            verify(exactly = 1) { productJpaRepository.findAllByCategoryId(categoryId) }
             verify(exactly = 1) { mapper.toDtoList(entities) }
         }
 
@@ -90,7 +90,7 @@ class ProductJpaEntityServiceUnitTest : DescribeSpec({
             // given
             val categoryId = 999L
 
-            every { productJpaRepository.getAllByCategoryId(categoryId) } returns emptyList()
+            every { productJpaRepository.findAllByCategoryId(categoryId) } returns emptyList()
             every { mapper.toDtoList(emptyList()) } returns emptyList()
 
             // when

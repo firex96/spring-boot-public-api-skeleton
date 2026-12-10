@@ -34,7 +34,7 @@ class OAuth2ClientBizService(
 
     fun getAllClients(): List<OAuth2ClientDto> = oAuth2ClientEntityService.getAll()
 
-    fun getActiveClients(): List<OAuth2ClientDto> = oAuth2ClientEntityService.getActive()
+    fun getActiveClients(): List<OAuth2ClientDto> = oAuth2ClientEntityService.getAllActive()
 
     fun getClientById(id: Long): OAuth2ClientDto = requireClient(id)
 

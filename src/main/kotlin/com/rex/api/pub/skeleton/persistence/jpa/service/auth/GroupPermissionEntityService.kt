@@ -17,13 +17,13 @@ class GroupPermissionEntityService(
     private val permissionRepository: PermissionRepository,
     private val mapper: AccessControlMapper,
 ) {
-    fun getPermissionsByGroupId(groupId: Long): List<PermissionDto> {
-        val permissionIds = groupPermissionRepository.findByGroupId(groupId).map { it.permissionId }
+    fun getAllPermissionByGroupId(groupId: Long): List<PermissionDto> {
+        val permissionIds = groupPermissionRepository.findAllByGroupId(groupId).map { it.permissionId }
         return if (permissionIds.isEmpty()) emptyList() else mapper.toPermissionDtoList(permissionRepository.findAllById(permissionIds))
     }
 
-    fun getMappingsByGroupId(groupId: Long): List<GroupPermissionDto> {
-        val groupPermissions = groupPermissionRepository.findByGroupId(groupId)
+    fun getAllMappingByGroupId(groupId: Long): List<GroupPermissionDto> {
+        val groupPermissions = groupPermissionRepository.findAllByGroupId(groupId)
         val permissionIds = groupPermissions.map { it.permissionId }
         val permissionsMap = if (permissionIds.isEmpty()) emptyMap() else permissionRepository.findAllById(permissionIds).associateBy { it.id }
         return groupPermissions.mapNotNull { gp ->
@@ -40,9 +40,9 @@ class GroupPermissionEntityService(
         }
     }
 
-    fun getPermissionIdsByGroupId(groupId: Long): List<Long> = groupPermissionRepository.findByGroupId(groupId).map { it.permissionId }
+    fun getAllPermissionIdByGroupId(groupId: Long): List<Long> = groupPermissionRepository.findAllByGroupId(groupId).map { it.permissionId }
 
-    fun countByPermissionId(permissionId: Long): Int = groupPermissionRepository.findByPermissionId(permissionId).size
+    fun countByPermissionId(permissionId: Long): Int = groupPermissionRepository.findAllByPermissionId(permissionId).size
 
     fun existsByGroupIdAndPermissionId(groupId: Long, permissionId: Long): Boolean =
         groupPermissionRepository.existsByGroupIdAndPermissionId(groupId, permissionId)

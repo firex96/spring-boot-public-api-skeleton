@@ -175,7 +175,7 @@ class AuthBizService(
             throw InvalidTokenException("리프레시 토큰이 만료되었습니다")
         }
 
-        val groups = userGroupEntityService.getActiveGroupCodesByUserId(session.userId)
+        val groups = userGroupEntityService.getAllActiveGroupCodeByUserId(session.userId)
         val now = LocalDateTime.now()
         val accessTokenExpiration = now.plusSeconds(jwtTokenBizService.getAccessTokenExpirationSeconds())
         val newAccessToken =
@@ -225,7 +225,7 @@ class AuthBizService(
         val user =
             userEntityService.getUserById(userId)
                 ?: throw AuthenticationException("사용자를 찾을 수 없습니다")
-        return toUserInfo(user, userGroupEntityService.getActiveGroupCodesByUserId(userId))
+        return toUserInfo(user, userGroupEntityService.getAllActiveGroupCodeByUserId(userId))
     }
 
     private fun toUserInfo(user: UserDto, groups: List<String>): UserInfoDto =

@@ -17,9 +17,9 @@ interface BlockedIpRepository : JpaRepository<BlockedIpEntity, Long> {
 
     fun findByIpAddressAndIsActiveTrue(ipAddress: String): Optional<BlockedIpEntity>
 
-    fun findByIsActiveTrue(pageable: Pageable): Page<BlockedIpEntity>
+    fun findAllByIsActiveTrue(pageable: Pageable): Page<BlockedIpEntity>
 
-    fun findByBlockReason(blockReason: BlockReason, pageable: Pageable): Page<BlockedIpEntity>
+    fun findAllByBlockReason(blockReason: BlockReason, pageable: Pageable): Page<BlockedIpEntity>
 
     @Query(
         """
@@ -35,7 +35,7 @@ interface BlockedIpRepository : JpaRepository<BlockedIpEntity, Long> {
     ): Optional<BlockedIpEntity>
 
     @Query("SELECT COUNT(b) > 0 FROM BlockedIpEntity b WHERE b.ipAddress = :ipAddress AND b.isActive = true AND (b.expiresAt IS NULL OR b.expiresAt > :now)")
-    fun isBlocked(
+    fun existsActiveBlock(
         @Param("ipAddress") ipAddress: String,
         @Param("now") now: LocalDateTime,
     ): Boolean

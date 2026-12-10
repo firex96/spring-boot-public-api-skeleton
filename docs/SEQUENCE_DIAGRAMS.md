@@ -689,7 +689,7 @@ sequenceDiagram
     end
 
     Note over GroupPermissionBizService: 해당 그룹 소속 모든 사용자 캐시 무효화
-    GroupPermissionBizService->>UserGroupEntityService: getUserIdsByGroupId(groupId)
+    GroupPermissionBizService->>UserGroupEntityService: getAllUserIdByGroupId(groupId)
     UserGroupEntityService->>DB: SELECT user_id FROM user_groups<br/>WHERE group_id = ?
     DB-->>UserGroupEntityService: List<Long>
 
@@ -1042,7 +1042,7 @@ sequenceDiagram
 
     Note over AuthBizService: IP 차단 확인
     AuthBizService->>LoginAttemptBizService: isIpBlocked(ipAddress)
-    LoginAttemptBizService->>BlockedIpEntityService: isBlocked(ipAddress)
+    LoginAttemptBizService->>BlockedIpEntityService: existsActiveBlock(ipAddress)
     BlockedIpEntityService->>DB: SELECT * FROM blocked_ips<br/>WHERE ip_address = ? AND is_active = 1
     DB-->>BlockedIpEntityService: null (차단 안됨)
     BlockedIpEntityService-->>LoginAttemptBizService: false

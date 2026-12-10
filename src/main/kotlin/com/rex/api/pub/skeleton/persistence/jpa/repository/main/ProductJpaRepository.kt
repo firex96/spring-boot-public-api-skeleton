@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository
 
 @Repository
 interface ProductJpaRepository : JpaRepository<ProductJpaEntity, Long> {
-    fun getAllByCategoryId(categoryId: Long): List<ProductJpaEntity>
+    fun findAllByCategoryId(categoryId: Long): List<ProductJpaEntity>
 }

@@ -2,7 +2,7 @@ package com.rex.api.pub.skeleton.oauth2
 
 import com.rex.api.pub.skeleton.config.E2ETestConfiguration
 import com.rex.api.pub.skeleton.config.E2ETestDataSetup
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.OAuth2AuthorizationCodeRepository
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.OAuth2AuthorizationCodeJpaRepository
 import com.rex.api.pub.skeleton.support.BrowserSession
 import com.rex.api.pub.skeleton.support.E2eResourceJanitor
 import com.rex.api.pub.skeleton.support.E2eResources
@@ -12,6 +12,7 @@ import com.rex.api.pub.skeleton.support.exchangeAuthorizationCode
 import com.rex.api.pub.skeleton.support.postForm
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.optional.shouldBePresent
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
@@ -47,7 +48,7 @@ import java.net.http.HttpResponse
 class OAuth2AuthorizationE2ETest(
     private val restTemplate: TestRestTemplate,
     private val janitor: E2eResourceJanitor,
-    private val oAuth2AuthorizationCodeRepository: OAuth2AuthorizationCodeRepository,
+    private val oAuth2AuthorizationCodeRepository: OAuth2AuthorizationCodeJpaRepository,
 ) : DescribeSpec({
 
     val resources = E2eResources()
@@ -86,7 +87,7 @@ class OAuth2AuthorizationE2ETest(
         return jar
     }
 
-    fun codeCount(clientId: String) = oAuth2AuthorizationCodeRepository.findAll().count { it.clientId == clientId }
+    fun codeCount(clientId: String) = oAuth2AuthorizationCodeRepository.countByClientId(clientId)
 
     // 일반 사용자 생성 및 로그인
     // (accessToken, loginId) — signup 201·login 200 단언·정리 등록은 공용 헬퍼가 한다
@@ -652,7 +653,7 @@ class OAuth2AuthorizationE2ETest(
                 val response = jar.get("/oauth2/authorize?${authorizeQuery(clientId, scope = "openid")}", bearer = userB.accessToken)
 
                 val code = response.location().substringAfter("code=").substringBefore("&")
-                oAuth2AuthorizationCodeRepository.findAll().single { it.code == code }.userId shouldBe userA.userId
+                oAuth2AuthorizationCodeRepository.findByCode(code).shouldBePresent().userId shouldBe userA.userId
             }
         }
     }

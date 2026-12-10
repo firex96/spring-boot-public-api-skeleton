@@ -66,19 +66,19 @@ class AuditLogEntityService(
     /**
      * 사용자별 감사 로그 조회
      */
-    fun getByUserId(userId: Long, pageable: Pageable): Page<AuditLogDto> =
-        auditLogRepository.findByUserId(userId, pageable).map { mapper.toDto(it) }
+    fun getAllByUserId(userId: Long, pageable: Pageable): Page<AuditLogDto> =
+        auditLogRepository.findAllByUserId(userId, pageable).map { mapper.toDto(it) }
 
     /**
      * 이벤트 타입별 감사 로그 조회
      */
-    fun getByEventType(eventType: AuditEventType, pageable: Pageable): Page<AuditLogDto> =
-        auditLogRepository.findByEventType(eventType, pageable).map { mapper.toDto(it) }
+    fun getAllByEventType(eventType: AuditEventType, pageable: Pageable): Page<AuditLogDto> =
+        auditLogRepository.findAllByEventType(eventType, pageable).map { mapper.toDto(it) }
 
     /**
      * 감사 로그 검색
      */
-    fun search(
+    fun getAllByCondition(
         userId: Long?,
         eventType: AuditEventType?,
         eventCategory: String?,
@@ -86,7 +86,7 @@ class AuditLogEntityService(
         startDate: LocalDateTime?,
         endDate: LocalDateTime?,
         pageable: Pageable,
-    ): Page<AuditLogDto> = auditLogRepository.searchAuditLogs(
+    ): Page<AuditLogDto> = auditLogRepository.findAllByCondition(
         userId,
         eventType,
         eventCategory,

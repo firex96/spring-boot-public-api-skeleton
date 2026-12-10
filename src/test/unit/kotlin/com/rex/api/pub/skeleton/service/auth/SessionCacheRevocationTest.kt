@@ -48,7 +48,7 @@ class SessionCacheRevocationTest : BehaviorSpec({
         clearAllMocks()
         every { redisTemplate.opsForValue() } returns valueOperations
         every { valueOperations.get(any()) } returns null
-        every { userGroupEntityService.getActiveGroupCodesByUserId(7) } returns listOf("USER")
+        every { userGroupEntityService.getAllActiveGroupCodeByUserId(7) } returns listOf("USER")
         every { permissionEntityService.getAllByUserId(7) } returns emptyList()
         every { userSessionEntityService.getUnrevokedBySessionId("s1") } returns activeRecord("s1")
     }

@@ -43,7 +43,7 @@ class UserEntityService(
 
     fun existsByEmail(email: String): Boolean = userRepository.existsByEmail(email)
 
-    fun getExistingUserIds(userIds: List<Long>): Set<Long> =
+    fun getAllExistingUserId(userIds: List<Long>): Set<Long> =
         userRepository.findAllById(userIds).map { it.id }.toSet()
 
     @Transactional(transactionManager = "authTransactionManager")

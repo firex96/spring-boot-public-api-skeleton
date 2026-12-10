@@ -153,7 +153,7 @@ class SocialBrowserLoginIntegrationTest(
         mfaPage.location() shouldStartWith BrowserSecurityPaths.OAUTH2_LOGIN
     }
 
-    private fun socialFailureAuditCount(): Long = auditLogRepository.findByEventType(AuditEventType.SOCIAL_LOGIN_FAILURE, PageRequest.of(0, 1)).totalElements
+    private fun socialFailureAuditCount(): Long = auditLogRepository.findAllByEventType(AuditEventType.SOCIAL_LOGIN_FAILURE, PageRequest.of(0, 1)).totalElements
 
     /** 연동된 계정으로 콜백까지 마친 브라우저 세션 쿠키. */
     private fun loginThroughCallback(): String {

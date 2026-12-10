@@ -137,7 +137,7 @@ class SessionCacheBizService(
      * **폐기 뒤에 부르지 않는다**: 폐기된 세션은 조회에 잡히지 않아 캐시가 남는다. 폐기에는 [evictRevokedSessions].
      */
     fun deleteAllUserSessions(userId: Long) {
-        val keys = userSessionEntityService.getUnrevokedByUserId(userId).map { sessionKey(it.sessionId) }
+        val keys = userSessionEntityService.getAllUnrevokedByUserId(userId).map { sessionKey(it.sessionId) }
         redisTemplate.delete(keys + (USER_PERMISSIONS_KEY_PREFIX + userId))
     }
 
@@ -172,12 +172,12 @@ class SessionCacheBizService(
     }
 
     fun invalidateGroupUsersPermissionsCache(groupId: Long) {
-        userGroupEntityService.getUserIdsByGroupId(groupId).forEach { deleteUserPermissionsCache(it) }
+        userGroupEntityService.getAllUserIdByGroupId(groupId).forEach { deleteUserPermissionsCache(it) }
     }
 
     fun getSessionByUserId(userId: Long): SessionInfo? {
         // 사용자의 활성 세션 중 하나를 반환 (캐시된 정보 조회용)
-        val sessions = userSessionEntityService.getUnrevokedByUserId(userId)
+        val sessions = userSessionEntityService.getAllUnrevokedByUserId(userId)
         if (sessions.isEmpty()) {
             return null
         }
@@ -187,7 +187,7 @@ class SessionCacheBizService(
         return getSession(latestSession.sessionId)
     }
 
-    private fun getGroupCodes(userId: Long): List<String> = userGroupEntityService.getActiveGroupCodesByUserId(userId)
+    private fun getGroupCodes(userId: Long): List<String> = userGroupEntityService.getAllActiveGroupCodeByUserId(userId)
 
     private fun getPermissionCodes(userId: Long): List<String> = permissionEntityService.getAllByUserId(userId).map { it.code }
 

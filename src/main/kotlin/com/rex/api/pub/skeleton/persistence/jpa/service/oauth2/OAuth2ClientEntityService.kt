@@ -22,7 +22,7 @@ class OAuth2ClientEntityService(
 ) {
     fun getAll(): List<OAuth2ClientDto> = mapper.toClientDtoList(oAuth2ClientRepository.findAll())
 
-    fun getActive(): List<OAuth2ClientDto> = mapper.toClientDtoList(oAuth2ClientRepository.findByIsActiveTrue())
+    fun getAllActive(): List<OAuth2ClientDto> = mapper.toClientDtoList(oAuth2ClientRepository.findAllByIsActiveTrue())
 
     fun getById(id: Long): OAuth2ClientDto? = oAuth2ClientRepository.findByIdOrNull(id)?.let { mapper.toClientDto(it) }
 

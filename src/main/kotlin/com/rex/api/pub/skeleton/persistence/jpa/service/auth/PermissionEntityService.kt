@@ -23,8 +23,8 @@ class PermissionEntityService(
     fun getByCode(code: String): PermissionDto? =
         permissionRepository.findByCode(code).getOrNull()?.let { mapper.toPermissionDto(it) }
 
-    fun getByResourceType(resourceType: String): List<PermissionDto> =
-        mapper.toPermissionDtoList(permissionRepository.findByResourceType(resourceType))
+    fun getAllByResourceType(resourceType: String): List<PermissionDto> =
+        mapper.toPermissionDtoList(permissionRepository.findAllByResourceType(resourceType))
 
     fun getAllByIds(ids: List<Long>): List<PermissionDto> =
         if (ids.isEmpty()) emptyList() else mapper.toPermissionDtoList(permissionRepository.findAllById(ids))

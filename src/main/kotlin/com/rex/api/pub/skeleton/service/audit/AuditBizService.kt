@@ -378,10 +378,10 @@ class AuditBizService(
         auditLogEntityService.getAll(pageable)
 
     fun getAuditLogsByUser(userId: Long, pageable: Pageable): Page<AuditLogDto> =
-        auditLogEntityService.getByUserId(userId, pageable)
+        auditLogEntityService.getAllByUserId(userId, pageable)
 
     fun getAuditLogsByEventType(eventType: AuditEventType, pageable: Pageable): Page<AuditLogDto> =
-        auditLogEntityService.getByEventType(eventType, pageable)
+        auditLogEntityService.getAllByEventType(eventType, pageable)
 
     fun searchAuditLogs(
         userId: Long?,
@@ -391,7 +391,7 @@ class AuditBizService(
         startDate: LocalDateTime?,
         endDate: LocalDateTime?,
         pageable: Pageable,
-    ): Page<AuditLogDto> = auditLogEntityService.search(
+    ): Page<AuditLogDto> = auditLogEntityService.getAllByCondition(
         userId,
         eventType,
         eventCategory,

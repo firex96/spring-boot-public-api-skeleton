@@ -25,11 +25,11 @@ class UserMfaEntityService(
     fun getCredential(userId: Long): UserMfaCredentialDto? =
         credentialRepository.findByUserId(userId).getOrNull()?.let { mapper.toUserMfaCredentialDto(it) }
 
-    fun isActive(userId: Long): Boolean = credentialRepository.findByUserId(userId).getOrNull()?.status == MfaStatus.ACTIVE
+    fun existsActiveCredential(userId: Long): Boolean = credentialRepository.findByUserId(userId).getOrNull()?.status == MfaStatus.ACTIVE
 
     /** 로그인 관문용 — 공유 잠금으로 읽어 진행 중인 활성화와 직렬화한다. 호출자의 쓰기 트랜잭션 안에서 불러야 잠금이 세션 발급까지 이어진다. */
     @Transactional(transactionManager = "authTransactionManager")
-    fun isActiveForLogin(userId: Long): Boolean = credentialRepository.findByUserIdForShare(userId).getOrNull()?.status == MfaStatus.ACTIVE
+    fun existsActiveCredentialForLogin(userId: Long): Boolean = credentialRepository.findByUserIdForShare(userId).getOrNull()?.status == MfaStatus.ACTIVE
 
     /** 등록 변경 작업의 시작 — 행을 잡고(FOR UPDATE) 읽는다. 같은 사용자의 다른 변경은 이 트랜잭션이 끝날 때까지 기다린다. */
     @Transactional(transactionManager = "authTransactionManager")

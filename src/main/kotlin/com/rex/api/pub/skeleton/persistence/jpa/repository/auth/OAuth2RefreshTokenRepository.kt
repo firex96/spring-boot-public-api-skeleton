@@ -15,9 +15,9 @@ interface OAuth2RefreshTokenRepository : JpaRepository<OAuth2RefreshTokenEntity,
 
     fun findByTokenIdAndIsRevokedFalse(tokenId: String): Optional<OAuth2RefreshTokenEntity>
 
-    fun findByClientIdAndIsRevokedFalse(clientId: String): List<OAuth2RefreshTokenEntity>
+    fun findAllByClientIdAndIsRevokedFalse(clientId: String): List<OAuth2RefreshTokenEntity>
 
-    fun findByUserIdAndIsRevokedFalse(userId: Long): List<OAuth2RefreshTokenEntity>
+    fun findAllByUserIdAndIsRevokedFalse(userId: Long): List<OAuth2RefreshTokenEntity>
 
     @Modifying
     @Query(

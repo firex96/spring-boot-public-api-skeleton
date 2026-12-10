@@ -15,11 +15,11 @@ interface UserSessionRepository : JpaRepository<UserSessionEntity, Long> {
 
     fun findBySessionIdAndIsRevokedFalse(sessionId: String): Optional<UserSessionEntity>
 
-    fun findByUserIdAndIsRevokedFalse(userId: Long): List<UserSessionEntity>
+    fun findAllByUserIdAndIsRevokedFalse(userId: Long): List<UserSessionEntity>
 
-    fun findByUserIdAndIsRevokedFalseOrderByLastActivityAtDesc(userId: Long): List<UserSessionEntity>
+    fun findAllByUserIdAndIsRevokedFalseOrderByLastActivityAtDesc(userId: Long): List<UserSessionEntity>
 
-    fun findByUserId(userId: Long): List<UserSessionEntity>
+    fun findAllByUserId(userId: Long): List<UserSessionEntity>
 
     @Modifying
     @Query("UPDATE UserSessionEntity s SET s.isRevoked = true, s.revokedAt = :revokedAt, s.revokedReason = :reason WHERE s.sessionId = :sessionId")

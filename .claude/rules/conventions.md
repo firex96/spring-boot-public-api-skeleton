@@ -9,7 +9,7 @@ paths:
 
 # 코드 컨벤션 (핵심 체크포인트) — public-api 스켈레톤
 
-본 룰은 코드·설정 작업에서 자주 참조되는 규칙만 담는다. 명명 표·클래스 접미사·1 Class per 1 File·String Enum 의 정본은 [README 「코딩 규약」](../../README.md#코딩-규약), 레이어드 상세는 [CLAUDE.md](../../CLAUDE.md) 다. 세 스켈레톤(public-api·internal-api·batch)의 「데이터베이스」「타입 선언」「설정값·비밀값 규약」 절은 **글자 단위로 동일**하다 — 고치려면 셋을 함께 고친다.
+본 룰은 코드·설정 작업에서 자주 참조되는 규칙만 담는다. 명명 표·클래스 접미사·1 Class per 1 File·String Enum 의 정본은 [README 「코딩 규약」](../../README.md#코딩-규약), 레이어드 상세는 [CLAUDE.md](../../CLAUDE.md) 다. 세 스켈레톤(public-api·internal-api·batch)의 「데이터베이스」「타입 선언」「설정값·비밀값 규약」「명명」 절은 **글자 단위로 동일**하다 — 고치려면 셋을 함께 고친다.
 
 ## 데이터베이스
 
@@ -21,7 +21,8 @@ paths:
 ## 명명
 
 - 약어 금지 — 역할 코드·Enum 값·상수는 풀네임(`ADMINISTRATOR`, `TEAM_LEADER`). 정본은 README 「코딩 규약」.
-- 메서드명은 단수·복수를 엄격히 구분한다 — 단수 반환 `find` · `get` · `getBy…` · `findBy…`, 복수 반환 `findAll` · `findAllBy…` · `getAll` · `getAllBy…` · `list`. 생성 `add`/`create`, 수정 `modify`/`update`, 삭제 `remove`/`delete`.
+- **`find`·`get` 으로 시작하는 조회 메서드는 반환이 정한다.** 반환 타입이 `Iterable`(`List`·`Set`·`Page`·`Slice` 포함)이면 `findAll…`·`getAll…`, 아니면 `All` 을 붙이지 않는다. `Map` 은 컬렉션이 아니다. `All` 뒤 명사는 단수다(`findAllIdByTitle`). public 메서드만 본다. 검출 `src/test/unit/…/convention/PersistenceNamingConventionTest` PN-3·PN-4(영속 계층).
+- **영속 계층 조회 메서드의 접두어는 계층이 정한다.** 리포지토리 = `find`·`findAll`·`count`·`exists`, EntityService = `get`·`getAll`·`count`·`exists`. 리포지토리는 `get`·`is`·`search`·`list` 로, EntityService 는 `find`·`is`·`search`·`list` 로 시작하지 않는다. 변경 메서드는 생성 `add`/`create` · 수정 `modify`/`update` · 삭제 `remove`/`delete` 와 의도 메서드(`revoke…`·`markAsUsed`)를 쓴다. 검출 PN-1·PN-2.
 - 패키지 `enums/`(`enum/` 금지 — Java 예약어라 MapStruct 빌드가 깨진다).
 
 ## 레이어드 아키텍처

@@ -207,7 +207,7 @@ class UserSelfBizService(
     // ===== 세션 관리 =====
 
     fun getUserSessions(userId: Long, currentSessionId: String?): List<UserSessionDto> =
-        userSessionEntityService.getActiveSessionDtosByUserId(userId, currentSessionId)
+        userSessionEntityService.getAllActiveSessionByUserId(userId, currentSessionId)
 
     @Transactional(transactionManager = "authTransactionManager")
     fun revokeSession(userId: Long, sessionId: Long, currentSessionId: String): Boolean {
@@ -254,7 +254,7 @@ class UserSelfBizService(
 
     @Transactional(transactionManager = "authTransactionManager")
     fun revokeAllOtherSessions(userId: Long, currentSessionId: String): Int {
-        val sessions = userSessionEntityService.getUnrevokedByUserId(userId)
+        val sessions = userSessionEntityService.getAllUnrevokedByUserId(userId)
             .filter { it.sessionId != currentSessionId }
 
         sessions.forEach { session ->
@@ -293,7 +293,7 @@ class UserSelfBizService(
     // ===== Private Methods =====
 
     private fun invalidateAllUserSessions(userId: Long) {
-        val sessions = userSessionEntityService.getUnrevokedByUserId(userId)
+        val sessions = userSessionEntityService.getAllUnrevokedByUserId(userId)
         sessions.forEach { session ->
             userSessionEntityService.revoke(session.sessionId, "비밀번호 변경으로 인한 세션 무효화")
             sessionCacheBizService.invalidateSession(session.sessionId)

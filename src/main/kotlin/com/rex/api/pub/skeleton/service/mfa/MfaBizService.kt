@@ -48,11 +48,11 @@ class MfaBizService(
 ) {
     private val random = SecureRandom()
 
-    fun isEnabled(userId: Long): Boolean = userMfaEntityService.isActive(userId)
+    fun isEnabled(userId: Long): Boolean = userMfaEntityService.existsActiveCredential(userId)
 
-    /** 로그인 관문의 활성 판정 — 공유 잠금 읽기로 진행 중인 활성화와 직렬화한다(`UserMfaEntityService.isActiveForLogin`). */
+    /** 로그인 관문의 활성 판정 — 공유 잠금 읽기로 진행 중인 활성화와 직렬화한다(`UserMfaEntityService.existsActiveCredentialForLogin`). */
     @Transactional(transactionManager = "authTransactionManager")
-    fun isEnabledForLogin(userId: Long): Boolean = userMfaEntityService.isActiveForLogin(userId)
+    fun isEnabledForLogin(userId: Long): Boolean = userMfaEntityService.existsActiveCredentialForLogin(userId)
 
     fun status(userId: Long): MfaStatusDto =
         isEnabled(userId).let { enabled ->

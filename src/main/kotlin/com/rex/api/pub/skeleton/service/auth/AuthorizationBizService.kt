@@ -109,7 +109,7 @@ class AuthorizationBizService(
         }
 
         // DB에서 조회
-        return userGroupEntityService.getActiveGroupCodesByUserId(userId)
+        return userGroupEntityService.getAllActiveGroupCodeByUserId(userId)
     }
 
     /**
@@ -126,7 +126,7 @@ class AuthorizationBizService(
     fun getAllowedActions(userId: Long, resourceType: String): List<String> {
         if (isSuperAdmin(userId)) {
             // SUPER_ADMIN은 모든 액션 허용
-            return permissionEntityService.getByResourceType(resourceType).map { it.action ?: "access" }
+            return permissionEntityService.getAllByResourceType(resourceType).map { it.action ?: "access" }
         }
 
         val userPermissions = getUserPermissions(userId)

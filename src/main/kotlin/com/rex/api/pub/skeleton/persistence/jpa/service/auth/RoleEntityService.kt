@@ -28,7 +28,7 @@ class RoleEntityService(
     fun getAllByIds(ids: List<Long>): List<RoleDto> =
         if (ids.isEmpty()) emptyList() else mapper.toRoleDtoList(roleRepository.findAllById(ids))
 
-    fun getCodesByIds(ids: List<Long>): List<String> =
+    fun getAllCodeByIds(ids: List<Long>): List<String> =
         if (ids.isEmpty()) emptyList() else roleRepository.findAllById(ids).map { it.code }
 
     fun existsById(id: Long): Boolean = roleRepository.existsById(id)
