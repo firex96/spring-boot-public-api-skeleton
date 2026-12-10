@@ -68,10 +68,18 @@ class ServiceNamingConventionTest : BehaviorSpec({
         /** 테스트 클래스의 패키지에서 base package 를 얻는다 — 세 스켈레톤이 이 파일을 글자 그대로 공유한다. */
         private val BASE = ServiceNamingConventionTest::class.java.packageName.removeSuffix(".convention")
 
-        /** 레포 식별자 — base package 의 `.skeleton` 앞 세그먼트(`pub`·`internal`·`batch`). 세 스켈레톤이 같은 파일을 쓰므로 base package 문자열은 여기 두지 않는다. */
-        private val REPO = BASE.removeSuffix(".skeleton").substringAfterLast('.')
+        /**
+         * 레포 식별자 — base package 가 세 스켈레톤 중 하나와 정확히 같을 때만 그 이름. 파생 프로젝트는 빈 값이라 기본 최소 수를 쓴다.
+         * 패키지를 세그먼트 목록으로 적는다 — 전체 패키지 문자열을 쓰면 장치 A(`sibling-diff.sh`)가 자기 레포 것만 `<BASE>` 로 바꿔 세 파일이 달라 보인다.
+         */
+        private val REPO =
+            mapOf(
+                listOf("com", "rex", "api", "pub", "skeleton") to "pub",
+                listOf("com", "rex", "api", "internal", "skeleton") to "internal",
+                listOf("com", "rex", "batch", "skeleton") to "batch",
+            ).getOrElse(BASE.split('.')) { "" }
 
-        /** 레포별 최소 스캔 대상 수 — 대상이 이보다 적으면 규약 위반이 아니라 스캐너가 잘못된 것이다(공허 통과 방지). */
+        /** 레포별 최소 스캔 대상 수 — 대상이 이보다 적으면 규약 위반이 아니라 스캐너가 잘못된 것이다(공허 통과 방지). 맵에 없는 레포(base package 를 바꾼 파생 프로젝트)는 항목마다 1, 세 스켈레톤 중 0 인 항목은 0 을 쓴다. */
         private data class MinTargets(val services: Int, val clients: Int, val controllers: Int)
 
         private val MIN =
@@ -79,7 +87,7 @@ class ServiceNamingConventionTest : BehaviorSpec({
                 "pub" to MinTargets(services = 40, clients = 5, controllers = 10),
                 "internal" to MinTargets(services = 8, clients = 2, controllers = 1),
                 "batch" to MinTargets(services = 12, clients = 0, controllers = 2),
-            ).getValue(REPO)
+            ).getOrElse(REPO) { MinTargets(services = 1, clients = 0, controllers = 1) }
 
         /** kotlin.Metadata.kind — 1 = 클래스. 파일 파사드(XxxKt)·합성 클래스는 대상이 아니다. */
         private const val KOTLIN_CLASS_KIND = 1

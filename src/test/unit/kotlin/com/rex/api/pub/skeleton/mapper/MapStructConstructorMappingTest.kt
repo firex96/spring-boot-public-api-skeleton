@@ -148,7 +148,8 @@ class MapStructConstructorMappingTest : BehaviorSpec({
     }
 }) {
     companion object {
-        private const val BASE = "com.rex.api.pub.skeleton"
+        /** 테스트 클래스의 패키지에서 base package 를 얻는다 — 패키지를 바꾼 프로젝트에서도 그 패키지를 스캔한다. */
+        private val BASE = MapStructConstructorMappingTest::class.java.packageName.removeSuffix(".mapper")
         private const val MAPPER = "org.mapstruct.Mapper"
         private const val MAPPER_CONFIG = "org.mapstruct.MapperConfig"
         private const val MAPPING = "org.mapstruct.Mapping"

@@ -59,7 +59,7 @@ docker info                                   # 로컬 실행(docker compose)과
 > systemProperty("kotest.framework.config.fqn", "com.rex.api.pub.skeleton.config.KotestE2eProjectConfig")
 > ```
 
-base package 를 바꿀 때는 문자열 안의 FQN 도 함께 고친다 — `META-INF/spring.factories`, `RedisCacheSerializerFactory` 의 `allowIfSubType`, MapStruct `expression = "java(…)"`, 규약 테스트의 `BASE` 상수. 서비스 이름이 드러나는 값도 바꾼다 — `jwt.issuer`·`jwt.audience`(`application.yml`), `oidc.key-id`, 데모 화면 제목(`templates/fragments/*.html`), 메일 제목(`UserSelfBizService`).
+base package 를 바꿀 때는 문자열 안의 FQN 도 함께 고친다 — `META-INF/spring.factories`, `RedisCacheSerializerFactory` 의 `allowIfSubType`, MapStruct `expression = "java(…)"`. 규약 테스트는 자기 패키지에서 base package 를 계산하므로 고치지 않는다. 서비스 이름이 드러나는 값도 바꾼다 — `jwt.issuer`·`jwt.audience`(`application.yml`), `oidc.key-id`, 데모 화면 제목(`templates/fragments/*.html`), 메일 제목(`UserSelfBizService`).
 
 ### 3. 데이터소스를 고른다
 

@@ -88,7 +88,8 @@ class TransactionManagerConventionTest : BehaviorSpec({
     }
 }) {
     companion object {
-        private const val BASE = "com.rex.api.pub.skeleton"
+        /** 테스트 클래스의 패키지에서 base package 를 얻는다 — 패키지를 바꾼 프로젝트에서도 그 패키지를 스캔한다. */
+        private val BASE = TransactionManagerConventionTest::class.java.packageName.removeSuffix(".convention")
 
         /** kotlin.Metadata.kind — 1 = 클래스. 파일 파사드(XxxKt)·합성 클래스는 대상이 아니다. */
         private const val KOTLIN_CLASS_KIND = 1

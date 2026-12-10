@@ -84,10 +84,18 @@ class OneClassPerFileConventionTest : BehaviorSpec({
         /** 테스트 클래스의 패키지에서 base package 를 얻는다 — 세 스켈레톤이 이 파일을 글자 그대로 공유한다. */
         private val BASE = OneClassPerFileConventionTest::class.java.packageName.removeSuffix(".convention")
 
-        /** 레포 식별자 — base package 의 `.skeleton` 앞 세그먼트(`pub`·`internal`·`batch`). base package 문자열은 여기 두지 않는다. */
-        private val REPO = BASE.removeSuffix(".skeleton").substringAfterLast('.')
+        /**
+         * 레포 식별자 — base package 가 세 스켈레톤 중 하나와 정확히 같을 때만 그 이름. 파생 프로젝트는 빈 값이라 기본 최소 수를 쓴다.
+         * 패키지를 세그먼트 목록으로 적는다 — 전체 패키지 문자열을 쓰면 장치 A(`sibling-diff.sh`)가 자기 레포 것만 `<BASE>` 로 바꿔 세 파일이 달라 보인다.
+         */
+        private val REPO =
+            mapOf(
+                listOf("com", "rex", "api", "pub", "skeleton") to "pub",
+                listOf("com", "rex", "api", "internal", "skeleton") to "internal",
+                listOf("com", "rex", "batch", "skeleton") to "batch",
+            ).getOrElse(BASE.split('.')) { "" }
 
-        /** 레포별 최소 스캔 대상 수 — 이보다 적으면 규약 위반이 아니라 스캐너·workingDir 가 잘못된 것이다(공허 통과 방지). */
+        /** 레포별 최소 스캔 대상 수 — 이보다 적으면 규약 위반이 아니라 스캐너·workingDir 가 잘못된 것이다(공허 통과 방지). 맵에 없는 레포(base package 를 바꾼 파생 프로젝트)는 항목마다 1, 세 스켈레톤 중 0 인 항목은 0 을 쓴다. */
         private data class MinTargets(val files: Int, val declarations: Int)
 
         private val MIN =
@@ -95,7 +103,7 @@ class OneClassPerFileConventionTest : BehaviorSpec({
                 "pub" to MinTargets(files = 250, declarations = 250),
                 "internal" to MinTargets(files = 100, declarations = 100),
                 "batch" to MinTargets(files = 140, declarations = 140),
-            ).getValue(REPO)
+            ).getOrElse(REPO) { MinTargets(files = 1, declarations = 1) }
 
         /** 테스트 소스셋의 최소 스캔 대상 수 — `MIN` 과 같은 목적이다. 2026-10-26 실측(public 169·163, internal 67·67, batch 58·58)의 약 90%. */
         private val MIN_TEST =
@@ -103,7 +111,7 @@ class OneClassPerFileConventionTest : BehaviorSpec({
                 "pub" to MinTargets(files = 150, declarations = 140),
                 "internal" to MinTargets(files = 60, declarations = 60),
                 "batch" to MinTargets(files = 50, declarations = 50),
-            ).getValue(REPO)
+            ).getOrElse(REPO) { MinTargets(files = 1, declarations = 1) }
 
         /** 스캔하는 테스트 소스셋 — `src/test/<소스셋>/kotlin` 을 찾아 쓴다. 레포마다 소스셋이 다르고(batch 에는 e2e 가 없다) 새 소스셋도 빠지지 않게 한다. */
         private val TEST_ROOTS: List<String> =
