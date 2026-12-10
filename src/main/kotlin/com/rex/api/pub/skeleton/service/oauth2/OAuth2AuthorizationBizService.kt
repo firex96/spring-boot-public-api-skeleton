@@ -348,12 +348,13 @@ class OAuth2AuthorizationBizService(
 
     // ===== Introspection · Revocation =====
 
+    /** 인증된 클라이언트에 발급되지 않은 토큰은 inactive 로 답한다(RFC 7662 §2.2) — 다른 클라이언트의 토큰 메타데이터를 내주지 않는다. */
     fun introspectToken(token: String, clientId: String): TokenIntrospectionResponseDto {
         val tokenId = extractTokenId(token) ?: return TokenIntrospectionResponseDto(active = false)
 
         val accessToken = oAuth2TokenEntityService.getAccessToken(tokenId)
         if (accessToken != null) {
-            if (!accessToken.isActive()) {
+            if (!accessToken.isActive() || accessToken.clientId != clientId) {
                 return TokenIntrospectionResponseDto(active = false)
             }
             return TokenIntrospectionResponseDto(
@@ -372,7 +373,7 @@ class OAuth2AuthorizationBizService(
         }
 
         val refreshToken = oAuth2TokenEntityService.getRefreshToken(tokenId)
-        if (refreshToken != null && refreshToken.isActive()) {
+        if (refreshToken != null && refreshToken.isActive() && refreshToken.clientId == clientId) {
             return TokenIntrospectionResponseDto(
                 active = true,
                 scope = refreshToken.scopes?.replace(",", " "),
@@ -390,14 +391,19 @@ class OAuth2AuthorizationBizService(
         return TokenIntrospectionResponseDto(active = false)
     }
 
+    /** 알 수 없는 토큰은 200 no-op(RFC 7009 §2.2), 다른 클라이언트에 발급된 토큰은 아무것도 폐기하지 않고 `invalid_request`(RFC 7009 §2.1)다. */
     @Transactional(transactionManager = "authTransactionManager") // auth 리포지토리 읽기·쓰기가 한 트랜잭션(커넥션 1개)에 참여해야 한다 — primary 는 default TM
     fun revokeToken(token: String, clientId: String) {
         val tokenId = extractTokenId(token) ?: return
         val now = LocalDateTime.now()
 
-        if (oAuth2TokenEntityService.revokeAccessToken(tokenId, now) > 0) {
+        oAuth2TokenEntityService.getAccessToken(tokenId)?.let { accessToken ->
+            requireIssuedTo(accessToken.clientId, clientId)
+            oAuth2TokenEntityService.revokeAccessToken(tokenId, now)
             return
         }
+        val refreshToken = oAuth2TokenEntityService.getRefreshToken(tokenId) ?: return
+        requireIssuedTo(refreshToken.clientId, clientId)
         // refresh token 이면 그 토큰으로 발급된 access token 도 함께 폐기
         if (oAuth2TokenEntityService.revokeRefreshToken(tokenId, now) > 0) {
             oAuth2TokenEntityService.revokeAccessTokensByRefreshTokenId(tokenId, now)
@@ -405,6 +411,10 @@ class OAuth2AuthorizationBizService(
     }
 
     // ===== Private =====
+
+    private fun requireIssuedTo(ownerClientId: String, clientId: String) {
+        if (ownerClientId != clientId) throw OAuth2Exception(ERROR_INVALID_REQUEST, "토큰이 이 클라이언트에 발급되지 않았습니다")
+    }
 
     /** 사용자 세션의 인증 완료 시각 — 세션이 없거나 폐기됐으면 null. */
     private fun authenticatedAtOf(sessionId: String): LocalDateTime? =

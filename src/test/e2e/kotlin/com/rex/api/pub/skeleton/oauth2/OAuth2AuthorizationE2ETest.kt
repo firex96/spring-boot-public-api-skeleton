@@ -402,6 +402,42 @@ class OAuth2AuthorizationE2ETest(
                 response.statusCode shouldBe HttpStatus.OK
             }
         }
+
+        context("다른 클라이언트에 발급된 토큰") {
+            it("introspect 는 active: false, revoke 는 폐기 없이 400 invalid_request 다 (RFC 7662 §2.2 · RFC 7009 §2.1)") {
+                val (ownerId, ownerSecret) = createOAuth2Client()
+                val (otherId, otherSecret) = createOAuth2Client()
+                val tokenResponse =
+                    restTemplate.postForm<Map<String, Any>>(
+                        "/oauth2/token",
+                        LinkedMultiValueMap<String, String>().apply {
+                            add("grant_type", "client_credentials")
+                            add("client_id", ownerId)
+                            add("client_secret", ownerSecret)
+                        },
+                    )
+                tokenResponse.statusCode shouldBe HttpStatus.OK
+                val accessToken = tokenResponse.body!!["access_token"] as String
+
+                fun form(clientId: String, clientSecret: String) =
+                    LinkedMultiValueMap<String, String>().apply {
+                        add("token", accessToken)
+                        add("client_id", clientId)
+                        add("client_secret", clientSecret)
+                    }
+
+                val introspected = restTemplate.postForm<Map<String, Any>>("/oauth2/introspect", form(otherId, otherSecret))
+                introspected.statusCode shouldBe HttpStatus.OK
+                introspected.body!!["active"] shouldBe false
+
+                val revoked = restTemplate.postForm<Map<String, Any>>("/oauth2/revoke", form(otherId, otherSecret))
+                revoked.statusCode shouldBe HttpStatus.BAD_REQUEST
+                revoked.body!!["error"] shouldBe "invalid_request"
+
+                // 남의 revoke 뒤에도 소유 클라이언트에는 여전히 활성이다
+                restTemplate.postForm<Map<String, Any>>("/oauth2/introspect", form(ownerId, ownerSecret)).body!!["active"] shouldBe true
+            }
+        }
     }
 
     describe("GET /oauth2/authorize - Authorization 요청") {

@@ -954,6 +954,8 @@ curl -X POST https://api.example.com/oauth2/token \
 }
 ```
 
+모르는 토큰이거나 만료·폐기됐거나 **인증된 클라이언트에 발급된 토큰이 아니면** `{"active": false}` 다(RFC 7662 §2.2) — 다른 클라이언트의 토큰 메타데이터를 내주지 않는다.
+
 ---
 
 ### POST /oauth2/revoke
@@ -974,6 +976,19 @@ curl -X POST https://api.example.com/oauth2/token \
 #### Response `200 OK`
 
 (응답 본문 없음)
+
+알 수 없는 토큰도 200 이다(RFC 7009 §2.2).
+
+#### Response `400 Bad Request`
+
+다른 클라이언트에 발급된 토큰이면 아무것도 폐기하지 않는다(RFC 7009 §2.1).
+
+```json
+{
+  "error": "invalid_request",
+  "error_description": "토큰이 이 클라이언트에 발급되지 않았습니다"
+}
+```
 
 ---
 

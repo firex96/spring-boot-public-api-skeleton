@@ -504,6 +504,7 @@ interface ExternalApi {
 
 ### 9-2a. 인가 서버 클라이언트 인증
 - `/oauth2/token`·`introspect`·`revoke` 의 클라이언트 인증은 **시크릿 필수**다(`OAuth2AuthorizationBizService.authenticateClient`). 모든 클라이언트가 시크릿을 갖고 public 클라이언트 유형이 없으므로, 시크릿 없이 `client_id` 만 통과시키면 클라이언트 인증 우회다
+- `introspect`·`revoke` 는 인증된 클라이언트에 발급된 토큰만 다룬다 — 남의 토큰은 introspect `active: false`(RFC 7662 §2.2), revoke 는 폐기 없이 400 `invalid_request`(RFC 7009 §2.1)
 - 방식은 `client_secret_basic`(헤더)·`client_secret_post`(폼) 둘이고 한 요청에 하나만 — `ClientCredentialsResolver`(`config/security`)가 꺼낸다. `invalid_client` 는 401 + `WWW-Authenticate: Basic realm="oauth2"`
 - 검출: `ClientCredentialsResolverTest`(유닛) · `OAuth2AuthorizationControllerTest`(Basic·헤더) · `OAuth2AuthorizationE2ETest`「클라이언트 인증 방식」
 
