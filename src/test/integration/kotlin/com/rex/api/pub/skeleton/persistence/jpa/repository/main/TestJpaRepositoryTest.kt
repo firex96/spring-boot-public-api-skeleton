@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional
 @ActiveProfiles("testcontainers")
 @Import(TestcontainersConfiguration::class)
 @ContextConfiguration(initializers = [TestcontainersConfiguration.Initializer::class])
-@Transactional
+@Transactional(transactionManager = "mainTransactionManager")
 class TestJpaRepositoryTest(
     private val repository: TestJpaRepository,
 ) : BehaviorSpec() {

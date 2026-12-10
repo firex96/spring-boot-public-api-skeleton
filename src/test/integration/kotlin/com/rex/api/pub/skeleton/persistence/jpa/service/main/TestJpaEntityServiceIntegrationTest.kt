@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional
 @SpringBootTest
 @Import(IntegrationTestConfiguration::class, TestcontainersConfiguration::class)
 @ContextConfiguration(initializers = [TestcontainersConfiguration.Initializer::class])
-@Transactional
+@Transactional(transactionManager = "mainTransactionManager")
 class TestJpaEntityServiceIntegrationTest(
     private val service: TestJpaEntityService,
 ) : BehaviorSpec() {

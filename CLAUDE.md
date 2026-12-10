@@ -292,7 +292,7 @@ com.rex.api.pub.skeleton/
 3. **MapStruct for Object Mapping**: Entity ↔ DTO ↔ Model 변환
    - 주의: Boolean 필드의 'is' prefix는 매핑 오류 발생 가능
 
-3a. **로그인 보호는 `AuthBizService.login` 이 집행한다**: 차단 IP(`403`)·잠긴 계정(`423 AUTH001`) 거절 → 실패 `recordFailedAttempt`(임계 시 계정 잠금·IP 자동 차단) → 성공 `clearAttempts`. `@Transactional(noRollbackFor = …)` 이라 실패 기록이 예외 뒤에도 커밋된다. IP 를 모르면(null) IP 보호는 건너뛴다. 클라이언트 IP 는 컨트롤러가 `util.ClientIpResolver`(신뢰 프록시 CIDR 뒤에서만 `X-Forwarded-For` 인정, 아니면 `remoteAddr`)로 정한다 — 헤더를 직접 읽지 않는다(검출 `ClientIpResolverTest`). **모든 `@Transactional` 에 `transactionManager` 를 명시한다(primary 포함)** — auth 는 `authTransactionManager`, 빠뜨리면 primary(main)로 묵시 바인딩되어 `@Modifying` 예외·파생 `deleteBy…` 조용한 무효·커넥션 2개가 생긴다. 정본 conventions 「데이터베이스」 3, 검출 `TransactionManagerConventionTest`
+3a. **로그인 보호는 `AuthBizService.login` 이 집행한다**: 차단 IP(`403`)·잠긴 계정(`423 AUTH001`) 거절 → 실패 `recordFailedAttempt`(임계 시 계정 잠금·IP 자동 차단) → 성공 `clearAttempts`. `@Transactional(noRollbackFor = …)` 이라 실패 기록이 예외 뒤에도 커밋된다. IP 를 모르면(null) IP 보호는 건너뛴다. 클라이언트 IP 는 컨트롤러가 `util.ClientIpResolver`(신뢰 프록시 CIDR 뒤에서만 `X-Forwarded-For` 인정, 아니면 `remoteAddr`)로 정한다 — 헤더를 직접 읽지 않는다(검출 `ClientIpResolverTest`). **모든 `@Transactional` 에 `transactionManager` 를 명시한다(primary·테스트 스펙 포함)** — auth 는 `authTransactionManager`, 빠뜨리면 primary(main)로 묵시 바인딩되어 `@Modifying` 예외·파생 `deleteBy…` 조용한 무효·커넥션 2개가 생긴다. 정본 conventions 「데이터베이스」 3, 검출 `TransactionManagerConventionTest`
 
 4. **Kotlin Annotation Target**: `@JsonProperty` 등은 `@field:` 타겟 필요
    ```kotlin
@@ -414,7 +414,7 @@ db/migration/{schema}/
 - `@Transactional(readOnly = true)` - 조회 메서드 기본
 - `@Transactional` - 변경 메서드만 적용
 - 클래스 레벨에 기본 설정, 메서드 레벨에서 override
-- **모든 `@Transactional` 에 `transactionManager` 명시(primary `mainTransactionManager` 포함)** — 경계는 BizService·EntityService(MappingService·HTTP 클라이언트 금지). 정본 `.claude/rules/conventions.md` 「데이터베이스」 3, 검출 `TransactionManagerConventionTest`
+- **모든 `@Transactional` 에 `transactionManager` 명시(primary `mainTransactionManager`·테스트 스펙 포함)** — 경계는 BizService·EntityService(MappingService·HTTP 클라이언트 금지). 정본 `.claude/rules/conventions.md` 「데이터베이스」 3, 검출 `TransactionManagerConventionTest`
 - `@Async` 는 같은 프록시 규칙 — 같은 클래스 안 호출은 동기. 비동기는 별도 빈(`ExampleAsyncProxyWorker`)으로. 검출 `AsyncSelfInvocationConventionTest`
 
 ### 5. Exception Handling Pattern

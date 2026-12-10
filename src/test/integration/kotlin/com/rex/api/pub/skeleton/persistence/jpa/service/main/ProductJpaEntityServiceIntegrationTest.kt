@@ -35,7 +35,7 @@ import java.time.LocalDateTime
 @SpringBootTest
 @Import(IntegrationTestConfiguration::class, TestcontainersConfiguration::class)
 @ContextConfiguration(initializers = [TestcontainersConfiguration.Initializer::class])
-@Transactional
+@Transactional(transactionManager = "mainTransactionManager")
 class ProductJpaEntityServiceIntegrationTest(
     private val service: ProductJpaEntityService,
 ) : BehaviorSpec() {

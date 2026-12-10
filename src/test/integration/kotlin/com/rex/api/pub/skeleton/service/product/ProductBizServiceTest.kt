@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional
  * ./gradlew integrationTest --tests "*.service.product.ProductBizServiceTest"
  * ```
  */
-@Transactional
+@Transactional(transactionManager = "mainTransactionManager")
 @SpringBootTest
 @Import(IntegrationTestConfiguration::class, TestcontainersConfiguration::class)
 @ContextConfiguration(initializers = [TestcontainersConfiguration.Initializer::class])

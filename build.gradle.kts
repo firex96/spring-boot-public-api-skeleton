@@ -209,6 +209,11 @@ tasks.named<Copy>("processIntegrationTestResources") {
 // 클래스 이름을 나누고 태스크별로 가리킨다.
 tasks.test {
     systemProperty("kotest.framework.config.fqn", "com.rex.api.pub.skeleton.config.KotestUnitProjectConfig")
+    // TransactionManagerConventionTest T-5 가 통합·e2e 스펙 소스를 읽는다 — 입력으로 선언하지 않으면 스펙만 고쳤을 때 테스트가 up-to-date 로 건너뛰어진다
+    inputs.files(
+        fileTree("src/test/integration/kotlin"),
+        fileTree("src/test/e2e/kotlin"),
+    ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conventionScannedTestSources")
 }
 
 val integrationTest by tasks.registering(Test::class) {

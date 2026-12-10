@@ -171,7 +171,7 @@ Controller 는 **MappingService 만** 주입받는다. BizService 를 직접 주
 
 **트랜잭션은 클래스 레벨에 `@Transactional(readOnly = true)` 를 기본으로 두고, 변경 메서드에만 `@Transactional` 을 붙인다.** 메서드 레벨이 클래스 레벨을 덮는다.
 
-**모든 `@Transactional` 은 `transactionManager` 를 명시한다(primary 포함)** — 데이터소스가 여럿이라 묵시는 primary 로 간다. 정본·근거·검출은 `.claude/rules/conventions.md` 「데이터베이스」 3.
+**모든 `@Transactional` 은 `transactionManager` 를 명시한다(primary·테스트 스펙 포함)** — 데이터소스가 여럿이라 묵시는 primary 로 간다. 정본·근거·검출은 `.claude/rules/conventions.md` 「데이터베이스」 3.
 
 **`@Async` 도 같은 프록시 규칙이다** — 같은 클래스 안 호출은 동기로 돈다. 비동기는 별도 빈으로 나눈다(`.claude/rules/conventions.md` 「데이터베이스」 3).
 
