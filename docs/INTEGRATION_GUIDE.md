@@ -1460,7 +1460,7 @@ caller.request("GET", "https://resource.example.com/reports")
 1. 클라이언트 등록 → client_id, client_secret 발급, redirect_uri(앱 백엔드 콜백) 등록
 2. 브라우저 → 앱 백엔드 /login 시작
 3. 앱 백엔드가 state·code_verifier 를 만들어 자기 세션에 두고, 브라우저를 /oauth2/authorize 로 리다이렉트
-4. 사용자 로그인(/oauth2/login) 및 동의(/oauth2/consent) — 인가 서버 화면
+4. 사용자 로그인 화면 /oauth2/login · 동의 화면 /oauth2/consent — 인가 서버 화면
 5. 인가 서버 → 브라우저 → 앱 백엔드 콜백 (code, state)
 6. 앱 백엔드가 state 를 검증하고 client_secret + code_verifier 로 /oauth2/token 교환
 7. 토큰은 앱 백엔드가 보관하고, 브라우저와는 앱 자신의 세션 쿠키로 통신

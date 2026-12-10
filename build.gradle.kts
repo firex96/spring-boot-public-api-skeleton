@@ -214,6 +214,8 @@ tasks.test {
         fileTree("src/test/integration/kotlin"),
         fileTree("src/test/e2e/kotlin"),
     ).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("conventionScannedTestSources")
+    // ClientDocsContractTest 가 docs/ 를 읽는다 — 입력으로 선언하지 않으면 문서만 고쳤을 때 테스트가 up-to-date 로 건너뛰어진다
+    inputs.dir("docs").withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("clientDocs")
 }
 
 val integrationTest by tasks.registering(Test::class) {

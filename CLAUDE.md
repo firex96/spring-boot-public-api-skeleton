@@ -569,7 +569,7 @@ interface ExternalApi {
 4. **Swagger 문서** - `/swagger-ui.html`에서 확인
 5. **계층 우회 금지** - Controller → EntityService 직접 호출 금지
 6. **순환 참조 주의** - Service 간 순환 의존성 발생 시 별도 Config로 분리
-7. **데모 페이지는 실제 API 계약을 따른다**(`templates/demo/admin`) — 응답 필드는 Model 의 `@JsonProperty` 이름, 경로는 `controller/admin` 매핑, 요청 본문은 핸들러 `@RequestBody` DTO 의 파라미터. 검출 `DemoTemplateContractTest`·`DemoAdminPagesBrowserE2ETest`. 사용자 목록 API 는 없다(대시보드 사용자 수는 `—`). 서버 값은 `innerHTML` 에 넣기 전 `escapeHtml()` 을 지나고, **인라인 이벤트 핸들러(`onclick="…"`)에는 보간을 넣지 않는다** — HTML 이스케이프는 JS 문자열 문맥을 지켜 주지 못하므로 값은 `data-*` 로 넘기고 클릭은 위임 `addEventListener` 가 받는다
+7. **데모 페이지는 실제 API 계약을 따른다**(`templates/demo/admin`) — 응답 필드는 Model 의 `@JsonProperty` 이름, 경로는 `controller/admin` 매핑, 요청 본문은 핸들러 `@RequestBody` DTO 의 파라미터. 검출 `DemoTemplateContractTest`·`DemoAdminPagesBrowserE2ETest`. 클라이언트 연동 문서(`docs/INTEGRATION_GUIDE.md`·`TROUBLESHOOTING.md`·`SECURITY_CHECKLIST.md`)의 코드 블록 경로·성공 응답 모양도 컨트롤러 매핑과 대조한다 — 검출 `ClientDocsContractTest`. 사용자 목록 API 는 없다(대시보드 사용자 수는 `—`). 서버 값은 `innerHTML` 에 넣기 전 `escapeHtml()` 을 지나고, **인라인 이벤트 핸들러(`onclick="…"`)에는 보간을 넣지 않는다** — HTML 이스케이프는 JS 문자열 문맥을 지켜 주지 못하므로 값은 `data-*` 로 넘기고 클릭은 위임 `addEventListener` 가 받는다
 
 ---
 
