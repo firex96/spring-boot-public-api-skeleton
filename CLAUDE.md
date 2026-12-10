@@ -94,6 +94,7 @@ SPRING_PROFILES_ACTIVE=aws AWS_SECRET_ID=… ./gradlew bootRun
    - DB 연동이 필요한 테스트는 여기서 수행
    - `integrationTest` 의 기본 프로필은 `testcontainers` — 보안을 끈 예외 처리 테스트는 `@ActiveProfiles("test", "testcontainers")`
    - 예: `ProductBizServiceTest`, `AwsSecretsManagerProfileIntegrationTest`(LocalStack)
+   - Spring 빈을 생성자 파라미터로 받는 스펙은 `SpringExtension` 이 주입한다 — Kotest 프로젝트 설정의 Spring 확장은 `SpringExtension` 하나다
 
 3. **E2E Test** (`src/test/e2e/`)
    - `@SpringBootTest(webEnvironment = RANDOM_PORT)`, `TestRestTemplate` 사용
