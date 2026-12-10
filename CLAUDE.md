@@ -523,7 +523,7 @@ interface ExternalApi {
 - **discovery 는 실제 지원값에서 만든다.** 지원값 상수(`OAuth2AuthorizationBizService.SUPPORTED_RESPONSE_TYPES`·`SUPPORTED_GRANT_TYPES`·`SUPPORTED_CODE_CHALLENGE_METHODS`·`SUPPORTED_TOKEN_ENDPOINT_AUTH_METHODS`·`SUPPORTED_SCOPES`, `IdTokenBizService.SUPPORTED_SIGNING_ALGORITHMS`·`SUPPORTED_CLAIMS`)가 광고와 검사 로직의 유일한 정본이다. `OpenIdConfigurationModel` 에 기본값을 두지 않는다. 지원을 늘리거나 줄이면 상수와 처리 로직을 같이 바꾼다 — `DiscoveryConformanceE2ETest` 가 광고값마다 실제 동작과 클레임 출력을 대조한다(광고했는데 안 되는 것·되는데 광고하지 않은 것 모두 실패)
 
 ### 9-3. 브라우저 세션 체인 (소셜 로그인·브라우저 흐름)
-- 필터 체인은 둘이다. **브라우저 체인**(`@Order(1)`, 경로 정본 `config/security/browser/BrowserSecurityPaths`)은 세션(`SKELETON_SESSION`, Spring Session Redis)·CSRF 를 쓰고 JWT 를 읽지 않는다. **API 체인**(`@Order(2)`)은 STATELESS·Bearer 그대로다. 브라우저 체인은 CORS 를 끈다(쿠키를 싣는 경로를 교차 출처에 열지 않는다)
+- 필터 체인은 둘이다. **브라우저 체인**(`@Order(1)`, 경로 정본 `config/security/browser/BrowserSecurityPaths`)은 세션(`SKELETON_SESSION`, Spring Session Redis)·CSRF 를 쓰고 JWT 를 읽지 않는다. **API 체인**(`@Order(2)`)은 STATELESS·Bearer 그대로다. 브라우저 체인은 CORS 를 끈다(쿠키를 싣는 경로를 교차 출처에 열지 않는다). `oauth2.social-callback-page-url` 이 이 서버 경로면 `SecurityConfiguration` 이 그 경로를 브라우저 체인 `permitAll` 에 더한다 — 겹치는 핸들러에 `@SocialCallbackPage` 가 없거나 Actuator 경로면 `SocialCallbackPageGuard` 가 기동을 막는다
 - `JwtAuthenticationFilter` 는 서블릿 자동 등록을 끈다(`jwtAuthenticationFilterRegistration`) — 켜 두면 브라우저 경로에서도 Bearer 가 SecurityContext 를 채운다
 - 세션에는 SecurityContext·CSRF 토큰·문자열만 둔다(JDK 직렬화 — `AuthenticatedUser` 는 `Serializable`). 요청 캐시는 끈다
 - **1회 소비 값은 세션 속성이 아니라 Redis `GETDEL`** 로 다룬다 — 세션은 요청마다 읽은 사본이라 동시 요청이 같은 값을 둘 다 소비할 수 있다

@@ -350,7 +350,7 @@ OAuth Provider로부터의 콜백을 처리합니다. state 를 먼저 소비하
 | 헤더 | 설명 |
 |------|------|
 | Cookie | `SKELETON_SESSION=...` (콜백이 바꾼 세션) |
-| X-CSRF-TOKEN | 데모 콜백 페이지의 `data-token` 값 (헤더 이름은 `data-header`) |
+| X-CSRF-TOKEN | 결과 페이지(기본 데모 콜백)의 `data-token` 값 (헤더 이름은 `data-header`) |
 
 #### Response `200 OK`
 
