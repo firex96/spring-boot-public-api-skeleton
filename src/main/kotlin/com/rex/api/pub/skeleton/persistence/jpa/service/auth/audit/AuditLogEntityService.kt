@@ -4,6 +4,7 @@ import com.rex.api.pub.skeleton.dto.audit.AuditLogDto
 import com.rex.api.pub.skeleton.enums.auth.AuditEventType
 import com.rex.api.pub.skeleton.enums.auth.AuditResult
 import com.rex.api.pub.skeleton.mapper.AuditMapper
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.audit.AuditLogEntity
 import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.audit.AuditLogRepository
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -31,7 +32,30 @@ class AuditLogEntityService(
      */
     @Transactional(transactionManager = "authTransactionManager")
     fun create(dto: AuditLogDto): AuditLogDto =
-        auditLogRepository.save(mapper.toEntity(dto)).let { mapper.toDto(it) }
+        auditLogRepository.save(mapper.toEntity(dto.fitToColumns())).let { mapper.toDto(it) }
+
+    /**
+     * 길이 제한 문자열을 컬럼 길이로 자른다 — 감사는 공격 시도의 기록이라, 긴 입력(로그인 ID 등)이 저장을 실패시켜
+     * 실패 감사를 지우고 응답을 500 으로 바꾸면 안 된다. 길이의 출처는 [AuditLogEntity] 의 상수다.
+     */
+    private fun AuditLogDto.fitToColumns(): AuditLogDto =
+        copy(
+            eventCategory = eventCategory.fit(AuditLogEntity.EVENT_CATEGORY_LENGTH),
+            username = username?.fit(AuditLogEntity.USERNAME_LENGTH),
+            ipAddress = ipAddress?.fit(AuditLogEntity.IP_ADDRESS_LENGTH),
+            userAgent = userAgent?.fit(AuditLogEntity.USER_AGENT_LENGTH),
+            resourceType = resourceType?.fit(AuditLogEntity.RESOURCE_TYPE_LENGTH),
+            resourceId = resourceId?.fit(AuditLogEntity.RESOURCE_ID_LENGTH),
+            action = action?.fit(AuditLogEntity.ACTION_LENGTH),
+            description = description?.fit(AuditLogEntity.DESCRIPTION_LENGTH),
+            failureReason = failureReason?.fit(AuditLogEntity.FAILURE_REASON_LENGTH),
+            sessionId = sessionId?.fit(AuditLogEntity.SESSION_ID_LENGTH),
+            clientId = clientId?.fit(AuditLogEntity.CLIENT_ID_LENGTH),
+        )
+
+    /** 앞 [length] 코드 유닛만 남긴다 — 끝이 서로게이트 쌍의 앞쪽 반이면 그 글자를 버려 깨진 문자가 저장되지 않게 한다. */
+    private fun String.fit(length: Int): String =
+        if (this.length > length && this[length - 1].isHighSurrogate()) substring(0, length - 1) else take(length)
 
     /**
      * 전체 감사 로그 페이징 조회

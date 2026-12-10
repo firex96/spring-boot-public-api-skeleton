@@ -468,6 +468,7 @@ interface ExternalApi {
 - `MdcTaskDecorator`·`AuditorContextTaskDecorator` 로 traceId·감사 주체 전파
 - requestId 로 상태 추적(`ExampleAsyncProxyStateStore`)
 - 감사 기록(`AuditBizService`)은 비동기가 아니다 — 호출자 트랜잭션에 동기 참여
+- 감사 로그의 길이 제한 문자열은 저장 직전에 컬럼 길이로 자른다(`AuditLogEntityService.create`, 길이 정본은 `AuditLogEntity` 상수) — 긴 입력이 저장을 실패시켜 실패 감사를 지우고 응답을 500 으로 바꾸지 않게
 
 ### 9-0. 로그인과 세션 발급
 - 1st-party 세션(`user_sessions` 행·access/refresh 토큰·세션 캐시)은 **`SessionIssueBizService.issue` 한 곳에서만** 만들고, 그것을 부르는 곳은 인증 완료 지점 `LoginCompletionBizService.complete`(카운터 정리·발급·성공 감사) 하나다. 1단계 출구(`AuthBizService.login`·`SocialAuthBizService.socialLogin`)는 인증 판단(비밀번호 비교·소셜 검증·로그인 보호)을 끝낸 뒤 관문 `MfaChallengeBizService.afterFirstFactor` 만 부른다 — 새 로그인 경로도 이 관문을 지나야 2차 인증을 빠뜨리지 않는다

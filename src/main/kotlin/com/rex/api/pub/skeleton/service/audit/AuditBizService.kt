@@ -121,7 +121,7 @@ class AuditBizService(
             userId = userId,
             username = username,
             ipAddress = ipAddress,
-            userAgent = userAgent?.take(500),
+            userAgent = userAgent,
             resourceType = resourceType,
             resourceId = resourceId,
             action = action,

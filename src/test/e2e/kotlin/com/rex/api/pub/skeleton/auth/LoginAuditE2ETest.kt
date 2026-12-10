@@ -2,6 +2,7 @@ package com.rex.api.pub.skeleton.auth
 
 import com.rex.api.pub.skeleton.config.E2ETestConfiguration
 import com.rex.api.pub.skeleton.dto.auth.LoginRequestDto
+import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
 import com.rex.api.pub.skeleton.support.E2eResourceJanitor
 import com.rex.api.pub.skeleton.support.E2eResources
 import com.rex.api.pub.skeleton.support.getWithAuth
@@ -17,6 +18,7 @@ import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRe
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.Import
 import org.springframework.http.HttpStatus
+import java.util.UUID
 
 /**
  * 비밀번호 로그인이 감사 로그를 남긴다 — 예전에는 `logLoginSuccess`·`logLoginFailure` 를 아무도 부르지 않아 소셜 로그인만 기록됐다.
@@ -31,6 +33,7 @@ import org.springframework.http.HttpStatus
 class LoginAuditE2ETest(
     private val restTemplate: TestRestTemplate,
     private val janitor: E2eResourceJanitor,
+    private val loginAttemptBizService: LoginAttemptBizService,
 ) : DescribeSpec({
     val resources = E2eResources()
     afterSpec { println("[e2e cleanup] LoginAuditE2ETest ${janitor.cleanup(resources)}") }
@@ -59,6 +62,19 @@ class LoginAuditE2ETest(
             val successes = auditRows("LOGIN_SUCCESS", loginId)
             successes shouldHaveSize 1
             (successes.single()["userId"] as Number).toLong() shouldBe userId
+        }
+
+        it("컬럼 길이(100)를 넘는 로그인 ID 의 실패도 401 이고, 감사는 앞 100자로 남고 실패 기록이 커밋된다") {
+            val loginId = "e2e_laudit_long_" + UUID.randomUUID().toString().replace("-", "") + "x".repeat(60)
+            resources.userLoginIds += loginId // 실패 카운터(Redis) 정리
+
+            restTemplate.postJson<Map<String, Any>>("/auth/login", LoginRequestDto(loginId = loginId, password = "wrong-password")).statusCode shouldBe
+                HttpStatus.UNAUTHORIZED
+
+            val failures = auditRows("LOGIN_FAILURE", loginId.take(100))
+            failures shouldHaveSize 1
+            failures.single()["failureReason"] shouldBe "INVALID_CREDENTIALS"
+            loginAttemptBizService.getCurrentAttempts(loginId) shouldBe 1
         }
     }
 })

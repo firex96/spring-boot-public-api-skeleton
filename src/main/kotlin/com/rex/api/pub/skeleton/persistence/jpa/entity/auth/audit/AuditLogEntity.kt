@@ -36,31 +36,31 @@ class AuditLogEntity(
     @Column(name = "event_type", nullable = false, length = 50)
     var eventType: AuditEventType,
 
-    @Column(name = "event_category", nullable = false, length = 50)
+    @Column(name = "event_category", nullable = false, length = EVENT_CATEGORY_LENGTH)
     var eventCategory: String,
 
     @Column(name = "user_id")
     var userId: Long? = null,
 
-    @Column(name = "username", length = 100)
+    @Column(name = "username", length = USERNAME_LENGTH)
     var username: String? = null,
 
-    @Column(name = "ip_address", length = 45)
+    @Column(name = "ip_address", length = IP_ADDRESS_LENGTH)
     var ipAddress: String? = null,
 
-    @Column(name = "user_agent", length = 500)
+    @Column(name = "user_agent", length = USER_AGENT_LENGTH)
     var userAgent: String? = null,
 
-    @Column(name = "resource_type", length = 50)
+    @Column(name = "resource_type", length = RESOURCE_TYPE_LENGTH)
     var resourceType: String? = null,
 
-    @Column(name = "resource_id", length = 100)
+    @Column(name = "resource_id", length = RESOURCE_ID_LENGTH)
     var resourceId: String? = null,
 
-    @Column(name = "action", length = 50)
+    @Column(name = "action", length = ACTION_LENGTH)
     var action: String? = null,
 
-    @Column(name = "description", length = 1000)
+    @Column(name = "description", length = DESCRIPTION_LENGTH)
     var description: String? = null,
 
     @Column(name = "old_value", columnDefinition = "NVARCHAR(MAX)")
@@ -73,15 +73,30 @@ class AuditLogEntity(
     @Column(name = "result", nullable = false, length = 20)
     var result: AuditResult = AuditResult.SUCCESS,
 
-    @Column(name = "failure_reason", length = 500)
+    @Column(name = "failure_reason", length = FAILURE_REASON_LENGTH)
     var failureReason: String? = null,
 
-    @Column(name = "session_id", length = 64)
+    @Column(name = "session_id", length = SESSION_ID_LENGTH)
     var sessionId: String? = null,
 
-    @Column(name = "client_id", length = 64)
+    @Column(name = "client_id", length = CLIENT_ID_LENGTH)
     var clientId: String? = null,
 
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: LocalDateTime = LocalDateTime.now(),
-)
+) {
+    /** 길이 제한 컬럼의 길이 — `@Column(length)` 와 저장 전 자르기(`AuditLogEntityService.create`)가 같은 값을 쓴다. DDL `V1__create_auth_schema.sql` 의 `audit_logs` 와 같다. */
+    companion object {
+        const val EVENT_CATEGORY_LENGTH = 50
+        const val USERNAME_LENGTH = 100
+        const val IP_ADDRESS_LENGTH = 45
+        const val USER_AGENT_LENGTH = 500
+        const val RESOURCE_TYPE_LENGTH = 50
+        const val RESOURCE_ID_LENGTH = 100
+        const val ACTION_LENGTH = 50
+        const val DESCRIPTION_LENGTH = 1000
+        const val FAILURE_REASON_LENGTH = 500
+        const val SESSION_ID_LENGTH = 64
+        const val CLIENT_ID_LENGTH = 64
+    }
+}
