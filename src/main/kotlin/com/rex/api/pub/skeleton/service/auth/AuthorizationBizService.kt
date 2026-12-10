@@ -1,6 +1,7 @@
 package com.rex.api.pub.skeleton.service.auth
 
 import com.rex.api.pub.skeleton.dto.auth.PermissionDto
+import com.rex.api.pub.skeleton.persistence.jdbc.service.auth.PermissionJdbcEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionJpaEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service
 class AuthorizationBizService(
     private val userGroupEntityService: UserGroupJpaEntityService,
     private val permissionEntityService: PermissionJpaEntityService,
+    private val permissionJdbcEntityService: PermissionJdbcEntityService,
     private val sessionCacheBizService: SessionCacheBizService,
 ) {
     private val log = logger()
@@ -95,7 +97,7 @@ class AuthorizationBizService(
         // 세션 캐시를 먼저 본다 — 캐시가 비어 있으면 DB 세션으로 채우는 부수효과가 있어 호출을 유지한다(기존 동작)
         sessionCacheBizService.getSessionByUserId(userId)
         // 권한 정보는 캐시 유무와 무관하게 DB 에서 읽는다(기존 동작)
-        return permissionEntityService.getAllByUserId(userId)
+        return permissionJdbcEntityService.getAllByUserId(userId)
     }
 
     /**

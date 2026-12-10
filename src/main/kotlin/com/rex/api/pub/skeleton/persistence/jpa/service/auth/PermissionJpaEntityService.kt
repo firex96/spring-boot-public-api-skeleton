@@ -29,9 +29,6 @@ class PermissionJpaEntityService(
     fun getAllByIds(ids: List<Long>): List<PermissionDto> =
         if (ids.isEmpty()) emptyList() else mapper.toPermissionDtoList(permissionRepository.findAllById(ids))
 
-    /** 사용자가 속한(만료되지 않은) 그룹에 부여된 권한 전부. */
-    fun getAllByUserId(userId: Long): List<PermissionDto> = mapper.toPermissionDtoList(permissionRepository.findAllByUserId(userId))
-
     fun existsById(id: Long): Boolean = permissionRepository.existsById(id)
 
     fun existsByCode(code: String): Boolean = permissionRepository.existsByCode(code)

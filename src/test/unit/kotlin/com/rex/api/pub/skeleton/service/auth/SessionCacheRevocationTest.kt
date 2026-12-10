@@ -1,7 +1,7 @@
 package com.rex.api.pub.skeleton.service.auth
 
 import com.rex.api.pub.skeleton.dto.auth.UserSessionRecordDto
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jdbc.service.auth.PermissionJdbcEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import io.kotest.core.spec.style.BehaviorSpec
@@ -31,9 +31,9 @@ class SessionCacheRevocationTest : BehaviorSpec({
     val valueOperations = mockk<ValueOperations<String, String>>(relaxed = true)
     val userSessionEntityService = mockk<UserSessionJpaEntityService>()
     val userGroupEntityService = mockk<UserGroupJpaEntityService>()
-    val permissionEntityService = mockk<PermissionJpaEntityService>()
+    val permissionJdbcEntityService = mockk<PermissionJdbcEntityService>()
     val service =
-        SessionCacheBizService(redisTemplate, JsonMapper.builder().findAndAddModules().build(), userSessionEntityService, userGroupEntityService, permissionEntityService)
+        SessionCacheBizService(redisTemplate, JsonMapper.builder().findAndAddModules().build(), userSessionEntityService, userGroupEntityService, permissionJdbcEntityService)
 
     fun activeRecord(sessionId: String) =
         LocalDateTime.now().let { now ->
@@ -49,7 +49,7 @@ class SessionCacheRevocationTest : BehaviorSpec({
         every { redisTemplate.opsForValue() } returns valueOperations
         every { valueOperations.get(any()) } returns null
         every { userGroupEntityService.getAllActiveGroupCodeByUserId(7) } returns listOf("USER")
-        every { permissionEntityService.getAllByUserId(7) } returns emptyList()
+        every { permissionJdbcEntityService.getAllByUserId(7) } returns emptyList()
         every { userSessionEntityService.getUnrevokedBySessionId("s1") } returns activeRecord("s1")
     }
 

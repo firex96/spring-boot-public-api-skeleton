@@ -2,7 +2,7 @@ package com.rex.api.pub.skeleton.service.auth
 
 import com.rex.api.pub.skeleton.dto.auth.SessionInfo
 import com.rex.api.pub.skeleton.dto.auth.UserSessionRecordDto
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jdbc.service.auth.PermissionJdbcEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
@@ -23,7 +23,7 @@ class SessionCacheBizService(
     private val objectMapper: JsonMapper,
     private val userSessionEntityService: UserSessionJpaEntityService,
     private val userGroupEntityService: UserGroupJpaEntityService,
-    private val permissionEntityService: PermissionJpaEntityService,
+    private val permissionJdbcEntityService: PermissionJdbcEntityService,
 ) {
     private val log = logger()
 
@@ -189,7 +189,7 @@ class SessionCacheBizService(
 
     private fun getGroupCodes(userId: Long): List<String> = userGroupEntityService.getAllActiveGroupCodeByUserId(userId)
 
-    private fun getPermissionCodes(userId: Long): List<String> = permissionEntityService.getAllByUserId(userId).map { it.code }
+    private fun getPermissionCodes(userId: Long): List<String> = permissionJdbcEntityService.getAllByUserId(userId).map { it.code }
 
     private fun createSessionInfo(
         session: UserSessionRecordDto,
