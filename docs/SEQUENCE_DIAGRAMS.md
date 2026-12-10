@@ -338,8 +338,8 @@ sequenceDiagram
     participant Client
     participant JwtAuthFilter
     participant JwtTokenBizService
-    participant UserSessionJpaEntityService
-    participant PermissionJpaEntityService
+    participant SessionCacheBizService
+    participant PermissionJdbcEntityService
     participant SecurityContext
     participant Controller
     participant Redis
@@ -357,27 +357,28 @@ sequenceDiagram
     JwtTokenBizService-->>JwtAuthFilter: Claims(userId, sessionId, groups)
 
     Note over JwtAuthFilter: 세션 검증
-    JwtAuthFilter->>UserSessionJpaEntityService: validateSession(sessionId)
-    UserSessionJpaEntityService->>Redis: GET session:{sessionId}
+    JwtAuthFilter->>SessionCacheBizService: validateSession(sessionId)
+    SessionCacheBizService->>Redis: GET session:{sessionId}
 
     alt Cache Hit
-        Redis-->>UserSessionJpaEntityService: SessionDto
+        Redis-->>SessionCacheBizService: SessionDto
     else Cache Miss
-        Redis-->>UserSessionJpaEntityService: null
-        UserSessionJpaEntityService->>DB: SELECT * FROM user_sessions
-        DB-->>UserSessionJpaEntityService: SessionEntity
+        Redis-->>SessionCacheBizService: null
+        SessionCacheBizService->>DB: SELECT * FROM user_sessions
+        DB-->>SessionCacheBizService: SessionEntity
 
-        Note over UserSessionJpaEntityService: 권한 정보 조회
-        UserSessionJpaEntityService->>PermissionJpaEntityService: getPermissions(userId)
-        PermissionJpaEntityService->>DB: SELECT permissions<br/>FROM group_permissions
-        DB-->>PermissionJpaEntityService: List<Permission>
-        PermissionJpaEntityService-->>UserSessionJpaEntityService: List<String>
+        Note over SessionCacheBizService: 권한 정보 조회
+        SessionCacheBizService->>PermissionJdbcEntityService: getAllByUserId(userId)
+        PermissionJdbcEntityService->>DB: PermissionJdbcRepository.findAllByUserId<br/>permissions ⋈ role_permissions ⋈ user_roles (만료 그룹 제외)
+        DB-->>PermissionJdbcEntityService: List<PermissionDto>
+        PermissionJdbcEntityService-->>SessionCacheBizService: List<PermissionDto>
+        Note over SessionCacheBizService: 권한 코드 목록으로 (SessionCacheBizService.getPermissionCodes)
 
-        Note over UserSessionJpaEntityService: 캐시 저장
-        UserSessionJpaEntityService->>Redis: SET session:{sessionId}<br/>TTL: token_expiry
+        Note over SessionCacheBizService: 캐시 저장
+        SessionCacheBizService->>Redis: SET session:{sessionId}<br/>TTL: token_expiry
     end
 
-    UserSessionJpaEntityService-->>JwtAuthFilter: SessionDto (revoked=false)
+    SessionCacheBizService-->>JwtAuthFilter: SessionDto (revoked=false)
 
     Note over JwtAuthFilter: SecurityContext 설정
     JwtAuthFilter->>SecurityContext: setAuthentication(<br/>userId, groups, permissions)
@@ -563,46 +564,26 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     participant Client
-    participant UserController
-    participant UserMappingService
-    participant PermissionService
-    participant PermissionJpaEntityService
-    participant Redis
+    participant AdminUserController
+    participant UserAccessMappingService
+    participant AuthorizationBizService
+    participant PermissionJdbcEntityService
     participant DB
 
-    Client->>UserController: GET /users/me/permissions
-    UserController->>UserMappingService: getMyPermissions(userId)
-    UserMappingService->>PermissionService: getAllUserPermission(userId)
+    Client->>AdminUserController: GET /admin/users/{userId}/permissions
+    AdminUserController->>UserAccessMappingService: getAllUserPermission(userId)
+    UserAccessMappingService->>AuthorizationBizService: getAllUserPermission(userId)
 
-    Note over PermissionService: 캐시 조회
-    PermissionService->>PermissionJpaEntityService: getPermissionsByUserId(userId)
-    PermissionJpaEntityService->>Redis: GET user:permissions:{userId}
+    Note over AuthorizationBizService: 사용자 권한 조회 (단일 JOIN)
+    AuthorizationBizService->>PermissionJdbcEntityService: getAllByUserId(userId)
+    PermissionJdbcEntityService->>DB: PermissionJdbcRepository.findAllByUserId<br/>SELECT DISTINCT 권한 FROM permissions<br/>⋈ role_permissions ⋈ user_roles<br/>WHERE user_id = ? AND 만료되지 않음
+    DB-->>PermissionJdbcEntityService: List<PermissionDto>
+    PermissionJdbcEntityService-->>AuthorizationBizService: List<PermissionDto>
 
-    alt Cache Hit
-        Redis-->>PermissionJpaEntityService: List<PermissionDto>
-        PermissionJpaEntityService-->>PermissionService: List<PermissionDto>
-    else Cache Miss
-        Redis-->>PermissionJpaEntityService: null
-
-        Note over PermissionJpaEntityService: 사용자 그룹 조회
-        PermissionJpaEntityService->>DB: SELECT g.* FROM groups g<br/>JOIN user_groups ug<br/>WHERE ug.user_id = ?
-        DB-->>PermissionJpaEntityService: List<GroupEntity>
-
-        Note over PermissionJpaEntityService: 그룹별 권한 조회
-        PermissionJpaEntityService->>DB: SELECT DISTINCT p.*<br/>FROM permissions p<br/>JOIN group_permissions gp<br/>WHERE gp.group_id IN (?)
-        DB-->>PermissionJpaEntityService: List<PermissionJpaEntity>
-
-        Note over PermissionJpaEntityService: 캐시 저장
-        PermissionJpaEntityService->>Redis: SET user:permissions:{userId}<br/>TTL: 5분
-        Redis-->>PermissionJpaEntityService: OK
-
-        PermissionJpaEntityService-->>PermissionService: List<PermissionDto>
-    end
-
-    PermissionService-->>UserMappingService: UserPermissionsDto
-    UserMappingService->>UserMappingService: mapper.toModel(dto)
-    UserMappingService-->>UserController: UserPermissionsModel
-    UserController-->>Client: 200 OK<br/>{groups: [...], permissions: [...]}
+    AuthorizationBizService-->>UserAccessMappingService: List<PermissionDto>
+    UserAccessMappingService->>UserAccessMappingService: mapper.toPermissionModelList(dto)
+    UserAccessMappingService-->>AdminUserController: List<PermissionModel>
+    AdminUserController-->>Client: 200 OK<br/>[PermissionModel, ...]
 ```
 
 ### 3.2 그룹 할당

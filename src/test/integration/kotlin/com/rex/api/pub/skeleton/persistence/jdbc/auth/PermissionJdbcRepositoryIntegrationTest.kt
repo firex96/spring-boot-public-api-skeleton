@@ -6,6 +6,7 @@ import com.rex.api.pub.skeleton.persistence.jdbc.repository.auth.PermissionJdbcR
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.shouldBe
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.Import
@@ -70,6 +71,36 @@ class PermissionJdbcRepositoryIntegrationTest(
 
             Then("유효한 그룹의 권한만 한 번씩 돌려준다 — 공유 권한은 중복 없이, 만료된 그룹의 권한은 빠진다") {
                 ids shouldContainExactlyInAnyOrder listOf(read, write)
+            }
+        }
+    }
+
+    Given("설명·자원·동작·시스템 여부를 채운 권한") {
+        val userId = 990_003L
+        val role = insertRole("jdbc-mapping")
+        jdbcTemplate.update(
+            "INSERT INTO permissions (code, name, description, resource_type, action, is_system) VALUES (?, ?, ?, ?, ?, 1)",
+            "jdbc:mapped-$suffix",
+            "매핑 확인",
+            "모든 컬럼을 채운 권한",
+            "report",
+            "export",
+        )
+        val permissionId = lastId()
+        grant(role, permissionId)
+        assign(userId, role, null)
+
+        When("findAllByUserId 로 조회하면") {
+            val permission = repository.findAllByUserId(userId).single()
+
+            Then("각 컬럼이 같은 이름의 DTO 필드로 온다") {
+                permission.id shouldBe permissionId
+                permission.code shouldBe "jdbc:mapped-$suffix"
+                permission.name shouldBe "매핑 확인"
+                permission.description shouldBe "모든 컬럼을 채운 권한"
+                permission.resourceType shouldBe "report"
+                permission.action shouldBe "export"
+                permission.isSystem shouldBe true
             }
         }
     }
