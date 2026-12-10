@@ -302,9 +302,9 @@ class OAuth2AuthorizationControllerTest(
         }
 
         // ============================================
-        // 토큰 발급 - 에러 케이스
+        // 토큰 발급 - 에러 케이스·클라이언트 인증 방식
         // ============================================
-        Given("POST /oauth2/token - 에러 케이스") {
+        Given("POST /oauth2/token - 에러 케이스 — 지원하지 않는 grant_type 요청") {
             When("지원하지 않는 grant_type 요청") {
                 every { oAuth2AuthorizationMappingService.authenticateClient("web-app", "client-secret") } returns "web-app"
                 every {
@@ -323,7 +323,9 @@ class OAuth2AuthorizationControllerTest(
                     }
                 }
             }
+        }
 
+        Given("POST /oauth2/token - 에러 케이스 — 유효하지 않은 클라이언트 인증") {
             When("유효하지 않은 클라이언트 인증") {
                 every { oAuth2AuthorizationMappingService.authenticateClient("invalid-client", "wrong-secret") } throws
                     OAuth2Exception(OAuth2AuthorizationBizService.ERROR_INVALID_CLIENT, "클라이언트 인증에 실패했습니다")
@@ -342,7 +344,9 @@ class OAuth2AuthorizationControllerTest(
                     verify(exactly = 0) { oAuth2AuthorizationMappingService.token(any(), any(), any(), any(), any(), any(), any(), any()) }
                 }
             }
+        }
 
+        Given("POST /oauth2/token - client_secret_basic(Authorization: Basic)로 인증하면") {
             When("client_secret_basic(Authorization: Basic)로 인증하면") {
                 every { oAuth2AuthorizationMappingService.authenticateClient("machine-client", "s3:cr/t") } returns "machine-client"
                 every { oAuth2AuthorizationMappingService.token(any(), any(), any(), "machine-client", "s3:cr/t", any(), any(), any()) } returns

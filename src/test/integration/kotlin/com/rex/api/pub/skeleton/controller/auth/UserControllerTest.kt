@@ -52,17 +52,18 @@ class UserControllerTest(
     init {
         // 인증 필터가 꺼진 슬라이스(addFilters = false)라 SecurityContextHolderFilter 가 없다 — MockMvc 는 호출 스레드에서 돌므로
         // 홀더에 principal 을 직접 넣는다(OAuth2AuthorizationControllerTest 와 같은 방식). getMe·logoutAllSessions 는 E2E(AuthE2ETest)가 본다.
-        Given("DELETE /users/me/sessions/{sessionId} — 요청자 1(세션 s-me)") {
-            beforeTest {
-                SecurityContextHolder.getContext().authentication =
-                    UsernamePasswordAuthenticationToken(
-                        AuthenticatedUser(userId = 1L, sessionId = "s-me", groups = emptyList(), permissions = emptyList()),
-                        null,
-                        emptyList(),
-                    )
-            }
-            afterTest { SecurityContextHolder.clearContext() }
+        // 최상위 컨테이너마다 테스트 트랜잭션·목 기록이 초기화된다(SpringTestLifecycleMode.Root) — 시나리오마다 최상위 Given 으로 나눈다
+        beforeTest {
+            SecurityContextHolder.getContext().authentication =
+                UsernamePasswordAuthenticationToken(
+                    AuthenticatedUser(userId = 1L, sessionId = "s-me", groups = emptyList(), permissions = emptyList()),
+                    null,
+                    emptyList(),
+                )
+        }
+        afterTest { SecurityContextHolder.clearContext() }
 
+        Given("DELETE /users/me/sessions/{sessionId} — 요청자 1(세션 s-me), 타인 세션") {
             When("매핑 서비스가 타인 세션이라 ForbiddenException 을 던지면") {
                 every { userSelfMappingService.revokeSessionBySessionId(1L, "s-other") } throws
                     ForbiddenException("본인의 세션만 종료할 수 있습니다")
@@ -76,7 +77,9 @@ class UserControllerTest(
                         }
                 }
             }
+        }
 
+        Given("DELETE /users/me/sessions/{sessionId} — 요청자 1(세션 s-me), 정상 처리") {
             When("매핑 서비스가 정상 처리하면") {
                 justRun { userSelfMappingService.revokeSessionBySessionId(1L, "s-other") }
 

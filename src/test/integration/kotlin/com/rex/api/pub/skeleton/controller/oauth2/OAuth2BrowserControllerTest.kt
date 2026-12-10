@@ -80,7 +80,7 @@ class OAuth2BrowserControllerTest(
             }
         }
 
-        Given("POST /oauth2/login") {
+        Given("POST /oauth2/login — 로그인에 성공하고 기다리던 authorize 요청이 세션에 있으면") {
             When("로그인에 성공하고 기다리던 authorize 요청이 세션에 있으면") {
                 every { authMappingService.loginForBrowser(any(), "203.0.113.10") } returns BrowserLoginOutcomeModel.SignedIn(browserPrincipal)
                 justRun { browserSessionAuthenticator.signIn(any(), any(), browserPrincipal) }
@@ -100,7 +100,9 @@ class OAuth2BrowserControllerTest(
                     session.getAttribute(AuthorizationRequestStore.ATTRIBUTE) shouldBe null
                 }
             }
+        }
 
+        Given("POST /oauth2/login — 자격 증명이 틀리면") {
             When("자격 증명이 틀리면") {
                 every { authMappingService.loginForBrowser(any(), any()) } throws AuthenticationException("아이디 또는 비밀번호가 올바르지 않습니다")
 

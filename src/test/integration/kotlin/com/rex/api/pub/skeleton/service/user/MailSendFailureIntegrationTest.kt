@@ -45,7 +45,7 @@ class MailSendFailureIntegrationTest(
                 UserEntity(loginId = "mailfail_${tag}_$suffix", passwordHash = "n/a", email = "mailfail_${tag}_$suffix@example.com"),
             ).also { createdUserIds += it.id }
 
-        // @MockkBean 은 테스트마다 초기화된다(MockkClear.AFTER) — 스텁은 beforeTest 에
+        // @MockkBean 은 최상위 컨테이너마다 초기화된다(SpringTestLifecycleMode.Root) — 스텁은 beforeTest 에
         beforeTest { every { mailSender.send(any()) } throws IllegalStateException("smtp down") }
 
         afterSpec {

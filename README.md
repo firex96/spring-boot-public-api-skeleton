@@ -193,7 +193,7 @@ Controller 는 **MappingService 만** 주입받는다. BizService 를 직접 주
 | `src/test/integration` | `integrationTest` | **Docker** — Testcontainers MySQL·Redis·LocalStack | `@SpringBootTest` |
 | `src/test/e2e` | `e2eTest` | **docker compose** 로 띄운 MySQL·Redis | TestRestTemplate · Playwright |
 
-Spring 빈을 생성자 파라미터로 받는 스펙은 `SpringExtension` 이 주입한다 — Kotest 프로젝트 설정의 Spring 확장은 `SpringExtension` 하나다.
+통합 스펙의 테스트 트랜잭션·`@MockkBean` 초기화는 최상위 컨테이너(`Given`·`Context`) 단위다 — 규칙은 [`.claude/rules/conventions.md`](.claude/rules/conventions.md) 「데이터베이스」 3. Spring 빈을 생성자 파라미터로 받는 스펙은 `SpringExtension` 이 주입한다 — Kotest 프로젝트 설정의 Spring 확장은 `SpringExtension` 하나다.
 
 ```bash
 ./gradlew test                                    # 유닛만 — 가장 빠르다
