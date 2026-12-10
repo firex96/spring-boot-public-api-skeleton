@@ -73,7 +73,7 @@ class AdminGroupControllerTest(
                         updatedAt = now,
                     ),
                 )
-                every { groupMappingService.getAllGroups() } returns expectedGroups
+                every { groupMappingService.getAllGroup() } returns expectedGroups
 
                 Then("200 OK와 그룹 목록을 반환한다") {
                     mockMvc.get("/admin/groups") {
@@ -193,7 +193,7 @@ class AdminGroupControllerTest(
                         createdAt = now,
                     ),
                 )
-                every { groupMappingService.getPermissionsByGroupId(1) } returns expectedPermissions
+                every { groupMappingService.getAllPermissionByGroupId(1) } returns expectedPermissions
 
                 Then("200 OK와 권한 목록을 반환한다") {
                     mockMvc.get("/admin/groups/1/permissions") {

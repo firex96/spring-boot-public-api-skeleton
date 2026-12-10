@@ -14,9 +14,9 @@ class OAuth2ClientMappingService(
     private val oAuth2ClientBizService: OAuth2ClientBizService,
     private val mapper: OAuth2Mapper,
 ) {
-    fun getAllClients(): List<OAuth2ClientModel> = mapper.toClientModelList(oAuth2ClientBizService.getAllClients())
+    fun getAllClient(): List<OAuth2ClientModel> = mapper.toClientModelList(oAuth2ClientBizService.getAllClient())
 
-    fun getActiveClients(): List<OAuth2ClientModel> = mapper.toClientModelList(oAuth2ClientBizService.getActiveClients())
+    fun getAllActiveClient(): List<OAuth2ClientModel> = mapper.toClientModelList(oAuth2ClientBizService.getAllActiveClient())
 
     fun getClient(id: Long): OAuth2ClientModel = mapper.toClientModel(oAuth2ClientBizService.getClientById(id))
 

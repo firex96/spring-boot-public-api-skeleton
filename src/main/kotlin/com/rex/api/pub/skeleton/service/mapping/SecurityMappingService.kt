@@ -26,8 +26,8 @@ class SecurityMappingService(
 ) {
     // ===== IP 차단 관리 =====
 
-    fun getBlockedIps(pageable: Pageable): Page<BlockedIpModel> =
-        securityBizService.getBlockedIps(pageable).map { mapper.toModel(it) }
+    fun getAllBlockedIp(pageable: Pageable): Page<BlockedIpModel> =
+        securityBizService.getAllBlockedIp(pageable).map { mapper.toModel(it) }
 
     fun blockIp(request: BlockIpRequestDto, blockedBy: Long): BlockedIpModel =
         mapper.toModel(securityBizService.blockIp(request, blockedBy))

@@ -19,8 +19,8 @@ class AuditMappingService(
     private val auditBizService: AuditBizService,
     private val mapper: AuditMapper,
 ) {
-    fun getAuditLogs(pageable: Pageable): Page<AuditLogModel> =
-        auditBizService.getAuditLogs(pageable).map { mapper.toModel(it) }
+    fun getAllAuditLog(pageable: Pageable): Page<AuditLogModel> =
+        auditBizService.getAllAuditLog(pageable).map { mapper.toModel(it) }
 
     fun searchAuditLogs(
         userId: Long?,
@@ -40,15 +40,15 @@ class AuditMappingService(
         pageable = pageable,
     ).map { mapper.toModel(it) }
 
-    fun getAuditLogsByUser(userId: Long, pageable: Pageable): Page<AuditLogModel> =
-        auditBizService.getAuditLogsByUser(userId, pageable).map { mapper.toModel(it) }
+    fun getAllAuditLogByUser(userId: Long, pageable: Pageable): Page<AuditLogModel> =
+        auditBizService.getAllAuditLogByUser(userId, pageable).map { mapper.toModel(it) }
 
-    fun getAuditLogsByEventType(eventType: AuditEventType, pageable: Pageable): Page<AuditLogModel> =
-        auditBizService.getAuditLogsByEventType(eventType, pageable).map { mapper.toModel(it) }
+    fun getAllAuditLogByEventType(eventType: AuditEventType, pageable: Pageable): Page<AuditLogModel> =
+        auditBizService.getAllAuditLogByEventType(eventType, pageable).map { mapper.toModel(it) }
 
-    fun getEventTypes(): List<String> = AuditEventType.entries.map { it.name }
+    fun getAllEventType(): List<String> = AuditEventType.entries.map { it.name }
 
-    fun getEventCategories(): List<String> = listOf(
+    fun getAllEventCategory(): List<String> = listOf(
         AuditBizService.CATEGORY_AUTH,
         AuditBizService.CATEGORY_ACCOUNT,
         AuditBizService.CATEGORY_PERMISSION,

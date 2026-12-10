@@ -27,7 +27,7 @@ class AuthorizationBizService(
             return true
         }
 
-        val userPermissions = getUserPermissions(userId)
+        val userPermissions = getAllUserPermission(userId)
         return userPermissions.any { it.code == permissionCode }
     }
 
@@ -39,7 +39,7 @@ class AuthorizationBizService(
             return true
         }
 
-        val userPermissions = getUserPermissions(userId)
+        val userPermissions = getAllUserPermission(userId)
         val userPermissionCodes = userPermissions.map { it.code }.toSet()
         return permissionCodes.any { it in userPermissionCodes }
     }
@@ -52,7 +52,7 @@ class AuthorizationBizService(
             return true
         }
 
-        val userPermissions = getUserPermissions(userId)
+        val userPermissions = getAllUserPermission(userId)
         val userPermissionCodes = userPermissions.map { it.code }.toSet()
         return permissionCodes.all { it in userPermissionCodes }
     }
@@ -61,7 +61,7 @@ class AuthorizationBizService(
      * 사용자가 특정 그룹에 속해 있는지 확인합니다.
      */
     fun hasGroup(userId: Long, groupCode: String): Boolean {
-        val userGroups = getUserGroups(userId)
+        val userGroups = getAllUserGroup(userId)
         return userGroups.any { it == groupCode }
     }
 
@@ -69,7 +69,7 @@ class AuthorizationBizService(
      * 사용자가 여러 그룹 중 하나에라도 속해 있는지 확인합니다.
      */
     fun hasAnyGroup(userId: Long, groupCodes: List<String>): Boolean {
-        val userGroups = getUserGroups(userId)
+        val userGroups = getAllUserGroup(userId)
         return groupCodes.any { it in userGroups }
     }
 
@@ -86,12 +86,12 @@ class AuthorizationBizService(
     /**
      * 사용자의 모든 권한 코드 목록을 반환합니다.
      */
-    fun getUserPermissionCodes(userId: Long): List<String> = getUserPermissions(userId).map { it.code }
+    fun getAllUserPermissionCode(userId: Long): List<String> = getAllUserPermission(userId).map { it.code }
 
     /**
      * 사용자의 모든 권한을 반환합니다.
      */
-    fun getUserPermissions(userId: Long): List<PermissionDto> {
+    fun getAllUserPermission(userId: Long): List<PermissionDto> {
         // 세션 캐시를 먼저 본다 — 캐시가 비어 있으면 DB 세션으로 채우는 부수효과가 있어 호출을 유지한다(기존 동작)
         sessionCacheBizService.getSessionByUserId(userId)
         // 권한 정보는 캐시 유무와 무관하게 DB 에서 읽는다(기존 동작)
@@ -101,7 +101,7 @@ class AuthorizationBizService(
     /**
      * 사용자의 모든 그룹 코드 목록을 반환합니다.
      */
-    fun getUserGroups(userId: Long): List<String> {
+    fun getAllUserGroup(userId: Long): List<String> {
         // 캐시에서 먼저 조회
         val cachedSession = sessionCacheBizService.getSessionByUserId(userId)
         if (cachedSession != null && cachedSession.groups.isNotEmpty()) {
@@ -123,13 +123,13 @@ class AuthorizationBizService(
     /**
      * 특정 리소스에 대해 사용자가 수행할 수 있는 액션 목록을 반환합니다.
      */
-    fun getAllowedActions(userId: Long, resourceType: String): List<String> {
+    fun getAllAllowedAction(userId: Long, resourceType: String): List<String> {
         if (isSuperAdmin(userId)) {
             // SUPER_ADMIN은 모든 액션 허용
             return permissionEntityService.getAllByResourceType(resourceType).map { it.action ?: "access" }
         }
 
-        val userPermissions = getUserPermissions(userId)
+        val userPermissions = getAllUserPermission(userId)
         return userPermissions
             .filter { it.resourceType == resourceType }
             .mapNotNull { it.action }

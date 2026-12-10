@@ -93,6 +93,6 @@ class SocialAuthMappingService(
         socialAuthBizService.unlinkSocialAccount(userId, provider, ipAddress)
     }
 
-    fun getSocialAccounts(userId: Long): List<SocialAccountModel> =
-        socialAuthMapper.toSocialAccountModelList(socialAuthBizService.getSocialAccounts(userId))
+    fun getAllSocialAccount(userId: Long): List<SocialAccountModel> =
+        socialAuthMapper.toSocialAccountModelList(socialAuthBizService.getAllSocialAccount(userId))
 }

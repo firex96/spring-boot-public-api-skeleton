@@ -244,7 +244,7 @@ class SocialAuthBizService(
         )
     }
 
-    fun getSocialAccounts(userId: Long): List<SocialAccountDto> =
+    fun getAllSocialAccount(userId: Long): List<SocialAccountDto> =
         userSocialAccountEntityService.getAllByUserId(userId).map { account ->
             SocialAccountDto(
                 provider = SocialProvider.valueOf(account.provider),

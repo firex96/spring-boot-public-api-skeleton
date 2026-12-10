@@ -27,7 +27,7 @@ class UnresolvedPlaceholderGuard :
     override fun getOrder(): Int = Ordered.LOWEST_PRECEDENCE
 
     override fun onApplicationEvent(event: ApplicationEnvironmentPreparedEvent) {
-        val unresolved = findUnresolved(event.environment)
+        val unresolved = findAllUnresolved(event.environment)
         check(unresolved.isEmpty()) {
             "해석되지 않은 설정 플레이스홀더 — 환경변수·비밀 저장소에 논리 키가 있는지, 프로필·자격증명이 맞는지 확인한다:\n" +
                 unresolved.joinToString("\n")
@@ -48,7 +48,7 @@ class UnresolvedPlaceholderGuard :
          * `@TestPropertySource` 처럼 상위 소스가 같은 이름을 덮으면 하위 yml 의 `${…}` 는 쓰이지 않으므로 검사하지 않는다.
          * 이기는 소스가 `application*.yml` 이 아니면(OS 환경변수 등) 그 값은 이 가드의 대상이 아니다.
          */
-        fun findUnresolved(environment: ConfigurableEnvironment): List<String> {
+        fun findAllUnresolved(environment: ConfigurableEnvironment): List<String> {
             // Boot 가 최상위에 붙이는 집계 소스(ConfigurationPropertySources.attach)는 모든 이름에 containsProperty=true 를
             // 돌려주므로 「이기는 소스」 판정에서 빼야 한다 — 안 빼면 아무것도 검사하지 않고 통과한다(2026-09-15 실측).
             val sources =

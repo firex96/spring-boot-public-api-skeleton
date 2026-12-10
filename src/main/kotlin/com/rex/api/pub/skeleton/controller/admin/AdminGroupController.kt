@@ -36,8 +36,8 @@ class AdminGroupController(
 ) {
     @Operation(summary = "전체 그룹 목록 조회")
     @GetMapping
-    fun getAllGroups(): ResponseEntity<List<GroupModel>> {
-        val groups = groupMappingService.getAllGroups()
+    fun getAllGroup(): ResponseEntity<List<GroupModel>> {
+        val groups = groupMappingService.getAllGroup()
         return ResponseEntity.ok(groups)
     }
 
@@ -81,8 +81,8 @@ class AdminGroupController(
 
     @Operation(summary = "그룹의 권한 목록 조회")
     @GetMapping("/{id}/permissions")
-    fun getGroupPermissions(@PathVariable id: Long): ResponseEntity<List<PermissionModel>> {
-        val permissions = groupMappingService.getPermissionsByGroupId(id)
+    fun getAllGroupPermission(@PathVariable id: Long): ResponseEntity<List<PermissionModel>> {
+        val permissions = groupMappingService.getAllPermissionByGroupId(id)
         return ResponseEntity.ok(permissions)
     }
 
@@ -133,8 +133,8 @@ class AdminGroupController(
 
     @Operation(summary = "그룹에 속한 사용자 목록 조회")
     @GetMapping("/{id}/users")
-    fun getGroupUsers(@PathVariable id: Long): ResponseEntity<List<Long>> {
-        val userIds = groupMappingService.getUsersByGroupId(id)
+    fun getAllGroupUserId(@PathVariable id: Long): ResponseEntity<List<Long>> {
+        val userIds = groupMappingService.getAllUserIdByGroupId(id)
         return ResponseEntity.ok(userIds)
     }
 

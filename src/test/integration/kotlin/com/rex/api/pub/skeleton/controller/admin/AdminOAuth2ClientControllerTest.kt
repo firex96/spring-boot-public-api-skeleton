@@ -68,7 +68,7 @@ class AdminOAuth2ClientControllerTest(
                     ),
                 )
 
-                every { oAuth2ClientMappingService.getAllClients() } returns clients
+                every { oAuth2ClientMappingService.getAllClient() } returns clients
 
                 Then("200 OK와 클라이언트 목록 반환") {
                     mockMvc.get("/admin/oauth2/clients")
@@ -106,7 +106,7 @@ class AdminOAuth2ClientControllerTest(
                     ),
                 )
 
-                every { oAuth2ClientMappingService.getActiveClients() } returns activeClients
+                every { oAuth2ClientMappingService.getAllActiveClient() } returns activeClients
 
                 Then("200 OK와 활성 클라이언트 목록 반환") {
                     mockMvc.get("/admin/oauth2/clients/active")

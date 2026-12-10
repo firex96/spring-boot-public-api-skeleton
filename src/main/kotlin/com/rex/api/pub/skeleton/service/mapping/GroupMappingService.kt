@@ -22,7 +22,7 @@ class GroupMappingService(
     private val userGroupBizService: UserGroupBizService,
     private val mapper: AccessControlMapper,
 ) {
-    fun getAllGroups(): List<GroupModel> = mapper.toGroupModelList(groupManagementBizService.getAllGroups())
+    fun getAllGroup(): List<GroupModel> = mapper.toGroupModelList(groupManagementBizService.getAllGroup())
 
     fun getGroupDetail(id: Long): GroupDetailModel = mapper.toGroupDetailModel(groupManagementBizService.getGroupDetail(id))
 
@@ -34,8 +34,8 @@ class GroupMappingService(
         groupManagementBizService.deleteGroup(id)
     }
 
-    fun getPermissionsByGroupId(groupId: Long): List<PermissionModel> =
-        mapper.toPermissionModelList(groupPermissionBizService.getPermissionsByGroupId(groupId))
+    fun getAllPermissionByGroupId(groupId: Long): List<PermissionModel> =
+        mapper.toPermissionModelList(groupPermissionBizService.getAllPermissionByGroupId(groupId))
 
     fun assignPermissionsToGroup(groupId: Long, permissionIds: List<Long>, grantedBy: Long?): List<GroupPermissionModel> =
         mapper.toGroupPermissionModelList(groupPermissionBizService.assignPermissionsToGroup(groupId, permissionIds, grantedBy))
@@ -47,7 +47,7 @@ class GroupMappingService(
         groupPermissionBizService.removePermissionFromGroup(groupId, permissionId)
     }
 
-    fun getUsersByGroupId(groupId: Long): List<Long> = userGroupBizService.getUsersByGroupId(groupId)
+    fun getAllUserIdByGroupId(groupId: Long): List<Long> = userGroupBizService.getAllUserIdByGroupId(groupId)
 
     fun assignUsersToGroup(userIds: List<Long>, groupId: Long, assignedBy: Long?, expiresAt: LocalDateTime?): List<UserGroupModel> =
         mapper.toUserGroupModelList(userGroupBizService.assignUsersToGroup(userIds, groupId, assignedBy, expiresAt))

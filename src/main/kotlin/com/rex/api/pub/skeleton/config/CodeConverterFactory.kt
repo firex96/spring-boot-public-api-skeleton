@@ -19,7 +19,7 @@ import org.springframework.core.convert.converter.ConverterFactory
  *
  * // Controller에서 사용
  * @GetMapping("/products")
- * fun getProducts(@RequestParam status: ProductStatus): List<Product>
+ * fun getAllProduct(@RequestParam status: ProductStatus): List<Product>
  *
  * // 요청: GET /products?status=A -> ProductStatus.ACTIVE로 변환
  * ```

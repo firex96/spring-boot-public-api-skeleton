@@ -20,14 +20,14 @@ class PermissionManagementBizService(
 ) {
     private val log = logger()
 
-    fun getAllPermissions(): List<PermissionDto> = permissionEntityService.getAll()
+    fun getAllPermission(): List<PermissionDto> = permissionEntityService.getAll()
 
     fun getPermissionById(id: Long): PermissionDto = requirePermission(id)
 
     fun getPermissionByCode(code: String): PermissionDto =
         permissionEntityService.getByCode(code) ?: throw ResourceNotFoundException("권한을 찾을 수 없습니다: $code")
 
-    fun getPermissionsByResourceType(resourceType: String): List<PermissionDto> = permissionEntityService.getAllByResourceType(resourceType)
+    fun getAllPermissionByResourceType(resourceType: String): List<PermissionDto> = permissionEntityService.getAllByResourceType(resourceType)
 
     @Transactional(transactionManager = "authTransactionManager")
     fun createPermission(request: CreatePermissionRequestDto): PermissionDto {

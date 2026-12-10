@@ -32,9 +32,9 @@ class OAuth2ClientBizService(
         private const val CLIENT_SECRET_LENGTH = 48
     }
 
-    fun getAllClients(): List<OAuth2ClientDto> = oAuth2ClientEntityService.getAll()
+    fun getAllClient(): List<OAuth2ClientDto> = oAuth2ClientEntityService.getAll()
 
-    fun getActiveClients(): List<OAuth2ClientDto> = oAuth2ClientEntityService.getAllActive()
+    fun getAllActiveClient(): List<OAuth2ClientDto> = oAuth2ClientEntityService.getAllActive()
 
     fun getClientById(id: Long): OAuth2ClientDto = requireClient(id)
 

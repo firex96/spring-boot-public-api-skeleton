@@ -29,15 +29,15 @@ class AdminOAuth2ClientController(
 ) {
     @Operation(summary = "전체 클라이언트 목록 조회")
     @GetMapping
-    fun getAllClients(): ResponseEntity<List<OAuth2ClientModel>> {
-        val clients = oAuth2ClientMappingService.getAllClients()
+    fun getAllClient(): ResponseEntity<List<OAuth2ClientModel>> {
+        val clients = oAuth2ClientMappingService.getAllClient()
         return ResponseEntity.ok(clients)
     }
 
     @Operation(summary = "활성 클라이언트 목록 조회")
     @GetMapping("/active")
-    fun getActiveClients(): ResponseEntity<List<OAuth2ClientModel>> {
-        val clients = oAuth2ClientMappingService.getActiveClients()
+    fun getAllActiveClient(): ResponseEntity<List<OAuth2ClientModel>> {
+        val clients = oAuth2ClientMappingService.getAllActiveClient()
         return ResponseEntity.ok(clients)
     }
 

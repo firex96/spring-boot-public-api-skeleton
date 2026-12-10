@@ -69,7 +69,7 @@ class AdminSecurityControllerTest(
                 )
                 val page = PageImpl(blockedIps, PageRequest.of(0, 20), 1)
 
-                every { mappingService.getBlockedIps(any()) } returns page
+                every { mappingService.getAllBlockedIp(any()) } returns page
 
                 Then("200 OK와 페이징된 차단 IP 목록 반환") {
                     mockMvc.get("/admin/security/blocked-ips")

@@ -23,7 +23,7 @@ class GroupManagementBizService(
 ) {
     private val log = logger()
 
-    fun getAllGroups(): List<RoleDto> = roleEntityService.getAll()
+    fun getAllGroup(): List<RoleDto> = roleEntityService.getAll()
 
     fun getGroupById(id: Long): RoleDto = requireGroup(id)
 

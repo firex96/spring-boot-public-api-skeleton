@@ -67,7 +67,7 @@ class AdminAuditControllerTest(
                 )
                 val page = PageImpl(logs, PageRequest.of(0, 20), 1)
 
-                every { mappingService.getAuditLogs(any()) } returns page
+                every { mappingService.getAllAuditLog(any()) } returns page
 
                 Then("200 OK와 페이징된 로그 목록 반환") {
                     mockMvc.get("/admin/audit/logs")
@@ -212,7 +212,7 @@ class AdminAuditControllerTest(
                 )
                 val page = PageImpl(logs, PageRequest.of(0, 20), 1)
 
-                every { mappingService.getAuditLogsByUser(5L, any()) } returns page
+                every { mappingService.getAllAuditLogByUser(5L, any()) } returns page
 
                 Then("200 OK와 해당 사용자의 로그 반환") {
                     mockMvc.get("/admin/audit/logs/user/5")
@@ -254,7 +254,7 @@ class AdminAuditControllerTest(
                 )
                 val page = PageImpl(logs, PageRequest.of(0, 20), 1)
 
-                every { mappingService.getAuditLogsByEventType(AuditEventType.LOGIN_SUCCESS, any()) } returns page
+                every { mappingService.getAllAuditLogByEventType(AuditEventType.LOGIN_SUCCESS, any()) } returns page
 
                 Then("200 OK와 해당 이벤트 타입 로그 반환") {
                     mockMvc.get("/admin/audit/logs/event/LOGIN_SUCCESS")
@@ -273,7 +273,7 @@ class AdminAuditControllerTest(
             When("이벤트 타입 목록 조회") {
                 val eventTypes = listOf("LOGIN_SUCCESS", "LOGIN_FAILURE", "LOGOUT", "PASSWORD_CHANGE")
 
-                every { mappingService.getEventTypes() } returns eventTypes
+                every { mappingService.getAllEventType() } returns eventTypes
 
                 Then("200 OK와 이벤트 타입 목록 반환") {
                     mockMvc.get("/admin/audit/event-types")
@@ -293,7 +293,7 @@ class AdminAuditControllerTest(
             When("이벤트 카테고리 목록 조회") {
                 val categories = listOf("AUTH", "USER", "ADMIN", "OAUTH2")
 
-                every { mappingService.getEventCategories() } returns categories
+                every { mappingService.getAllEventCategory() } returns categories
 
                 Then("200 OK와 이벤트 카테고리 목록 반환") {
                     mockMvc.get("/admin/audit/event-categories")

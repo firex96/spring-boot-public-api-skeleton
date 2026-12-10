@@ -180,10 +180,10 @@ class SocialAuthController(
 
     @Operation(summary = "연동된 소셜 계정 목록 조회")
     @GetMapping("/accounts")
-    fun getSocialAccounts(
+    fun getAllSocialAccount(
         @AuthenticationPrincipal user: AuthenticatedUser,
     ): ResponseEntity<List<SocialAccountModel>> {
-        val accounts = socialAuthMappingService.getSocialAccounts(user.userId)
+        val accounts = socialAuthMappingService.getAllSocialAccount(user.userId)
         return ResponseEntity.ok(accounts)
     }
 

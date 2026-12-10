@@ -31,22 +31,22 @@ class AdminUserController(
 ) {
     @Operation(summary = "사용자의 그룹 목록 조회")
     @GetMapping("/{userId}/groups")
-    fun getUserGroups(@PathVariable userId: Long): ResponseEntity<List<GroupModel>> {
-        val groups = userAccessMappingService.getUserGroups(userId)
+    fun getAllUserGroup(@PathVariable userId: Long): ResponseEntity<List<GroupModel>> {
+        val groups = userAccessMappingService.getAllUserGroup(userId)
         return ResponseEntity.ok(groups)
     }
 
     @Operation(summary = "사용자의 그룹 매핑 상세 조회")
     @GetMapping("/{userId}/groups/detail")
-    fun getUserGroupMappings(@PathVariable userId: Long): ResponseEntity<List<UserGroupModel>> {
-        val mappings = userAccessMappingService.getUserGroupMappings(userId)
+    fun getAllUserGroupMapping(@PathVariable userId: Long): ResponseEntity<List<UserGroupModel>> {
+        val mappings = userAccessMappingService.getAllUserGroupMapping(userId)
         return ResponseEntity.ok(mappings)
     }
 
     @Operation(summary = "사용자의 권한 목록 조회")
     @GetMapping("/{userId}/permissions")
-    fun getUserPermissions(@PathVariable userId: Long): ResponseEntity<List<PermissionModel>> {
-        val permissions = userAccessMappingService.getUserPermissions(userId)
+    fun getAllUserPermission(@PathVariable userId: Long): ResponseEntity<List<PermissionModel>> {
+        val permissions = userAccessMappingService.getAllUserPermission(userId)
         return ResponseEntity.ok(permissions)
     }
 

@@ -39,11 +39,11 @@ class AdminSecurityController(
 
     @Operation(summary = "차단된 IP 목록 조회")
     @GetMapping("/blocked-ips")
-    fun getBlockedIps(
+    fun getAllBlockedIp(
         @PageableDefault(size = 20, sort = ["blockedAt"], direction = Sort.Direction.DESC)
         pageable: Pageable,
     ): ResponseEntity<Page<BlockedIpModel>> =
-        ResponseEntity.ok(mappingService.getBlockedIps(pageable))
+        ResponseEntity.ok(mappingService.getAllBlockedIp(pageable))
 
     @Operation(summary = "IP 차단")
     @PostMapping("/blocked-ips")

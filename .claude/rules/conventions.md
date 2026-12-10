@@ -21,7 +21,7 @@ paths:
 ## 명명
 
 - 약어 금지 — 역할 코드·Enum 값·상수는 풀네임(`ADMINISTRATOR`, `TEAM_LEADER`). 정본은 README 「코딩 규약」.
-- **`find`·`get` 으로 시작하는 조회 메서드는 반환이 정한다.** 반환 타입이 `Iterable`(`List`·`Set`·`Page`·`Slice` 포함)이면 `findAll…`·`getAll…`, 아니면 `All` 을 붙이지 않는다. `Map` 은 컬렉션이 아니다. `All` 뒤 명사는 단수다(`findAllIdByTitle`). public 메서드만 본다. 검출 `src/test/unit/…/convention/PersistenceNamingConventionTest` PN-3·PN-4(영속 계층).
+- **`find`·`get` 으로 시작하는 조회 메서드는 반환이 정한다(전 계층).** 반환 타입이 `Iterable`(`List`·`Set`·`Page`·`Slice` 포함 — `ResponseEntity`·`HttpEntity` 는 벗겨 판정)이면 `findAll…`·`getAll…`, 아니면 `All` 을 붙이지 않는다. `Map` 은 컬렉션이 아니다 — 영속 계층의 `getAll…(): Map` 은 위반이고, 영속 계층 밖의 `Map` 반환 메서드는 판정하지 않는다. `All` 뒤 명사는 단수다(`findAllIdByTitle`). public 메서드만 보며 `@Bean` 메서드, `persistence` 의 엔티티 getter, 프로젝트 밖 타입 메서드의 `override` 는 대상이 아니다. 검출 `src/test/unit/…/convention/PersistenceNamingConventionTest` PN-3·PN-4(영속 계층)·PN-6(그 밖).
 - **영속 계층 조회 메서드의 접두어는 계층이 정한다.** 리포지토리 = `find`·`findAll`·`count`·`exists`, EntityService = `get`·`getAll`·`count`·`exists`. 리포지토리는 `get`·`is`·`search`·`list` 로, EntityService 는 `find`·`is`·`search`·`list` 로 시작하지 않는다. 변경 메서드는 생성 `add`/`create` · 수정 `modify`/`update` · 삭제 `remove`/`delete` 와 의도 메서드(`revoke…`·`markAsUsed`)를 쓴다. 검출 PN-1·PN-2.
 - **`persistence.jpa` 클래스 접미사.** `@Entity` 는 `~JpaEntity`, Spring Data 리포지토리 인터페이스는 `~JpaRepository`, `persistence.jpa.service` 의 `@Service` 는 `~JpaEntityService`. `@MappedSuperclass` 기반 클래스(`BaseEntity` 등)·인터페이스(`SoftDeletable`)·`SimpleAuditorAware` 는 대상이 아니다. 검출 PN-5.
 - 패키지 `enums/`(`enum/` 금지 — Java 예약어라 MapStruct 빌드가 깨진다).

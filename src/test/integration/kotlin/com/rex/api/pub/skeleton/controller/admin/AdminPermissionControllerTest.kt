@@ -84,7 +84,7 @@ class AdminPermissionControllerTest(
                         createdAt = now,
                     ),
                 )
-                every { permissionMappingService.getAllPermissions() } returns expectedPermissions
+                every { permissionMappingService.getAllPermission() } returns expectedPermissions
 
                 Then("200 OK와 권한 목록을 반환한다") {
                     mockMvc.get("/admin/permissions") {
@@ -157,7 +157,7 @@ class AdminPermissionControllerTest(
                         createdAt = now,
                     ),
                 )
-                every { permissionMappingService.getPermissionsByResourceType("user") } returns expectedPermissions
+                every { permissionMappingService.getAllPermissionByResourceType("user") } returns expectedPermissions
 
                 Then("200 OK와 user 타입 권한 목록을 반환한다") {
                     mockMvc.get("/admin/permissions/by-resource?resourceType=user") {

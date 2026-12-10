@@ -29,8 +29,8 @@ class AdminPermissionController(
 ) {
     @Operation(summary = "전체 권한 목록 조회")
     @GetMapping
-    fun getAllPermissions(): ResponseEntity<List<PermissionModel>> {
-        val permissions = permissionMappingService.getAllPermissions()
+    fun getAllPermission(): ResponseEntity<List<PermissionModel>> {
+        val permissions = permissionMappingService.getAllPermission()
         return ResponseEntity.ok(permissions)
     }
 
@@ -43,10 +43,10 @@ class AdminPermissionController(
 
     @Operation(summary = "리소스 타입별 권한 조회")
     @GetMapping("/by-resource")
-    fun getPermissionsByResourceType(
+    fun getAllPermissionByResourceType(
         @RequestParam resourceType: String,
     ): ResponseEntity<List<PermissionModel>> {
-        val permissions = permissionMappingService.getPermissionsByResourceType(resourceType)
+        val permissions = permissionMappingService.getAllPermissionByResourceType(resourceType)
         return ResponseEntity.ok(permissions)
     }
 

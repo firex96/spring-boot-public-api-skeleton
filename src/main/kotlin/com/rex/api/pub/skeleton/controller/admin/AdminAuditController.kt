@@ -29,11 +29,11 @@ class AdminAuditController(
 ) {
     @Operation(summary = "감사 로그 목록 조회")
     @GetMapping("/logs")
-    fun getAuditLogs(
+    fun getAllAuditLog(
         @PageableDefault(size = 20, sort = ["createdAt"], direction = Sort.Direction.DESC)
         pageable: Pageable,
     ): ResponseEntity<Page<AuditLogModel>> =
-        ResponseEntity.ok(mappingService.getAuditLogs(pageable))
+        ResponseEntity.ok(mappingService.getAllAuditLog(pageable))
 
     @Operation(summary = "감사 로그 검색")
     @GetMapping("/logs/search")
@@ -60,29 +60,29 @@ class AdminAuditController(
 
     @Operation(summary = "사용자별 감사 로그 조회")
     @GetMapping("/logs/user/{userId}")
-    fun getAuditLogsByUser(
+    fun getAllAuditLogByUser(
         @PathVariable userId: Long,
         @PageableDefault(size = 20, sort = ["createdAt"], direction = Sort.Direction.DESC)
         pageable: Pageable,
     ): ResponseEntity<Page<AuditLogModel>> =
-        ResponseEntity.ok(mappingService.getAuditLogsByUser(userId, pageable))
+        ResponseEntity.ok(mappingService.getAllAuditLogByUser(userId, pageable))
 
     @Operation(summary = "이벤트 타입별 감사 로그 조회")
     @GetMapping("/logs/event/{eventType}")
-    fun getAuditLogsByEventType(
+    fun getAllAuditLogByEventType(
         @PathVariable eventType: AuditEventType,
         @PageableDefault(size = 20, sort = ["createdAt"], direction = Sort.Direction.DESC)
         pageable: Pageable,
     ): ResponseEntity<Page<AuditLogModel>> =
-        ResponseEntity.ok(mappingService.getAuditLogsByEventType(eventType, pageable))
+        ResponseEntity.ok(mappingService.getAllAuditLogByEventType(eventType, pageable))
 
     @Operation(summary = "사용 가능한 이벤트 타입 목록")
     @GetMapping("/event-types")
-    fun getEventTypes(): ResponseEntity<List<String>> =
-        ResponseEntity.ok(mappingService.getEventTypes())
+    fun getAllEventType(): ResponseEntity<List<String>> =
+        ResponseEntity.ok(mappingService.getAllEventType())
 
     @Operation(summary = "사용 가능한 이벤트 카테고리 목록")
     @GetMapping("/event-categories")
-    fun getEventCategories(): ResponseEntity<List<String>> =
-        ResponseEntity.ok(mappingService.getEventCategories())
+    fun getAllEventCategory(): ResponseEntity<List<String>> =
+        ResponseEntity.ok(mappingService.getAllEventCategory())
 }

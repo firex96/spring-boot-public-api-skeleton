@@ -173,6 +173,8 @@ Controller 는 **MappingService 만** 주입받는다. BizService 를 직접 주
 
 **모든 `@Transactional` 은 `transactionManager` 를 명시한다(primary·테스트 스펙 포함)** — 데이터소스가 여럿이라 묵시는 primary 로 간다. 정본·근거·검출은 `.claude/rules/conventions.md` 「데이터베이스」 3.
 
+**조회 메서드 이름은 반환과 계층이 정한다** — 컬렉션이면 `findAll…`·`getAll…`(뒤 명사 단수), 리포지토리는 `find`, EntityService 는 `get`, JPA 클래스는 `~JpaEntity`·`~JpaRepository`·`~JpaEntityService`. 컨트롤러 메서드 이름은 springdoc `operationId` 가 되므로 이름을 바꾸면 생성 클라이언트의 메서드 이름도 바뀐다. 정본은 `.claude/rules/conventions.md` 「명명」.
+
 **JDBC SQL 은 `~JdbcRepository` 에만 둔다** — 형태는 실행 주체가 정한다(Spring Data JDBC 는 interface, `NamedParameterJdbcOperations` 는 `@Repository` class + 한정자). 정본은 `.claude/rules/conventions.md` 「데이터베이스」 4.
 
 **`@Async` 도 같은 프록시 규칙이다** — 같은 클래스 안 호출은 동기로 돈다. 비동기는 별도 빈으로 나눈다(`.claude/rules/conventions.md` 「데이터베이스」 3).

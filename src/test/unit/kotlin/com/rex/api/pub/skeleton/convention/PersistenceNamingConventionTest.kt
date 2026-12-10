@@ -2,6 +2,7 @@ package com.rex.api.pub.skeleton.convention
 
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition
@@ -116,6 +117,33 @@ class PersistenceNamingConventionTest : BehaviorSpec({
                     entityServices.filterNot { it.simpleName.orEmpty().endsWith("JpaEntityService") }.map { "${it.simpleName}: EntityService 는 JpaEntityService 로 끝난다" }
             violations.forEach { println("PN-5 violation: $it") }
             violations.shouldBeEmpty()
+        }
+    }
+
+    Given("persistence 밖의 타입") {
+        val types = OUTSIDE_TYPES
+        val lookups = types.flatMap { k -> k.lookupFunctions().map { k to it } }
+        val expectedNames = OUTSIDE_SOURCE_NAMES
+        println("PN-6 checked types=${types.size} (sources ${expectedNames.size}) / lookups=${lookups.size}")
+
+        Then("PN-0 스캔한 영속 계층 밖 타입이 Controller·MappingService·BizService·Client 소스를 모두 포함한다") {
+            expectedNames.size shouldBeGreaterThan 0
+            types.map { it.simpleName } shouldContainAll expectedNames
+        }
+
+        Then("PN-6 find·get 조회 메서드는 컬렉션·페이지를 반환할 때만 All 을 붙이고, All 뒤 명사는 단수다") {
+            val violations =
+                lookups.mapNotNull { (k, f) ->
+                    val where = "${k.qualifiedName?.removePrefix("$BASE.")}.${f.name}"
+                    allMismatch(where, f.name, f.returnsIterableUnwrapped()) ?: pluralAfterAll(where, f.name)
+                }
+            violations.forEach { println("PN-6 violation: $it") }
+            violations.shouldBeEmpty()
+        }
+
+        Then("판정 규칙 — ResponseEntity 는 벗겨 보고 Map 반환은 판정하지 않는다") {
+            Fixture::class.function("wrapped").returnsIterableUnwrapped() shouldBe true
+            Fixture::class.function("map").returnsMapUnwrapped() shouldBe true
         }
     }
 }) {

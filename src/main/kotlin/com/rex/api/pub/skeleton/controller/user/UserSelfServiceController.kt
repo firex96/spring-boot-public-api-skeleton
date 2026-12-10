@@ -125,10 +125,10 @@ class UserSelfServiceController(
 
     @Operation(summary = "내 세션 목록 조회")
     @GetMapping("/sessions")
-    fun getMySessions(
+    fun getAllMySession(
         @AuthenticationPrincipal user: AuthenticatedUser,
     ): ResponseEntity<List<UserSessionModel>> {
-        val sessions = mappingService.getUserSessions(user.userId, user.sessionId)
+        val sessions = mappingService.getAllUserSession(user.userId, user.sessionId)
         return ResponseEntity.ok(sessions)
     }
 

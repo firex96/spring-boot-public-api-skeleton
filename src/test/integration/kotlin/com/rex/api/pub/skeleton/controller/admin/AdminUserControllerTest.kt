@@ -53,7 +53,7 @@ class AdminUserControllerTest(
                     GroupModel(id = 1, code = "USER", name = "일반 사용자", description = null, isSystem = false, isDefault = true, createdAt = now, updatedAt = now),
                     GroupModel(id = 2, code = "EDITOR", name = "편집자", description = null, isSystem = false, isDefault = false, createdAt = now, updatedAt = now),
                 )
-                every { userAccessMappingService.getUserGroups(targetUserId) } returns expectedGroups
+                every { userAccessMappingService.getAllUserGroup(targetUserId) } returns expectedGroups
 
                 Then("200 OK와 그룹 목록을 반환한다") {
                     mockMvc.get("/admin/users/$targetUserId/groups") {
@@ -65,7 +65,7 @@ class AdminUserControllerTest(
                         jsonPath("$[1].code") { value("EDITOR") }
                     }
 
-                    verify(exactly = 1) { userAccessMappingService.getUserGroups(targetUserId) }
+                    verify(exactly = 1) { userAccessMappingService.getAllUserGroup(targetUserId) }
                 }
             }
         }
@@ -100,7 +100,7 @@ class AdminUserControllerTest(
                         createdAt = now,
                     ),
                 )
-                every { userAccessMappingService.getUserPermissions(targetUserId) } returns expectedPermissions
+                every { userAccessMappingService.getAllUserPermission(targetUserId) } returns expectedPermissions
 
                 Then("200 OK와 권한 목록을 반환한다") {
                     mockMvc.get("/admin/users/$targetUserId/permissions") {

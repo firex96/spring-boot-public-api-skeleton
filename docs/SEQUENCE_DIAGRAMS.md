@@ -572,7 +572,7 @@ sequenceDiagram
 
     Client->>UserController: GET /users/me/permissions
     UserController->>UserMappingService: getMyPermissions(userId)
-    UserMappingService->>PermissionService: getUserPermissions(userId)
+    UserMappingService->>PermissionService: getAllUserPermission(userId)
 
     Note over PermissionService: 캐시 조회
     PermissionService->>PermissionJpaEntityService: getPermissionsByUserId(userId)
@@ -1258,8 +1258,8 @@ sequenceDiagram
     Client->>UserSelfController: GET /users/me/sessions
     UserSelfController->>UserSelfController: getCurrentUserId(), getSessionId()
 
-    UserSelfController->>UserSelfMappingService: getUserSessions(userId, currentSessionId)
-    UserSelfMappingService->>UserSelfService: getUserSessions(userId, currentSessionId)
+    UserSelfController->>UserSelfMappingService: getAllUserSession(userId, currentSessionId)
+    UserSelfMappingService->>UserSelfService: getAllUserSession(userId, currentSessionId)
     UserSelfService->>UserSessionJpaEntityService: getActiveSessionsByUserId(userId)
     UserSessionJpaEntityService->>DB: SELECT * FROM user_sessions<br/>WHERE user_id = ? AND is_revoked = 0
     DB-->>UserSessionJpaEntityService: List<SessionEntity>

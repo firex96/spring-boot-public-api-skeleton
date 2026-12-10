@@ -374,13 +374,13 @@ class AuditBizService(
 
     // ===== 조회 메서드 =====
 
-    fun getAuditLogs(pageable: Pageable): Page<AuditLogDto> =
+    fun getAllAuditLog(pageable: Pageable): Page<AuditLogDto> =
         auditLogEntityService.getAll(pageable)
 
-    fun getAuditLogsByUser(userId: Long, pageable: Pageable): Page<AuditLogDto> =
+    fun getAllAuditLogByUser(userId: Long, pageable: Pageable): Page<AuditLogDto> =
         auditLogEntityService.getAllByUserId(userId, pageable)
 
-    fun getAuditLogsByEventType(eventType: AuditEventType, pageable: Pageable): Page<AuditLogDto> =
+    fun getAllAuditLogByEventType(eventType: AuditEventType, pageable: Pageable): Page<AuditLogDto> =
         auditLogEntityService.getAllByEventType(eventType, pageable)
 
     fun searchAuditLogs(

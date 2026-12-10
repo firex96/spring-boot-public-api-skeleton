@@ -37,7 +37,7 @@ class UnresolvedPlaceholderGuardTest : BehaviorSpec({
             )
 
         Then("G-1 프로퍼티 이름과 원문을 들고 IllegalStateException 으로 기동을 막는다") {
-            UnresolvedPlaceholderGuard.findUnresolved(environment) shouldContainExactly
+            UnresolvedPlaceholderGuard.findAllUnresolved(environment) shouldContainExactly
                 listOf("jwt.secret -> \${jwt-secret-typo}")
 
             val exception =
@@ -59,7 +59,7 @@ class UnresolvedPlaceholderGuardTest : BehaviorSpec({
             )
 
         Then("G-2 통과한다 — 기본값이 해석된다") {
-            UnresolvedPlaceholderGuard.findUnresolved(environment).shouldBeEmpty()
+            UnresolvedPlaceholderGuard.findAllUnresolved(environment).shouldBeEmpty()
         }
     }
 
@@ -75,7 +75,7 @@ class UnresolvedPlaceholderGuardTest : BehaviorSpec({
             }
 
         Then("G-3 통과한다 — 클라우드 비밀 소스처럼 뒤에 붙은 소스로 해석된다") {
-            UnresolvedPlaceholderGuard.findUnresolved(environment).shouldBeEmpty()
+            UnresolvedPlaceholderGuard.findAllUnresolved(environment).shouldBeEmpty()
         }
     }
 
@@ -83,7 +83,7 @@ class UnresolvedPlaceholderGuardTest : BehaviorSpec({
         val environment = environmentWith("systemEnvironment-like", mapOf("SOMETHING" to "\${nope}"))
 
         Then("G-4 보지 않는다 — 대상은 Config resource 소스뿐이다") {
-            UnresolvedPlaceholderGuard.findUnresolved(environment).shouldBeEmpty()
+            UnresolvedPlaceholderGuard.findAllUnresolved(environment).shouldBeEmpty()
         }
     }
 
@@ -106,7 +106,7 @@ class UnresolvedPlaceholderGuardTest : BehaviorSpec({
             }
 
         Then("G-5 이기는 소스의 값만 본다 — 덮인 하위 yml 의 플레이스홀더는 쓰이지 않으므로 통과") {
-            UnresolvedPlaceholderGuard.findUnresolved(environment).shouldBeEmpty()
+            UnresolvedPlaceholderGuard.findAllUnresolved(environment).shouldBeEmpty()
         }
     }
 
@@ -118,7 +118,7 @@ class UnresolvedPlaceholderGuardTest : BehaviorSpec({
             ).also { ConfigurationPropertySources.attach(it) }
 
         Then("G-6 집계 소스를 이기는 소스로 오판하지 않고 검출한다 — 실제 기동 환경과 같은 모양") {
-            UnresolvedPlaceholderGuard.findUnresolved(environment) shouldContainExactly
+            UnresolvedPlaceholderGuard.findAllUnresolved(environment) shouldContainExactly
                 listOf("jwt.secret -> \${jwt-secret-typo}")
         }
     }

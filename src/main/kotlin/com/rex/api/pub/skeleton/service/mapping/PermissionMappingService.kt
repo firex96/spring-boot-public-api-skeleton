@@ -13,12 +13,12 @@ class PermissionMappingService(
     private val permissionManagementBizService: PermissionManagementBizService,
     private val mapper: AccessControlMapper,
 ) {
-    fun getAllPermissions(): List<PermissionModel> = mapper.toPermissionModelList(permissionManagementBizService.getAllPermissions())
+    fun getAllPermission(): List<PermissionModel> = mapper.toPermissionModelList(permissionManagementBizService.getAllPermission())
 
     fun getPermission(id: Long): PermissionModel = mapper.toPermissionModel(permissionManagementBizService.getPermissionById(id))
 
-    fun getPermissionsByResourceType(resourceType: String): List<PermissionModel> =
-        mapper.toPermissionModelList(permissionManagementBizService.getPermissionsByResourceType(resourceType))
+    fun getAllPermissionByResourceType(resourceType: String): List<PermissionModel> =
+        mapper.toPermissionModelList(permissionManagementBizService.getAllPermissionByResourceType(resourceType))
 
     fun createPermission(request: CreatePermissionRequestDto): PermissionModel =
         mapper.toPermissionModel(permissionManagementBizService.createPermission(request))

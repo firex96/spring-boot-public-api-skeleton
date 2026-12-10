@@ -21,12 +21,12 @@ class GroupPermissionBizService(
 ) {
     private val log = logger()
 
-    fun getPermissionsByGroupId(groupId: Long): List<PermissionDto> {
+    fun getAllPermissionByGroupId(groupId: Long): List<PermissionDto> {
         requireGroupExists(groupId)
         return groupPermissionEntityService.getAllPermissionByGroupId(groupId)
     }
 
-    fun getGroupPermissionMappings(groupId: Long): List<GroupPermissionDto> {
+    fun getAllGroupPermissionMapping(groupId: Long): List<GroupPermissionDto> {
         requireGroupExists(groupId)
         return groupPermissionEntityService.getAllMappingByGroupId(groupId)
     }

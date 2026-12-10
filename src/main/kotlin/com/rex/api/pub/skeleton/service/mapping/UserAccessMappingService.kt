@@ -16,11 +16,11 @@ class UserAccessMappingService(
     private val authorizationBizService: AuthorizationBizService,
     private val mapper: AccessControlMapper,
 ) {
-    fun getUserGroups(userId: Long): List<GroupModel> = mapper.toGroupModelList(userGroupBizService.getGroupsByUserId(userId))
+    fun getAllUserGroup(userId: Long): List<GroupModel> = mapper.toGroupModelList(userGroupBizService.getAllGroupByUserId(userId))
 
-    fun getUserGroupMappings(userId: Long): List<UserGroupModel> = mapper.toUserGroupModelList(userGroupBizService.getUserGroupMappings(userId))
+    fun getAllUserGroupMapping(userId: Long): List<UserGroupModel> = mapper.toUserGroupModelList(userGroupBizService.getAllUserGroupMapping(userId))
 
-    fun getUserPermissions(userId: Long): List<PermissionModel> = mapper.toPermissionModelList(authorizationBizService.getUserPermissions(userId))
+    fun getAllUserPermission(userId: Long): List<PermissionModel> = mapper.toPermissionModelList(authorizationBizService.getAllUserPermission(userId))
 
     fun assignGroupsToUser(userId: Long, groupIds: List<Long>, assignedBy: Long?, expiresAt: LocalDateTime?): List<UserGroupModel> =
         mapper.toUserGroupModelList(userGroupBizService.assignGroupsToUser(userId, groupIds, assignedBy, expiresAt))

@@ -22,17 +22,17 @@ class UserGroupBizService(
 ) {
     private val log = logger()
 
-    fun getGroupsByUserId(userId: Long): List<RoleDto> {
+    fun getAllGroupByUserId(userId: Long): List<RoleDto> {
         requireUserExists(userId)
         return userGroupEntityService.getAllActiveGroupByUserId(userId)
     }
 
-    fun getUserGroupMappings(userId: Long): List<UserRoleDto> {
+    fun getAllUserGroupMapping(userId: Long): List<UserRoleDto> {
         requireUserExists(userId)
         return userGroupEntityService.getAllMappingByUserId(userId)
     }
 
-    fun getUsersByGroupId(groupId: Long): List<Long> {
+    fun getAllUserIdByGroupId(groupId: Long): List<Long> {
         requireGroupExists(groupId)
         return userGroupEntityService.getAllUserIdByGroupId(groupId)
     }

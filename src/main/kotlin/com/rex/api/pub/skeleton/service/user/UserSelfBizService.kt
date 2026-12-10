@@ -206,7 +206,7 @@ class UserSelfBizService(
 
     // ===== 세션 관리 =====
 
-    fun getUserSessions(userId: Long, currentSessionId: String?): List<UserSessionDto> =
+    fun getAllUserSession(userId: Long, currentSessionId: String?): List<UserSessionDto> =
         userSessionEntityService.getAllActiveSessionByUserId(userId, currentSessionId)
 
     @Transactional(transactionManager = "authTransactionManager")

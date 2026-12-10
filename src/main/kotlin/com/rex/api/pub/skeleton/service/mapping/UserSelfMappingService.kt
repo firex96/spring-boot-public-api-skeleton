@@ -48,8 +48,8 @@ class UserSelfMappingService(
 
     // ===== 세션 관리 =====
 
-    fun getUserSessions(userId: Long, currentSessionId: String?): List<UserSessionModel> =
-        userSelfBizService.getUserSessions(userId, currentSessionId).map { mapper.toUserSessionModel(it) }
+    fun getAllUserSession(userId: Long, currentSessionId: String?): List<UserSessionModel> =
+        userSelfBizService.getAllUserSession(userId, currentSessionId).map { mapper.toUserSessionModel(it) }
 
     fun revokeSession(userId: Long, sessionId: Long, currentSessionId: String?): Boolean {
         if (currentSessionId == null) return false
