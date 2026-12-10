@@ -5,9 +5,9 @@ import com.rex.api.pub.skeleton.dto.auth.SessionInfo
 import com.rex.api.pub.skeleton.dto.auth.TokenResponseDto
 import com.rex.api.pub.skeleton.dto.auth.UserDto
 import com.rex.api.pub.skeleton.dto.auth.UserSessionRecordDto
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.security.MessageDigest
@@ -24,9 +24,9 @@ import java.util.UUID
 @Service
 @Transactional(readOnly = true, transactionManager = "authTransactionManager")
 class SessionIssueBizService(
-    private val userEntityService: UserEntityService,
-    private val userSessionEntityService: UserSessionEntityService,
-    private val userGroupEntityService: UserGroupEntityService,
+    private val userEntityService: UserJpaEntityService,
+    private val userSessionEntityService: UserSessionJpaEntityService,
+    private val userGroupEntityService: UserGroupJpaEntityService,
     private val jwtTokenBizService: JwtTokenBizService,
     private val sessionCacheBizService: SessionCacheBizService,
 ) {

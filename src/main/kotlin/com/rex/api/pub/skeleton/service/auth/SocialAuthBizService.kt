@@ -14,8 +14,8 @@ import com.rex.api.pub.skeleton.exception.auth.AccountLockedException
 import com.rex.api.pub.skeleton.exception.auth.AuthenticationException
 import com.rex.api.pub.skeleton.exception.auth.ForbiddenException
 import com.rex.api.pub.skeleton.exception.auth.SocialAccountNotLinkedException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSocialAccountEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSocialAccountJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.mfa.MfaChallengeBizService
 import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
@@ -35,8 +35,8 @@ import java.time.LocalDateTime
 @Service
 class SocialAuthBizService(
     private val socialOAuth2Clients: List<SocialOAuth2Client>,
-    private val userEntityService: UserEntityService,
-    private val userSocialAccountEntityService: UserSocialAccountEntityService,
+    private val userEntityService: UserJpaEntityService,
+    private val userSocialAccountEntityService: UserSocialAccountJpaEntityService,
     private val loginAttemptBizService: LoginAttemptBizService,
     private val mfaChallengeBizService: MfaChallengeBizService,
     private val auditBizService: AuditBizService,

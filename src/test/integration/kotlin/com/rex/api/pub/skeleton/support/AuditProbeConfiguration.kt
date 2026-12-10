@@ -1,7 +1,7 @@
 package com.rex.api.pub.skeleton.support
 
 import com.rex.api.pub.skeleton.context.AuditorContext
-import com.rex.api.pub.skeleton.persistence.jpa.entity.main.SoftDeletableExampleEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.main.SoftDeletableExampleJpaEntity
 import jakarta.persistence.EntityManager
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.beans.factory.annotation.Qualifier
@@ -52,11 +52,11 @@ class AuditProbeConfiguration {
          * 감사 리스너가 동작하지 않아도 통과할 수 있다.
          */
         private fun EntityManager.persistAndReadCreatedBy(): Long {
-            val entity = SoftDeletableExampleEntity(name = "audit-probe")
+            val entity = SoftDeletableExampleJpaEntity(name = "audit-probe")
             persist(entity)
             flush()
             clear()
-            return find(SoftDeletableExampleEntity::class.java, entity.id).createdBy
+            return find(SoftDeletableExampleJpaEntity::class.java, entity.id).createdBy
         }
 
         /** 커밋하지 않는다 — 검증이 끝나면 롤백해 다음 테스트에 행을 남기지 않는다. */

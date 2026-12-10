@@ -1,6 +1,6 @@
 package com.rex.api.pub.skeleton.config
 
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserRepository
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserJpaRepository
 import com.rex.api.pub.skeleton.util.logger
 
 /**
@@ -28,7 +28,7 @@ import com.rex.api.pub.skeleton.util.logger
  * @see com.rex.api.pub.skeleton.auth.SocialAccountQueryTest
  */
 class E2ETestDataSetup(
-    private val userRepository: UserRepository,
+    private val userRepository: UserJpaRepository,
     private val testProperties: E2ETestProperties,
 ) {
     private val log = logger()

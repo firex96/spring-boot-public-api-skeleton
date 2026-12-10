@@ -56,7 +56,7 @@ class E2ETestConfiguration {
      */
     @Bean
     fun e2eTestDataSetup(
-        userRepository: com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserRepository,
+        userRepository: com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserJpaRepository,
         testProperties: E2ETestProperties,
     ): E2ETestDataSetup = E2ETestDataSetup(userRepository, testProperties)
 

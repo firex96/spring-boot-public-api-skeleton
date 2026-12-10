@@ -3,7 +3,7 @@ package com.rex.api.pub.skeleton.mapper
 import com.rex.api.pub.skeleton.dto.security.BlockedIpDto
 import com.rex.api.pub.skeleton.dto.security.LoginAttemptStatusDto
 import com.rex.api.pub.skeleton.enums.auth.BlockReason
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.security.BlockedIpEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.security.BlockedIpJpaEntity
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 import org.mapstruct.factory.Mappers
@@ -19,9 +19,9 @@ import java.time.LocalDateTime
 class SecurityMapperTest : BehaviorSpec({
     val mapper = Mappers.getMapper(SecurityMapper::class.java)
 
-    Given("isActive = true 인 BlockedIpEntity") {
+    Given("isActive = true 인 BlockedIpJpaEntity") {
         val entity =
-            BlockedIpEntity(
+            BlockedIpJpaEntity(
                 id = 7L,
                 ipAddress = "10.0.0.7",
                 blockReason = BlockReason.MANUAL,

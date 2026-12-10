@@ -3,9 +3,9 @@ package com.rex.api.pub.skeleton.service.user
 import com.rex.api.pub.skeleton.dto.auth.UserDto
 import com.rex.api.pub.skeleton.dto.notification.MailMessage
 import com.rex.api.pub.skeleton.enums.auth.UserStatus
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.auth.SessionCacheBizService
 import com.rex.api.pub.skeleton.service.notification.MailSender
@@ -28,14 +28,14 @@ import java.time.LocalDateTime
  */
 class UserSelfBizServiceMailTest : BehaviorSpec({
     class Fixture {
-        val userEntityService = mockk<UserEntityService>()
+        val userEntityService = mockk<UserJpaEntityService>()
         val mailSender = mockk<MailSender>(relaxUnitFun = true)
         val tokenHasher = mockk<TokenHasher>()
         val service =
             UserSelfBizService(
                 userEntityService = userEntityService,
-                userSessionEntityService = mockk<UserSessionEntityService>(relaxed = true),
-                tokenEntityService = mockk<TokenEntityService>(relaxed = true),
+                userSessionEntityService = mockk<UserSessionJpaEntityService>(relaxed = true),
+                tokenEntityService = mockk<TokenJpaEntityService>(relaxed = true),
                 sessionCacheBizService = mockk<SessionCacheBizService>(relaxed = true),
                 passwordEncoder = mockk<PasswordEncoder>(relaxed = true),
                 auditBizService = mockk<AuditBizService>(relaxed = true),

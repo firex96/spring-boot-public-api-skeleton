@@ -10,10 +10,10 @@ import com.rex.api.pub.skeleton.enums.auth.UserStatus
 import com.rex.api.pub.skeleton.exception.auth.AccountLockedException
 import com.rex.api.pub.skeleton.exception.auth.AuthenticationException
 import com.rex.api.pub.skeleton.exception.auth.ForbiddenException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.mfa.MfaChallengeBizService
 import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
@@ -36,10 +36,10 @@ import java.time.LocalDateTime
  * IP 차단 경로는 e2e 에서 꺼 두므로(스위트가 자기 IP 를 차단한다) L-1 이 유일한 고정점이다.
  */
 class AuthBizServiceLoginProtectionTest : BehaviorSpec({
-    val userEntityService = mockk<UserEntityService>(relaxUnitFun = true)
-    val userSessionEntityService = mockk<UserSessionEntityService>()
-    val userGroupEntityService = mockk<UserGroupEntityService>()
-    val roleEntityService = mockk<RoleEntityService>()
+    val userEntityService = mockk<UserJpaEntityService>(relaxUnitFun = true)
+    val userSessionEntityService = mockk<UserSessionJpaEntityService>()
+    val userGroupEntityService = mockk<UserGroupJpaEntityService>()
+    val roleEntityService = mockk<RoleJpaEntityService>()
     val jwtTokenBizService = mockk<JwtTokenBizService>()
     val sessionCacheBizService = mockk<SessionCacheBizService>()
     val passwordEncoder = mockk<PasswordEncoder>()

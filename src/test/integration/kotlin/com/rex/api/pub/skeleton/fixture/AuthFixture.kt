@@ -8,9 +8,9 @@ import com.rex.api.pub.skeleton.dto.auth.SignupRequestDto
 import com.rex.api.pub.skeleton.dto.auth.UserInfoDto
 import com.rex.api.pub.skeleton.enums.auth.UserStatus
 import com.rex.api.pub.skeleton.model.auth.AuthUserInfoModel
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.RoleEntity
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.UserEntity
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.UserGroupEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.RoleJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.UserGroupJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.UserJpaEntity
 import java.time.Instant
 import java.util.UUID
 
@@ -151,8 +151,8 @@ object AuthFixture {
         nickname: String? = DEFAULT_NICKNAME,
         phone: String? = DEFAULT_PHONE,
         status: UserStatus = UserStatus.ACTIVE,
-    ): UserEntity =
-        UserEntity(
+    ): UserJpaEntity =
+        UserJpaEntity(
             loginId = loginId,
             passwordHash = passwordHash,
             email = email,
@@ -163,7 +163,7 @@ object AuthFixture {
         ).also {
             if (id > 0) {
                 // 리플렉션으로 id 설정 (테스트용)
-                val idField = UserEntity::class.java.getDeclaredField("id")
+                val idField = UserJpaEntity::class.java.getDeclaredField("id")
                 idField.isAccessible = true
                 idField.set(it, id)
             }
@@ -178,15 +178,15 @@ object AuthFixture {
         name: String = "일반 사용자",
         description: String? = "기본 사용자 그룹",
         isDefault: Boolean = true,
-    ): RoleEntity =
-        RoleEntity(
+    ): RoleJpaEntity =
+        RoleJpaEntity(
             code = code,
             name = name,
             description = description,
             isDefault = isDefault,
         ).also {
             if (id > 0) {
-                val idField = RoleEntity::class.java.getDeclaredField("id")
+                val idField = RoleJpaEntity::class.java.getDeclaredField("id")
                 idField.isAccessible = true
                 idField.set(it, id)
             }
@@ -199,13 +199,13 @@ object AuthFixture {
         id: Long = 0L,
         userId: Long = 1L,
         groupId: Long = 1,
-    ): UserGroupEntity =
-        UserGroupEntity(
+    ): UserGroupJpaEntity =
+        UserGroupJpaEntity(
             userId = userId,
             groupId = groupId,
         ).also {
             if (id > 0) {
-                val idField = UserGroupEntity::class.java.getDeclaredField("id")
+                val idField = UserGroupJpaEntity::class.java.getDeclaredField("id")
                 idField.isAccessible = true
                 idField.set(it, id)
             }

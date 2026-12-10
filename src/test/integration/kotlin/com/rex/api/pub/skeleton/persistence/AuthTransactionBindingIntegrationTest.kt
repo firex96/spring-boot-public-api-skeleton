@@ -5,13 +5,13 @@ import com.rex.api.pub.skeleton.config.TestcontainersConfiguration
 import com.rex.api.pub.skeleton.dto.audit.AuditLogDto
 import com.rex.api.pub.skeleton.dto.auth.CreateRoleRequestDto
 import com.rex.api.pub.skeleton.enums.auth.AuditEventType
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.UserEntity
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.PasswordResetTokenRepository
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.RoleRepository
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserGroupRepository
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserRepository
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.audit.AuditLogRepository
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.audit.AuditLogEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.UserJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.PasswordResetTokenJpaRepository
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.RoleJpaRepository
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserGroupJpaRepository
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserJpaRepository
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.audit.AuditLogJpaRepository
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.audit.AuditLogJpaEntityService
 import com.rex.api.pub.skeleton.service.auth.GroupManagementBizService
 import com.rex.api.pub.skeleton.service.auth.UserGroupBizService
 import com.rex.api.pub.skeleton.service.user.UserSelfBizService
@@ -33,7 +33,7 @@ import java.util.UUID
  *
  * primary(default) 트랜잭션 매니저로 묵시 바인딩되면 — (a) 인터페이스 파생 `deleteBy…` 가 조용히 버려지고,
  * (b) `@Modifying` 이 `TransactionRequiredException` 을 내고, (c) 바깥 auth 트랜잭션의 롤백이 안쪽 쓰기에 미치지 않는다.
- * (d) 는 `AuditLogEntityService.create` 가 호출자의 auth 커넥션에 참여해 풀 1 에서 대기하지 않음을 본다
+ * (d) 는 `AuditLogJpaEntityService.create` 가 호출자의 auth 커넥션에 참여해 풀 1 에서 대기하지 않음을 본다
  * (auth `REQUIRES_NEW` 였다면 두 번째 커넥션을 기다려 `connection-timeout` 에 실패한다).
  *
  * 클래스 레벨 `@Transactional` 을 두지 않는다 — 서비스 자신의 트랜잭션 경계를 관찰해야 한다.
@@ -50,12 +50,12 @@ class AuthTransactionBindingIntegrationTest(
     private val userGroupBizService: UserGroupBizService,
     private val groupManagementBizService: GroupManagementBizService,
     private val userSelfBizService: UserSelfBizService,
-    private val auditLogEntityService: AuditLogEntityService,
-    private val userRepository: UserRepository,
-    private val roleRepository: RoleRepository,
-    private val userGroupRepository: UserGroupRepository,
-    private val passwordResetTokenRepository: PasswordResetTokenRepository,
-    private val auditLogRepository: AuditLogRepository,
+    private val auditLogEntityService: AuditLogJpaEntityService,
+    private val userRepository: UserJpaRepository,
+    private val roleRepository: RoleJpaRepository,
+    private val userGroupRepository: UserGroupJpaRepository,
+    private val passwordResetTokenRepository: PasswordResetTokenJpaRepository,
+    private val auditLogRepository: AuditLogJpaRepository,
     @Qualifier("authTransactionManager") private val authTransactionManager: PlatformTransactionManager,
 ) : BehaviorSpec() {
 
@@ -64,9 +64,9 @@ class AuthTransactionBindingIntegrationTest(
         val createdUserIds = mutableListOf<Long>()
         val createdGroupIds = mutableListOf<Long>()
 
-        fun newUser(tag: String): UserEntity =
+        fun newUser(tag: String): UserJpaEntity =
             userRepository.save(
-                UserEntity(loginId = "txbind_${tag}_$suffix", passwordHash = "n/a", email = "txbind_${tag}_$suffix@example.com"),
+                UserJpaEntity(loginId = "txbind_${tag}_$suffix", passwordHash = "n/a", email = "txbind_${tag}_$suffix@example.com"),
             ).also { createdUserIds += it.id }
 
         fun newGroup(tag: String): Long =

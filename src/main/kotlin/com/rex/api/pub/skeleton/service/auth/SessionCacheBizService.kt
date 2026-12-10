@@ -2,9 +2,9 @@ package com.rex.api.pub.skeleton.service.auth
 
 import com.rex.api.pub.skeleton.dto.auth.SessionInfo
 import com.rex.api.pub.skeleton.dto.auth.UserSessionRecordDto
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
 import org.springframework.data.redis.core.StringRedisTemplate
 import org.springframework.data.redis.core.script.RedisScript
@@ -21,9 +21,9 @@ import java.time.ZoneId
 class SessionCacheBizService(
     private val redisTemplate: StringRedisTemplate,
     private val objectMapper: JsonMapper,
-    private val userSessionEntityService: UserSessionEntityService,
-    private val userGroupEntityService: UserGroupEntityService,
-    private val permissionEntityService: PermissionEntityService,
+    private val userSessionEntityService: UserSessionJpaEntityService,
+    private val userGroupEntityService: UserGroupJpaEntityService,
+    private val permissionEntityService: PermissionJpaEntityService,
 ) {
     private val log = logger()
 

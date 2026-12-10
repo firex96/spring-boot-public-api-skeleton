@@ -4,7 +4,7 @@ import com.rex.api.pub.skeleton.config.IntegrationTestConfiguration
 import com.rex.api.pub.skeleton.config.TestcontainersConfiguration
 import com.rex.api.pub.skeleton.constant.Constant
 import com.rex.api.pub.skeleton.context.AuditorContext
-import com.rex.api.pub.skeleton.persistence.jpa.entity.main.SoftDeletableExampleEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.main.SoftDeletableExampleJpaEntity
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -28,7 +28,7 @@ import java.time.LocalDateTime
  * `AuditorChainIntegrationTest`(신뢰 켠 경우)와
  * `AuditorHeaderDistrustIntegrationTest`(기본값)가 본다.
  *
- * 대상 엔티티로 `SoftDeletableExampleEntity` 를 쓴다 — `BaseAuditedEntity` 를 상속하면서
+ * 대상 엔티티로 `SoftDeletableExampleJpaEntity` 를 쓴다 — `BaseAuditedEntity` 를 상속하면서
  * 필수 필드가 `name` 하나뿐이라 감사 필드 외의 실패 요인이 없다.
  *
  * 테스트 실행:
@@ -53,13 +53,13 @@ class AuditingIntegrationTest(
             lateinit var beforeReload: AuditSnapshot
             val snapshot =
                 inRolledBackTransaction { entityManager ->
-                    val entity = SoftDeletableExampleEntity(name = "audit-anonymous")
+                    val entity = SoftDeletableExampleJpaEntity(name = "audit-anonymous")
                     entityManager.persist(entity)
                     entityManager.flush()
                     // DB 를 다녀오기 전의 값이다 — 컬럼 기본값으로는 만들어질 수 없다.
                     beforeReload = snapshotOf(entity)
                     entityManager.clear()
-                    snapshotOf(entityManager.find(SoftDeletableExampleEntity::class.java, entity.id))
+                    snapshotOf(entityManager.find(SoftDeletableExampleJpaEntity::class.java, entity.id))
                 }
 
             When("감사 대상 엔티티를 저장하면") {
@@ -87,11 +87,11 @@ class AuditingIntegrationTest(
             withUser(42L)
             val snapshot =
                 inRolledBackTransaction { entityManager ->
-                    val entity = SoftDeletableExampleEntity(name = "audit-user-42")
+                    val entity = SoftDeletableExampleJpaEntity(name = "audit-user-42")
                     entityManager.persist(entity)
                     entityManager.flush()
                     entityManager.clear()
-                    snapshotOf(entityManager.find(SoftDeletableExampleEntity::class.java, entity.id))
+                    snapshotOf(entityManager.find(SoftDeletableExampleJpaEntity::class.java, entity.id))
                 }
 
             When("감사 대상 엔티티를 저장하면") {
@@ -109,14 +109,14 @@ class AuditingIntegrationTest(
             lateinit var created: AuditSnapshot
             val snapshot =
                 inRolledBackTransaction { entityManager ->
-                    val entity = SoftDeletableExampleEntity(name = "audit-created-by-42")
+                    val entity = SoftDeletableExampleJpaEntity(name = "audit-created-by-42")
                     entityManager.persist(entity)
                     entityManager.flush()
                     entityManager.clear()
 
                     // 생성 직후 값도 DB 에서 읽는다 — 메모리 값과 비교하면 DB 의
                     // 초 단위 절삭 때문에 같은 시각이 다르게 보인다.
-                    val reloaded = entityManager.find(SoftDeletableExampleEntity::class.java, entity.id)
+                    val reloaded = entityManager.find(SoftDeletableExampleJpaEntity::class.java, entity.id)
                     created = snapshotOf(reloaded)
 
                     withUser(7L)
@@ -125,7 +125,7 @@ class AuditingIntegrationTest(
                     entityManager.flush()
 
                     entityManager.clear()
-                    snapshotOf(entityManager.find(SoftDeletableExampleEntity::class.java, entity.id))
+                    snapshotOf(entityManager.find(SoftDeletableExampleJpaEntity::class.java, entity.id))
                 }
 
             When("수정 후 다시 읽으면") {
@@ -158,7 +158,7 @@ class AuditingIntegrationTest(
         val updatedAt: LocalDateTime?,
     )
 
-    private fun snapshotOf(entity: SoftDeletableExampleEntity) =
+    private fun snapshotOf(entity: SoftDeletableExampleJpaEntity) =
         AuditSnapshot(
             createdBy = entity.createdBy,
             updatedBy = entity.updatedBy,

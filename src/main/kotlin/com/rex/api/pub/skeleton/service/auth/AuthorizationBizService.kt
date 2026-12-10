@@ -1,15 +1,15 @@
 package com.rex.api.pub.skeleton.service.auth
 
 import com.rex.api.pub.skeleton.dto.auth.PermissionDto
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
 import org.springframework.stereotype.Service
 
 @Service
 class AuthorizationBizService(
-    private val userGroupEntityService: UserGroupEntityService,
-    private val permissionEntityService: PermissionEntityService,
+    private val userGroupEntityService: UserGroupJpaEntityService,
+    private val permissionEntityService: PermissionJpaEntityService,
     private val sessionCacheBizService: SessionCacheBizService,
 ) {
     private val log = logger()

@@ -3,10 +3,10 @@ package com.rex.api.pub.skeleton.service.user
 import com.ninjasquad.springmockk.MockkBean
 import com.rex.api.pub.skeleton.config.IntegrationTestConfiguration
 import com.rex.api.pub.skeleton.config.TestcontainersConfiguration
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.UserEntity
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.EmailVerificationTokenRepository
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.PasswordResetTokenRepository
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserRepository
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.UserJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.EmailVerificationTokenJpaRepository
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.PasswordResetTokenJpaRepository
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserJpaRepository
 import com.rex.api.pub.skeleton.service.notification.MailSender
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.BehaviorSpec
@@ -29,9 +29,9 @@ import java.util.UUID
 @ContextConfiguration(initializers = [TestcontainersConfiguration.Initializer::class])
 class MailSendFailureIntegrationTest(
     private val userSelfBizService: UserSelfBizService,
-    private val userRepository: UserRepository,
-    private val passwordResetTokenRepository: PasswordResetTokenRepository,
-    private val emailVerificationTokenRepository: EmailVerificationTokenRepository,
+    private val userRepository: UserJpaRepository,
+    private val passwordResetTokenRepository: PasswordResetTokenJpaRepository,
+    private val emailVerificationTokenRepository: EmailVerificationTokenJpaRepository,
 ) : BehaviorSpec() {
     @MockkBean
     lateinit var mailSender: MailSender
@@ -40,9 +40,9 @@ class MailSendFailureIntegrationTest(
         val suffix = UUID.randomUUID().toString().take(8)
         val createdUserIds = mutableListOf<Long>()
 
-        fun newUser(tag: String): UserEntity =
+        fun newUser(tag: String): UserJpaEntity =
             userRepository.save(
-                UserEntity(loginId = "mailfail_${tag}_$suffix", passwordHash = "n/a", email = "mailfail_${tag}_$suffix@example.com"),
+                UserJpaEntity(loginId = "mailfail_${tag}_$suffix", passwordHash = "n/a", email = "mailfail_${tag}_$suffix@example.com"),
             ).also { createdUserIds += it.id }
 
         // @MockkBean 은 최상위 컨테이너마다 초기화된다(SpringTestLifecycleMode.Root) — 스텁은 beforeTest 에

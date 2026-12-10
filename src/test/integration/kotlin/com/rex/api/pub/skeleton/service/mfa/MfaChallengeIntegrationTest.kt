@@ -9,8 +9,8 @@ import com.rex.api.pub.skeleton.enums.auth.MfaMethod
 import com.rex.api.pub.skeleton.enums.auth.MfaOrigin
 import com.rex.api.pub.skeleton.exception.auth.AccountLockedException
 import com.rex.api.pub.skeleton.exception.auth.MfaException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserMfaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserMfaJpaEntityService
 import com.rex.api.pub.skeleton.service.auth.AuthBizService
 import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
 import com.rex.api.pub.skeleton.util.TotpCodes
@@ -46,14 +46,14 @@ import java.util.concurrent.TimeUnit
 @ContextConfiguration(initializers = [TestcontainersConfiguration.Initializer::class])
 @TestPropertySource(properties = ["security.login-protection.enable-brute-force-protection=true"])
 class MfaChallengeIntegrationTest(
-    private val userEntityService: UserEntityService,
+    private val userEntityService: UserJpaEntityService,
     private val passwordEncoder: PasswordEncoder,
     private val mfaBizService: MfaBizService,
     private val mfaChallengeBizService: MfaChallengeBizService,
     private val authBizService: AuthBizService,
     private val loginAttemptBizService: LoginAttemptBizService,
     private val redisTemplate: StringRedisTemplate,
-    private val userMfaEntityService: UserMfaEntityService,
+    private val userMfaEntityService: UserMfaJpaEntityService,
     private val applicationContext: ApplicationContext,
 ) : BehaviorSpec({
     val authTransaction = TransactionTemplate(applicationContext.getBean("authTransactionManager", PlatformTransactionManager::class.java))

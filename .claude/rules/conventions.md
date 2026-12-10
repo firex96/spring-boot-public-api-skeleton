@@ -23,6 +23,7 @@ paths:
 - 약어 금지 — 역할 코드·Enum 값·상수는 풀네임(`ADMINISTRATOR`, `TEAM_LEADER`). 정본은 README 「코딩 규약」.
 - **`find`·`get` 으로 시작하는 조회 메서드는 반환이 정한다.** 반환 타입이 `Iterable`(`List`·`Set`·`Page`·`Slice` 포함)이면 `findAll…`·`getAll…`, 아니면 `All` 을 붙이지 않는다. `Map` 은 컬렉션이 아니다. `All` 뒤 명사는 단수다(`findAllIdByTitle`). public 메서드만 본다. 검출 `src/test/unit/…/convention/PersistenceNamingConventionTest` PN-3·PN-4(영속 계층).
 - **영속 계층 조회 메서드의 접두어는 계층이 정한다.** 리포지토리 = `find`·`findAll`·`count`·`exists`, EntityService = `get`·`getAll`·`count`·`exists`. 리포지토리는 `get`·`is`·`search`·`list` 로, EntityService 는 `find`·`is`·`search`·`list` 로 시작하지 않는다. 변경 메서드는 생성 `add`/`create` · 수정 `modify`/`update` · 삭제 `remove`/`delete` 와 의도 메서드(`revoke…`·`markAsUsed`)를 쓴다. 검출 PN-1·PN-2.
+- **`persistence.jpa` 클래스 접미사.** `@Entity` 는 `~JpaEntity`, Spring Data 리포지토리 인터페이스는 `~JpaRepository`, `persistence.jpa.service` 의 `@Service` 는 `~JpaEntityService`. `@MappedSuperclass` 기반 클래스(`BaseEntity` 등)·인터페이스(`SoftDeletable`)·`SimpleAuditorAware` 는 대상이 아니다. 검출 PN-5.
 - 패키지 `enums/`(`enum/` 금지 — Java 예약어라 MapStruct 빌드가 깨진다).
 
 ## 레이어드 아키텍처
@@ -32,7 +33,7 @@ paths:
 
 ## 타입 선언 (Model·DTO·JdbcEntity·Entity)
 
-- **선언 형태는 계층이 정한다.** Model(API 입출력) · DTO(계층 간 전송) · Spring Data JDBC `*JdbcEntity` 는 **`data class` + `val` + 생성자 매핑** — MapStruct 는 주 생성자로 채운다. JPA `*JpaEntity`/`*Entity`(`@Entity`·`@MappedSuperclass`)는 **`class` + `var`** — `data class` 금지(가변 필드 equals/hashCode·lazy 연관 toString·프록시), `plugin.jpa` 의 no-arg 생성자 + setter 로 MapStruct 가 채운다. 예외 없음 — 조회 전용 엔티티도 `var`.
+- **선언 형태는 계층이 정한다.** Model(API 입출력) · DTO(계층 간 전송) · Spring Data JDBC `*JdbcEntity` 는 **`data class` + `val` + 생성자 매핑** — MapStruct 는 주 생성자로 채운다. JPA `*JpaEntity`(`@Entity`·`@MappedSuperclass`)는 **`class` + `var`** — `data class` 금지(가변 필드 equals/hashCode·lazy 연관 toString·프록시), `plugin.jpa` 의 no-arg 생성자 + setter 로 MapStruct 가 채운다. 예외 없음 — 조회 전용 엔티티도 `var`.
 - Model 의 **모든 프로퍼티에 `@field:JsonProperty("이름")`** 을 명시한다. 이름은 camelCase 그대로, 외부 계약이 snake_case 를 요구하면 그 이름. 클래스 본문 프로퍼티(`val status: Int = code.status` 류)도 대상이다.
 - **nullable 을 지양한다 — non-null 이 기본.** Entity·JdbcEntity 와 그것을 옮기는 DTO/Model 의 `?` 는 **DB 컬럼의 NULL 허용과 일치**시킨다(`@Column(nullable = false)` 인데 `T?` 인 조합, 그 역 — 둘 다 금지). `= null` 을 습관적으로 붙이지 않는다. **`!!` 를 쓰지 않는다** — `?:` 로 예외(`NotFoundException` 류)를 던지거나 기본값을 준다. 요청 Model 의 필수 필드는 non-null 타입 **과 함께** `@field:NotNull`/`@NotBlank`/`@NotEmpty` 를 붙이고 컨트롤러에서 `@Valid` 로 검증한다 — Jackson 역직렬화 실패의 400 이 아니라 필드 단위 400 메시지를 준다.
 - **모든 생성자 파라미터에 기본값을 주지 않는다.** 전부 기본값이면 Kotlin 이 파라미터 없는 생성자를 만들고, MapStruct 는 그것을 골라 setter 로 채우려 한다 — `val` 은 setter 가 없어 **빈 객체가 반환**되며 컴파일 에러도 경고도 없다. 정말 전부 optional 이어야 하면 생성자에 MapStruct 의 `@Default` 를 붙여 생성자 매핑을 강제한다(`annotation class Default` 하나를 두고 `data class X @Default constructor(…)`). Entity 는 no-arg 생성자 요건상 body `var x: T = 초기값` 이 정상이다.

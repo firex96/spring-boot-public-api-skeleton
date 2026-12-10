@@ -18,10 +18,10 @@ import com.rex.api.pub.skeleton.model.oauth2.OAuth2ClientWithSecretModel
 import com.rex.api.pub.skeleton.model.oauth2.OAuth2ErrorResponseModel
 import com.rex.api.pub.skeleton.model.oauth2.OidcTokenResponseModel
 import com.rex.api.pub.skeleton.model.oauth2.TokenIntrospectionResponseModel
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2AccessTokenEntity
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2AuthorizationCodeEntity
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2ClientEntity
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2RefreshTokenEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2AccessTokenJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2AuthorizationCodeJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2ClientJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2RefreshTokenJpaEntity
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
 import org.mapstruct.Named
@@ -37,18 +37,18 @@ interface OAuth2Mapper {
     @Mapping(source = "grantTypes", target = "grantTypes", qualifiedByName = ["splitCsv"])
     @Mapping(source = "redirectUris", target = "redirectUris", qualifiedByName = ["splitCsv"])
     @Mapping(source = "scopes", target = "scopes", qualifiedByName = ["splitCsv"])
-    fun toClientDto(entity: OAuth2ClientEntity): OAuth2ClientDto
+    fun toClientDto(entity: OAuth2ClientJpaEntity): OAuth2ClientDto
 
-    fun toClientDtoList(entities: List<OAuth2ClientEntity>): List<OAuth2ClientDto>
+    fun toClientDtoList(entities: List<OAuth2ClientJpaEntity>): List<OAuth2ClientDto>
 
     @Mapping(source = "used", target = "isUsed")
-    fun toAuthorizationCodeDto(entity: OAuth2AuthorizationCodeEntity): OAuth2AuthorizationCodeDto
+    fun toAuthorizationCodeDto(entity: OAuth2AuthorizationCodeJpaEntity): OAuth2AuthorizationCodeDto
 
     @Mapping(source = "revoked", target = "isRevoked")
-    fun toAccessTokenDto(entity: OAuth2AccessTokenEntity): OAuth2AccessTokenDto
+    fun toAccessTokenDto(entity: OAuth2AccessTokenJpaEntity): OAuth2AccessTokenDto
 
     @Mapping(source = "revoked", target = "isRevoked")
-    fun toRefreshTokenDto(entity: OAuth2RefreshTokenEntity): OAuth2RefreshTokenDto
+    fun toRefreshTokenDto(entity: OAuth2RefreshTokenJpaEntity): OAuth2RefreshTokenDto
 
     @Named("splitCsv")
     fun splitCsv(value: String?): List<String> = value?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()

@@ -9,9 +9,9 @@ import com.rex.api.pub.skeleton.dto.auth.OAuth2TokenResponse
 import com.rex.api.pub.skeleton.dto.auth.SocialUserInfo
 import com.rex.api.pub.skeleton.enums.auth.AuditEventType
 import com.rex.api.pub.skeleton.enums.auth.SocialProvider
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.audit.AuditLogRepository
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSocialAccountEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.audit.AuditLogJpaRepository
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSocialAccountJpaEntityService
 import com.rex.api.pub.skeleton.service.mfa.MfaBizService
 import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
 import com.rex.api.pub.skeleton.util.TotpCodes
@@ -70,11 +70,11 @@ private const val CALLBACK_PAGE = "/demo/auth/callback?from=social"
 )
 class SocialBrowserLoginIntegrationTest(
     @LocalServerPort private val port: Int,
-    private val userEntityService: UserEntityService,
-    private val userSocialAccountEntityService: UserSocialAccountEntityService,
+    private val userEntityService: UserJpaEntityService,
+    private val userSocialAccountEntityService: UserSocialAccountJpaEntityService,
     private val loginAttemptBizService: LoginAttemptBizService,
     private val mfaBizService: MfaBizService,
-    private val auditLogRepository: AuditLogRepository,
+    private val auditLogRepository: AuditLogJpaRepository,
 ) : DescribeSpec() {
     @MockkBean
     lateinit var googleClient: GoogleOAuth2Client

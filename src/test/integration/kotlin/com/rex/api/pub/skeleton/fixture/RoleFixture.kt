@@ -8,7 +8,7 @@ import com.rex.api.pub.skeleton.dto.auth.RoleDetailDto
 import com.rex.api.pub.skeleton.dto.auth.RoleDto
 import com.rex.api.pub.skeleton.dto.auth.UpdateRoleRequestDto
 import com.rex.api.pub.skeleton.dto.auth.UserRoleDto
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.RoleEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.RoleJpaEntity
 import java.time.LocalDateTime
 
 /**
@@ -119,15 +119,15 @@ object RoleFixture {
         name: String = DEFAULT_NAME,
         description: String? = DEFAULT_DESCRIPTION,
         isDefault: Boolean = true,
-    ): RoleEntity =
-        RoleEntity(
+    ): RoleJpaEntity =
+        RoleJpaEntity(
             code = code,
             name = name,
             description = description,
             isDefault = isDefault,
         ).also {
             if (id > 0) {
-                val idField = RoleEntity::class.java.getDeclaredField("id")
+                val idField = RoleJpaEntity::class.java.getDeclaredField("id")
                 idField.isAccessible = true
                 idField.set(it, id)
             }

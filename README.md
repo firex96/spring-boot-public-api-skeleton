@@ -76,9 +76,9 @@ base package 를 바꿀 때는 문자열 안의 FQN 도 함께 고친다 — `ME
 | `controller/demo/` · `templates/demo/**` · `templates/fragments/**` · `static/css/**` · `static/js/admin.js` | `DemoTemplateContractTest`(유닛) · `DemoAdminPagesBrowserE2ETest`(e2e) — 소셜 콜백은 `/demo/auth/callback` 으로 리다이렉트하고 그 페이지가 `POST /auth/session/token` 으로 토큰을 받는다(`SocialBrowserLoginIntegrationTest`·`SocialLoginBrowserE2ETest`). 데모를 지우면 `oauth2.social-callback-page-url` 을 파생 프로젝트의 결과 페이지로 바꾼다 |
 | `Product*` (main 스키마 예제), `client/core/` | 같은 이름의 단위·통합·e2e 테스트, `context/product/ProductBuilder.kt` |
 | `dto/example/` · `mapper/example/` · `service/example/` · `enums/example/` | 해당 유닛 테스트 |
-| `persistence/jpa/entity/main/SoftDeletableExampleEntity.kt` | **`AuditingIntegrationTest` · `AuditorChainIntegrationTest` · `AuditorHeaderDistrustIntegrationTest` · `SecurityAuditorContextIntegrationTest` · `support/AuditProbeConfiguration.kt`** |
+| `persistence/jpa/entity/main/SoftDeletableExampleJpaEntity.kt` | **`AuditingIntegrationTest` · `AuditorChainIntegrationTest` · `AuditorHeaderDistrustIntegrationTest` · `SecurityAuditorContextIntegrationTest` · `support/AuditProbeConfiguration.kt`** |
 
-**샘플만 지우면 빌드가 깨진다.** 특히 `SoftDeletableExampleEntity` 는 감사 계약을 검증하는 통합 테스트 넷이 저장 대상으로 쓴다. 지울 거라면 그 테스트들의 저장 대상을 **프로젝트의 실제 감사 엔티티로 바꿔라** — 통째로 지우면 감사 계약을 아무도 검증하지 않게 된다. 예제를 지우고 나면 `db/manual/create-main.sql` 의 테이블도 정리한다.
+**샘플만 지우면 빌드가 깨진다.** 특히 `SoftDeletableExampleJpaEntity` 는 감사 계약을 검증하는 통합 테스트 넷이 저장 대상으로 쓴다. 지울 거라면 그 테스트들의 저장 대상을 **프로젝트의 실제 감사 엔티티로 바꿔라** — 통째로 지우면 감사 계약을 아무도 검증하지 않게 된다. 예제를 지우고 나면 `db/manual/create-main.sql` 의 테이블도 정리한다.
 
 ### 6. 뜨는지 확인한다
 
@@ -339,7 +339,7 @@ export MFA_SECRET_ENCRYPTION_KEY=…   # 「6. 뜨는지 확인한다」의 로�
 
 ### `skeleton_main` — 수동 DDL
 
-업무 예제(`Product`, `Test`, `SoftDeletableExampleEntity`) 스키마다. Flyway 로 관리하지 않는다. 정본은 `src/main/resources/db/manual/create-main.sql` 이고, docker compose 초기화와 Testcontainers 가 같은 파일을 쓴다. Main EMF 는 `hibernate.hbm2ddl.auto=none` 이다.
+업무 예제(`Product`, `Test`, `SoftDeletableExampleJpaEntity`) 스키마다. Flyway 로 관리하지 않는다. 정본은 `src/main/resources/db/manual/create-main.sql` 이고, docker compose 초기화와 Testcontainers 가 같은 파일을 쓴다. Main EMF 는 `hibernate.hbm2ddl.auto=none` 이다.
 
 ### `skeleton_auth` — Flyway
 

@@ -4,7 +4,7 @@ import com.rex.api.pub.skeleton.config.security.SecurityProperties
 import com.rex.api.pub.skeleton.dto.security.BlockedIpDto
 import com.rex.api.pub.skeleton.enums.auth.BlockReason
 import com.rex.api.pub.skeleton.exception.auth.AccountLockedException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.security.BlockedIpEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.security.BlockedIpJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.util.logger
 import org.springframework.data.redis.core.StringRedisTemplate
@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 @Service
 class LoginAttemptBizService(
     private val redisTemplate: StringRedisTemplate,
-    private val blockedIpEntityService: BlockedIpEntityService,
+    private val blockedIpEntityService: BlockedIpJpaEntityService,
     private val auditBizService: AuditBizService,
     private val securityProperties: SecurityProperties,
 ) {

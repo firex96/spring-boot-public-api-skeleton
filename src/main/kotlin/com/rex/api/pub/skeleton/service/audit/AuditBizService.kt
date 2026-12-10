@@ -3,7 +3,7 @@ package com.rex.api.pub.skeleton.service.audit
 import com.rex.api.pub.skeleton.dto.audit.AuditLogDto
 import com.rex.api.pub.skeleton.enums.auth.AuditEventType
 import com.rex.api.pub.skeleton.enums.auth.AuditResult
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.audit.AuditLogEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.audit.AuditLogJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -23,7 +23,7 @@ import java.time.LocalDateTime
  */
 @Service
 class AuditBizService(
-    private val auditLogEntityService: AuditLogEntityService,
+    private val auditLogEntityService: AuditLogJpaEntityService,
     private val objectMapper: JsonMapper,
 ) {
     private val logger = logger()

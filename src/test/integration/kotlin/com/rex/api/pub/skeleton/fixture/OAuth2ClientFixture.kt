@@ -13,7 +13,7 @@ import com.rex.api.pub.skeleton.dto.oauth2.TokenRevocationRequestDto
 import com.rex.api.pub.skeleton.dto.oauth2.UpdateOAuth2ClientRequestDto
 import com.rex.api.pub.skeleton.enums.oauth2.AuthorizeNextStep
 import com.rex.api.pub.skeleton.model.oauth2.AuthorizeDecisionModel
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2ClientEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.OAuth2ClientJpaEntity
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -184,8 +184,8 @@ object OAuth2ClientFixture {
         isActive: Boolean = true,
         isFirstParty: Boolean = false,
         requirePkce: Boolean = false,
-    ): OAuth2ClientEntity =
-        OAuth2ClientEntity(
+    ): OAuth2ClientJpaEntity =
+        OAuth2ClientJpaEntity(
             id = id,
             clientId = clientId,
             clientSecret = clientSecret,

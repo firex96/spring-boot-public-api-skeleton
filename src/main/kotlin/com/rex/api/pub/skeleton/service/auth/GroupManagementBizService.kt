@@ -7,9 +7,9 @@ import com.rex.api.pub.skeleton.dto.auth.UpdateRoleRequestDto
 import com.rex.api.pub.skeleton.exception.auth.AuthorizationException
 import com.rex.api.pub.skeleton.exception.auth.DuplicateResourceException
 import com.rex.api.pub.skeleton.exception.auth.ResourceNotFoundException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.GroupPermissionEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.GroupPermissionJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -17,9 +17,9 @@ import org.springframework.transaction.annotation.Transactional
 /** 그룹(= Role) 관리 — 조회·생성·수정·삭제. 시스템 그룹·기본 그룹 보호 규칙은 여기서 집행한다. */
 @Service
 class GroupManagementBizService(
-    private val roleEntityService: RoleEntityService,
-    private val userGroupEntityService: UserGroupEntityService,
-    private val groupPermissionEntityService: GroupPermissionEntityService,
+    private val roleEntityService: RoleJpaEntityService,
+    private val userGroupEntityService: UserGroupJpaEntityService,
+    private val groupPermissionEntityService: GroupPermissionJpaEntityService,
 ) {
     private val log = logger()
 

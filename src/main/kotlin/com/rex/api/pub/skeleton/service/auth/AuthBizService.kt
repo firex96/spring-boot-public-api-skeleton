@@ -15,10 +15,10 @@ import com.rex.api.pub.skeleton.exception.auth.AuthenticationException
 import com.rex.api.pub.skeleton.exception.auth.DuplicateUserException
 import com.rex.api.pub.skeleton.exception.auth.ForbiddenException
 import com.rex.api.pub.skeleton.exception.auth.InvalidTokenException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.mfa.MfaChallengeBizService
 import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
@@ -33,10 +33,10 @@ import java.time.LocalDateTime
  */
 @Service
 class AuthBizService(
-    private val userEntityService: UserEntityService,
-    private val userSessionEntityService: UserSessionEntityService,
-    private val userGroupEntityService: UserGroupEntityService,
-    private val roleEntityService: RoleEntityService,
+    private val userEntityService: UserJpaEntityService,
+    private val userSessionEntityService: UserSessionJpaEntityService,
+    private val userGroupEntityService: UserGroupJpaEntityService,
+    private val roleEntityService: RoleJpaEntityService,
     private val jwtTokenBizService: JwtTokenBizService,
     private val sessionCacheBizService: SessionCacheBizService,
     private val passwordEncoder: PasswordEncoder,
@@ -86,7 +86,7 @@ class AuthBizService(
      * [origin] 은 2단계를 마친 뒤 이어 갈 곳이다 — API 는 [MfaOrigin.API_PASSWORD], 인가 서버 로그인 화면은 [MfaOrigin.AUTHORIZE].
      *
      * `noRollbackFor`: 인증 실패는 오류가 아니라 업무 결과다. 실패 기록(`recordFailedAttempt`)이 남기는 잠금 감사 로그·IP 자동 차단 행은
-     * 이 auth 트랜잭션에 참여하므로(`AuditLogRepository`·`BlockedIpRepository` 는 `authTransactionManager`), 예외로 롤백되면 보호 장치가
+     * 이 auth 트랜잭션에 참여하므로(`AuditLogJpaRepository`·`BlockedIpJpaRepository` 는 `authTransactionManager`), 예외로 롤백되면 보호 장치가
      * 기록을 잃는다. 실패 경로에서 이 메서드 자체는 아무것도 쓰지 않으니 커밋해도 잃을 것이 없다.
      */
     @Transactional(

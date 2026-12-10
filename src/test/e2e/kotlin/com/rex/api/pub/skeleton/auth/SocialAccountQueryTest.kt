@@ -1,6 +1,6 @@
 package com.rex.api.pub.skeleton.auth
 
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserSocialAccountRepository
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.UserSocialAccountJpaRepository
 import io.kotest.core.annotation.Tags
 import io.kotest.core.spec.style.DescribeSpec
 import org.springframework.boot.test.context.SpringBootTest
@@ -16,7 +16,7 @@ import org.springframework.test.context.ActiveProfiles
 @ActiveProfiles("local", "e2e")
 @Tags("discover-provider-ids", "manual")
 class SocialAccountQueryTest(
-    private val userSocialAccountRepository: UserSocialAccountRepository,
+    private val userSocialAccountRepository: UserSocialAccountJpaRepository,
 ) : DescribeSpec({
 
     describe("기존 소셜 계정 데이터 조회") {

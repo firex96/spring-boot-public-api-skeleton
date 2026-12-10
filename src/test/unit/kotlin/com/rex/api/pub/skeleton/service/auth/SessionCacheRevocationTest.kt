@@ -1,9 +1,9 @@
 package com.rex.api.pub.skeleton.service.auth
 
 import com.rex.api.pub.skeleton.dto.auth.UserSessionRecordDto
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -29,9 +29,9 @@ import java.time.LocalDateTime
 class SessionCacheRevocationTest : BehaviorSpec({
     val redisTemplate = mockk<StringRedisTemplate>(relaxed = true)
     val valueOperations = mockk<ValueOperations<String, String>>(relaxed = true)
-    val userSessionEntityService = mockk<UserSessionEntityService>()
-    val userGroupEntityService = mockk<UserGroupEntityService>()
-    val permissionEntityService = mockk<PermissionEntityService>()
+    val userSessionEntityService = mockk<UserSessionJpaEntityService>()
+    val userGroupEntityService = mockk<UserGroupJpaEntityService>()
+    val permissionEntityService = mockk<PermissionJpaEntityService>()
     val service =
         SessionCacheBizService(redisTemplate, JsonMapper.builder().findAndAddModules().build(), userSessionEntityService, userGroupEntityService, permissionEntityService)
 

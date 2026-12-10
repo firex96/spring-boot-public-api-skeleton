@@ -4,9 +4,9 @@ import com.rex.api.pub.skeleton.dto.auth.RoleDto
 import com.rex.api.pub.skeleton.dto.auth.UserRoleDto
 import com.rex.api.pub.skeleton.exception.auth.DuplicateResourceException
 import com.rex.api.pub.skeleton.exception.auth.ResourceNotFoundException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -15,9 +15,9 @@ import java.time.LocalDateTime
 /** 사용자 ↔ 그룹 매핑 — 배정·회수·동기화. 그룹이 바뀐 사용자의 세션 캐시는 즉시 지운다(다음 요청에서 새 그룹으로 재적재). */
 @Service
 class UserGroupBizService(
-    private val userEntityService: UserEntityService,
-    private val roleEntityService: RoleEntityService,
-    private val userGroupEntityService: UserGroupEntityService,
+    private val userEntityService: UserJpaEntityService,
+    private val roleEntityService: RoleJpaEntityService,
+    private val userGroupEntityService: UserGroupJpaEntityService,
     private val sessionCacheBizService: SessionCacheBizService,
 ) {
     private val log = logger()

@@ -13,8 +13,8 @@ import com.rex.api.pub.skeleton.dto.oauth2.UserInfoGrantDto
 import com.rex.api.pub.skeleton.dto.oidc.OidcTokenResponseDto
 import com.rex.api.pub.skeleton.enums.oauth2.AuthorizeNextStep
 import com.rex.api.pub.skeleton.exception.oauth2.OAuth2Exception
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2TokenEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2TokenJpaEntityService
 import com.rex.api.pub.skeleton.service.auth.SessionCacheBizService
 import com.rex.api.pub.skeleton.service.oidc.IdTokenBizService
 import com.rex.api.pub.skeleton.util.logger
@@ -39,8 +39,8 @@ import java.util.UUID
 @Service
 class OAuth2AuthorizationBizService(
     private val oAuth2ClientBizService: OAuth2ClientBizService,
-    private val oAuth2TokenEntityService: OAuth2TokenEntityService,
-    private val userEntityService: UserEntityService,
+    private val oAuth2TokenEntityService: OAuth2TokenJpaEntityService,
+    private val userEntityService: UserJpaEntityService,
     private val jwtProperties: JwtProperties,
     private val idTokenBizService: IdTokenBizService,
     private val sessionCacheBizService: SessionCacheBizService,

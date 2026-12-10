@@ -4,7 +4,7 @@ import com.rex.api.pub.skeleton.config.security.JwtProperties
 import com.rex.api.pub.skeleton.dto.oauth2.OAuth2AccessTokenDto
 import com.rex.api.pub.skeleton.dto.oauth2.OAuth2RefreshTokenDto
 import com.rex.api.pub.skeleton.exception.oauth2.OAuth2Exception
-import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2TokenEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2TokenJpaEntityService
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
 import io.kotest.assertions.throwables.shouldThrow
@@ -25,7 +25,7 @@ import java.util.Date
  */
 class OAuth2AuthorizationBizServiceTokenOwnershipTest : BehaviorSpec({
     val secret = "unit-test-secret-key-for-oauth2-tokens-0123456789"
-    val tokenEntityService = mockk<OAuth2TokenEntityService>()
+    val tokenEntityService = mockk<OAuth2TokenJpaEntityService>()
     val service =
         OAuth2AuthorizationBizService(
             oAuth2ClientBizService = mockk(),

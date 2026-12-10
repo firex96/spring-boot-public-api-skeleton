@@ -221,7 +221,7 @@ class AuthBizService(
 @Component
 class SessionMetrics(
     meterRegistry: MeterRegistry,
-    private val sessionRepository: UserSessionRepository,
+    private val sessionRepository: UserSessionJpaRepository,
 ) {
     init {
         Gauge.builder("sessions.active") { sessionRepository.countActiveSessions() }

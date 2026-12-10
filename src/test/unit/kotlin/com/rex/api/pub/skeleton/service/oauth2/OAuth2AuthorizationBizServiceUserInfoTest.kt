@@ -3,8 +3,8 @@ package com.rex.api.pub.skeleton.service.oauth2
 import com.rex.api.pub.skeleton.config.security.JwtProperties
 import com.rex.api.pub.skeleton.dto.oauth2.OAuth2AccessTokenDto
 import com.rex.api.pub.skeleton.exception.oauth2.OAuth2Exception
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2TokenEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2TokenJpaEntityService
 import com.rex.api.pub.skeleton.service.oidc.IdTokenBizService
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
@@ -23,12 +23,12 @@ import java.util.Date
  */
 class OAuth2AuthorizationBizServiceUserInfoTest : BehaviorSpec({
     val secret = "unit-test-secret-key-for-oauth2-tokens-0123456789"
-    val tokenEntityService = mockk<OAuth2TokenEntityService>()
+    val tokenEntityService = mockk<OAuth2TokenJpaEntityService>()
     val service =
         OAuth2AuthorizationBizService(
             oAuth2ClientBizService = mockk(),
             oAuth2TokenEntityService = tokenEntityService,
-            userEntityService = mockk<UserEntityService>(),
+            userEntityService = mockk<UserJpaEntityService>(),
             jwtProperties = JwtProperties(secret = secret),
             idTokenBizService = mockk<IdTokenBizService>(),
             sessionCacheBizService = mockk(),

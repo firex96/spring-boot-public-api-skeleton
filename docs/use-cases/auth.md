@@ -390,8 +390,8 @@
 ### 로그인 흐름
 
 ```
-Client        AuthController      AuthMappingService      AuthBizService        UserEntityService /        Cache
-  |                 |                     |                     |             UserSessionEntityService       |
+Client        AuthController      AuthMappingService      AuthBizService        UserJpaEntityService /        Cache
+  |                 |                     |                     |             UserSessionJpaEntityService       |
   |-- POST /auth/login -->|               |                     |                      |                      |
   |                 |-- login(dto, ip) -->|                     |                      |                      |
   |                 |                     |-- login() --------->|                      |                      |
@@ -409,7 +409,7 @@ Client        AuthController      AuthMappingService      AuthBizService        
 ### 토큰 갱신 흐름
 
 ```
-Client        AuthController      AuthMappingService      AuthBizService      UserSessionEntityService    Cache
+Client        AuthController      AuthMappingService      AuthBizService      UserSessionJpaEntityService    Cache
   |                 |                     |                     |                      |                  |
   |-- POST /auth/refresh -->|             |                     |                      |                  |
   |                 |-- refresh(token) -->|                     |                      |                  |

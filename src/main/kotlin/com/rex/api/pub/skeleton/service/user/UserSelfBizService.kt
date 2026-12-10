@@ -10,9 +10,9 @@ import com.rex.api.pub.skeleton.dto.user.UserSessionDto
 import com.rex.api.pub.skeleton.enums.auth.AuditEventType
 import com.rex.api.pub.skeleton.exception.auth.ForbiddenException
 import com.rex.api.pub.skeleton.exception.auth.ResourceNotFoundException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.auth.SessionCacheBizService
 import com.rex.api.pub.skeleton.service.auth.UserSessionRevocationBizService
@@ -31,9 +31,9 @@ import java.time.LocalDateTime
 @Service
 @Transactional(readOnly = true, transactionManager = "authTransactionManager")
 class UserSelfBizService(
-    private val userEntityService: UserEntityService,
-    private val userSessionEntityService: UserSessionEntityService,
-    private val tokenEntityService: TokenEntityService,
+    private val userEntityService: UserJpaEntityService,
+    private val userSessionEntityService: UserSessionJpaEntityService,
+    private val tokenEntityService: TokenJpaEntityService,
     private val sessionCacheBizService: SessionCacheBizService,
     private val passwordEncoder: PasswordEncoder,
     private val auditBizService: AuditBizService,

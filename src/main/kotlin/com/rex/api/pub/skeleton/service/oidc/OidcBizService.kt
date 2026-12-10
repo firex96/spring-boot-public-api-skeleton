@@ -2,8 +2,8 @@ package com.rex.api.pub.skeleton.service.oidc
 
 import com.rex.api.pub.skeleton.dto.oidc.UserInfoDto
 import com.rex.api.pub.skeleton.exception.ItemNotFoundException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.ZoneOffset
@@ -14,9 +14,9 @@ import java.time.ZoneOffset
 @Service
 @Transactional(readOnly = true, transactionManager = "authTransactionManager")
 class OidcBizService(
-    private val userEntityService: UserEntityService,
+    private val userEntityService: UserJpaEntityService,
     private val jwkBizService: JwkBizService,
-    private val tokenEntityService: TokenEntityService,
+    private val tokenEntityService: TokenJpaEntityService,
 ) {
     /**
      * userinfo 클레임 — 토큰이 받은 scope 만큼만 싣는다(OIDC Core §5.4). `profile` → name·nickname·picture·updated_at,

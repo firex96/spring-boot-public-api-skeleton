@@ -1,6 +1,6 @@
 package com.rex.api.pub.skeleton.service.auth
 
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 @Transactional(readOnly = true, transactionManager = "authTransactionManager")
 class UserSessionRevocationBizService(
-    private val userSessionEntityService: UserSessionEntityService,
+    private val userSessionEntityService: UserSessionJpaEntityService,
     private val sessionCacheBizService: SessionCacheBizService,
 ) {
     /** [exceptSessionId] 를 뺀 그 사용자의 살아 있는 세션을 [reason] 으로 폐기하고 캐시를 지운다. */

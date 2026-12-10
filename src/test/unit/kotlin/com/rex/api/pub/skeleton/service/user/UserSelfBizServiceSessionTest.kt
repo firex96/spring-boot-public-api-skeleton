@@ -2,9 +2,9 @@ package com.rex.api.pub.skeleton.service.user
 
 import com.rex.api.pub.skeleton.dto.auth.UserSessionRecordDto
 import com.rex.api.pub.skeleton.exception.auth.ForbiddenException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.auth.SessionCacheBizService
 import com.rex.api.pub.skeleton.service.notification.MailSender
@@ -28,13 +28,13 @@ import java.time.LocalDateTime
 class UserSelfBizServiceSessionTest : BehaviorSpec({
     // Given 마다 새 mock — verify(exactly = 0) 이 다른 Given 의 호출을 세지 않게
     class Fixture {
-        val userSessionEntityService = mockk<UserSessionEntityService>(relaxUnitFun = true)
+        val userSessionEntityService = mockk<UserSessionJpaEntityService>(relaxUnitFun = true)
         val sessionCacheBizService = mockk<SessionCacheBizService>(relaxUnitFun = true)
         val service =
             UserSelfBizService(
-                userEntityService = mockk<UserEntityService>(relaxed = true),
+                userEntityService = mockk<UserJpaEntityService>(relaxed = true),
                 userSessionEntityService = userSessionEntityService,
-                tokenEntityService = mockk<TokenEntityService>(relaxed = true),
+                tokenEntityService = mockk<TokenJpaEntityService>(relaxed = true),
                 sessionCacheBizService = sessionCacheBizService,
                 passwordEncoder = mockk<PasswordEncoder>(relaxed = true),
                 auditBizService = mockk<AuditBizService>(relaxed = true),

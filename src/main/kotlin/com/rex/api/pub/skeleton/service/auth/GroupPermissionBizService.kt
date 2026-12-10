@@ -5,9 +5,9 @@ import com.rex.api.pub.skeleton.dto.auth.PermissionDto
 import com.rex.api.pub.skeleton.dto.auth.RoleDto
 import com.rex.api.pub.skeleton.exception.auth.DuplicateResourceException
 import com.rex.api.pub.skeleton.exception.auth.ResourceNotFoundException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.GroupPermissionEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.GroupPermissionJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.PermissionJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.RoleJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -15,9 +15,9 @@ import org.springframework.transaction.annotation.Transactional
 /** 그룹 ↔ 권한 매핑 — 부여·회수·동기화. */
 @Service
 class GroupPermissionBizService(
-    private val roleEntityService: RoleEntityService,
-    private val permissionEntityService: PermissionEntityService,
-    private val groupPermissionEntityService: GroupPermissionEntityService,
+    private val roleEntityService: RoleJpaEntityService,
+    private val permissionEntityService: PermissionJpaEntityService,
+    private val groupPermissionEntityService: GroupPermissionJpaEntityService,
 ) {
     private val log = logger()
 

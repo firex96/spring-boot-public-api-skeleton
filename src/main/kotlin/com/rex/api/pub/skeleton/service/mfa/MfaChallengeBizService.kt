@@ -15,7 +15,7 @@ import com.rex.api.pub.skeleton.enums.auth.UserStatus
 import com.rex.api.pub.skeleton.exception.auth.AccountLockedException
 import com.rex.api.pub.skeleton.exception.auth.ForbiddenException
 import com.rex.api.pub.skeleton.exception.auth.MfaException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.auth.LoginCompletionBizService
 import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
@@ -44,7 +44,7 @@ class MfaChallengeBizService(
     private val mfaBizService: MfaBizService,
     private val loginCompletionBizService: LoginCompletionBizService,
     private val loginAttemptBizService: LoginAttemptBizService,
-    private val userEntityService: UserEntityService,
+    private val userEntityService: UserJpaEntityService,
     private val auditBizService: AuditBizService,
     private val tokenHasher: TokenHasher,
     private val mfaProperties: MfaProperties,

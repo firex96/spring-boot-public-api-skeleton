@@ -4,9 +4,9 @@ import com.rex.api.pub.skeleton.dto.auth.SessionInfo
 import com.rex.api.pub.skeleton.dto.auth.UserDto
 import com.rex.api.pub.skeleton.dto.auth.UserSessionRecordDto
 import com.rex.api.pub.skeleton.enums.auth.UserStatus
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserGroupJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -23,9 +23,9 @@ import java.util.Base64
  * 세션 발급의 유일한 경로 — 세션 행·세션 캐시·마지막 로그인 시각이 같은 세션 ID 로 만들어지고, 행에는 refresh 토큰의 해시만 남는다.
  */
 class SessionIssueBizServiceTest : StringSpec({
-    val userEntityService = mockk<UserEntityService>()
-    val userSessionEntityService = mockk<UserSessionEntityService>()
-    val userGroupEntityService = mockk<UserGroupEntityService>()
+    val userEntityService = mockk<UserJpaEntityService>()
+    val userSessionEntityService = mockk<UserSessionJpaEntityService>()
+    val userGroupEntityService = mockk<UserGroupJpaEntityService>()
     val jwtTokenBizService = mockk<JwtTokenBizService>()
     val sessionCacheBizService = mockk<SessionCacheBizService>()
     val service = SessionIssueBizService(userEntityService, userSessionEntityService, userGroupEntityService, jwtTokenBizService, sessionCacheBizService)

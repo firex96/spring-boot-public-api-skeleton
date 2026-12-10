@@ -92,6 +92,32 @@ class PersistenceNamingConventionTest : BehaviorSpec({
             allMismatch("x", "getCodes", plural = true) shouldBe "x: 컬렉션·페이지를 반환하는데 All 이 없다"
         }
     }
+
+    Given("persistence.jpa 의 엔티티·리포지토리·EntityService") {
+        val entities = JPA_ENTITIES
+        val repositories = JPA_REPOSITORIES
+        val entityServices = JPA_ENTITY_SERVICES
+        val expected = JPA_SOURCE_COUNTS
+        println("PN-5 checked entities=${entities.size} / repositories=${repositories.size} / entityServices=${entityServices.size} (sources $expected)")
+
+        Then("PN-0 스캔한 JPA 엔티티·리포지토리·EntityService 수가 소스 파일 수와 같다") {
+            expected.entities shouldBeGreaterThan 0
+            expected.repositories shouldBeGreaterThan 0
+            expected.entityServices shouldBeGreaterThan 0
+            entities.size shouldBe expected.entities
+            repositories.size shouldBe expected.repositories
+            entityServices.size shouldBe expected.entityServices
+        }
+
+        Then("PN-5 JPA 클래스는 JpaEntity·JpaRepository·JpaEntityService 로 끝난다") {
+            val violations =
+                entities.filterNot { it.simpleName.orEmpty().endsWith("JpaEntity") }.map { "${it.simpleName}: @Entity 는 JpaEntity 로 끝난다" } +
+                    repositories.filterNot { it.simpleName.orEmpty().endsWith("JpaRepository") }.map { "${it.simpleName}: 리포지토리는 JpaRepository 로 끝난다" } +
+                    entityServices.filterNot { it.simpleName.orEmpty().endsWith("JpaEntityService") }.map { "${it.simpleName}: EntityService 는 JpaEntityService 로 끝난다" }
+            violations.forEach { println("PN-5 violation: $it") }
+            violations.shouldBeEmpty()
+        }
+    }
 }) {
     /** 판정 규칙 픽스처 — 반환 타입만 본다. */
     @Suppress("unused")

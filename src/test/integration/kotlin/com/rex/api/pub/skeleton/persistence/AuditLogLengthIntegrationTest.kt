@@ -4,9 +4,9 @@ import com.rex.api.pub.skeleton.config.IntegrationTestConfiguration
 import com.rex.api.pub.skeleton.config.TestcontainersConfiguration
 import com.rex.api.pub.skeleton.dto.audit.AuditLogDto
 import com.rex.api.pub.skeleton.enums.auth.AuditEventType
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.audit.AuditLogEntity
-import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.audit.AuditLogRepository
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.audit.AuditLogEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.audit.AuditLogJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.audit.AuditLogJpaRepository
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.audit.AuditLogJpaEntityService
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 import org.springframework.boot.test.context.SpringBootTest
@@ -29,8 +29,8 @@ import org.springframework.test.context.ContextConfiguration
 @Import(IntegrationTestConfiguration::class, TestcontainersConfiguration::class)
 @ContextConfiguration(initializers = [TestcontainersConfiguration.Initializer::class])
 class AuditLogLengthIntegrationTest(
-    private val auditLogEntityService: AuditLogEntityService,
-    private val auditLogRepository: AuditLogRepository,
+    private val auditLogEntityService: AuditLogJpaEntityService,
+    private val auditLogRepository: AuditLogJpaRepository,
 ) : BehaviorSpec() {
 
     init {
@@ -38,7 +38,7 @@ class AuditLogLengthIntegrationTest(
 
         val base = AuditLogDto(eventType = AuditEventType.LOGIN_FAILURE, eventCategory = "AUTH")
 
-        fun saveAndReload(dto: AuditLogDto): AuditLogEntity {
+        fun saveAndReload(dto: AuditLogDto): AuditLogJpaEntity {
             val saved = auditLogEntityService.create(dto)
             createdIds += saved.id
             return auditLogRepository.findById(saved.id).orElseThrow()
@@ -95,6 +95,6 @@ class AuditLogLengthIntegrationTest(
         val name: String,
         val length: Int,
         val dtoOf: (String) -> AuditLogDto,
-        val storedOf: (AuditLogEntity) -> String?,
+        val storedOf: (AuditLogJpaEntity) -> String?,
     )
 }

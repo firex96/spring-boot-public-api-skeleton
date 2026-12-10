@@ -13,7 +13,7 @@ import java.time.LocalDateTime
  * @Entity
  * @Table(name = "example")
  * @Where(clause = "deleted_at IS NULL")  // 조회 시 삭제된 데이터 자동 제외
- * class ExampleEntity : BaseEntity(), SoftDeletable {
+ * class ExampleJpaEntity : BaseEntity(), SoftDeletable {
  *     @Column(name = "deleted_at")
  *     override var deletedAt: LocalDateTime? = null
  *
@@ -29,7 +29,7 @@ import java.time.LocalDateTime
  *
  * // 삭제된 데이터 포함 조회 시 Native Query 사용
  * @Query("SELECT * FROM example", nativeQuery = true)
- * fun findAllIncludingDeleted(): List<ExampleEntity>
+ * fun findAllIncludingDeleted(): List<ExampleJpaEntity>
  * ```
  */
 interface SoftDeletable {

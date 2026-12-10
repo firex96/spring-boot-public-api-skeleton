@@ -9,7 +9,7 @@ import com.rex.api.pub.skeleton.enums.auth.MfaMethod
 import com.rex.api.pub.skeleton.enums.auth.MfaOrigin
 import com.rex.api.pub.skeleton.enums.auth.SocialProvider
 import com.rex.api.pub.skeleton.enums.auth.UserStatus
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.auth.LoginCompletionBizService
 import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
@@ -37,7 +37,7 @@ class MfaChallengeBizServiceGatewayTest : BehaviorSpec({
             mfaBizService = mfaBizService,
             loginCompletionBizService = loginCompletionBizService,
             loginAttemptBizService = mockk<LoginAttemptBizService>(),
-            userEntityService = mockk<UserEntityService>(),
+            userEntityService = mockk<UserJpaEntityService>(),
             auditBizService = mockk<AuditBizService>(),
             tokenHasher = TokenHasher(),
             mfaProperties = MfaProperties(secretEncryptionKey = "unused"),

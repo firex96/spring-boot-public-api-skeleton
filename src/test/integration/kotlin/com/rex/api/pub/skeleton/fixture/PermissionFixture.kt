@@ -6,8 +6,8 @@ import com.rex.api.pub.skeleton.dto.auth.CreatePermissionRequestDto
 import com.rex.api.pub.skeleton.dto.auth.GroupPermissionDto
 import com.rex.api.pub.skeleton.dto.auth.PermissionDto
 import com.rex.api.pub.skeleton.dto.auth.UpdatePermissionRequestDto
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.GroupPermissionEntity
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.PermissionEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.GroupPermissionJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.PermissionJpaEntity
 import java.time.LocalDateTime
 
 /**
@@ -94,8 +94,8 @@ object PermissionFixture {
         resourceType: String? = DEFAULT_RESOURCE_TYPE,
         action: String? = DEFAULT_ACTION,
         isSystem: Boolean = false,
-    ): PermissionEntity =
-        PermissionEntity(
+    ): PermissionJpaEntity =
+        PermissionJpaEntity(
             id = id,
             code = code,
             name = name,
@@ -153,8 +153,8 @@ object PermissionFixture {
         groupId: Long = 1,
         permissionId: Long = 1,
         grantedBy: Long? = 1L,
-    ): GroupPermissionEntity =
-        GroupPermissionEntity(
+    ): GroupPermissionJpaEntity =
+        GroupPermissionJpaEntity(
             id = id,
             groupId = groupId,
             permissionId = permissionId,

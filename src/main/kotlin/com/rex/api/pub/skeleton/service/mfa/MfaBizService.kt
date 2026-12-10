@@ -11,8 +11,8 @@ import com.rex.api.pub.skeleton.enums.auth.MfaMethod
 import com.rex.api.pub.skeleton.enums.auth.MfaStatus
 import com.rex.api.pub.skeleton.exception.auth.MfaException
 import com.rex.api.pub.skeleton.exception.auth.ResourceNotFoundException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserMfaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserMfaJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.auth.UserSessionRevocationBizService
 import com.rex.api.pub.skeleton.util.Base32
@@ -36,8 +36,8 @@ import java.time.Clock
 @Service
 @Transactional(readOnly = true, transactionManager = "authTransactionManager")
 class MfaBizService(
-    private val userMfaEntityService: UserMfaEntityService,
-    private val userEntityService: UserEntityService,
+    private val userMfaEntityService: UserMfaJpaEntityService,
+    private val userEntityService: UserJpaEntityService,
     private val userSessionRevocationBizService: UserSessionRevocationBizService,
     private val mfaSecretCipher: MfaSecretCipher,
     private val mfaProperties: MfaProperties,
@@ -50,7 +50,7 @@ class MfaBizService(
 
     fun isEnabled(userId: Long): Boolean = userMfaEntityService.existsActiveCredential(userId)
 
-    /** 로그인 관문의 활성 판정 — 공유 잠금 읽기로 진행 중인 활성화와 직렬화한다(`UserMfaEntityService.existsActiveCredentialForLogin`). */
+    /** 로그인 관문의 활성 판정 — 공유 잠금 읽기로 진행 중인 활성화와 직렬화한다(`UserMfaJpaEntityService.existsActiveCredentialForLogin`). */
     @Transactional(transactionManager = "authTransactionManager")
     fun isEnabledForLogin(userId: Long): Boolean = userMfaEntityService.existsActiveCredentialForLogin(userId)
 

@@ -4,9 +4,9 @@ import com.rex.api.pub.skeleton.dto.auth.UserDto
 import com.rex.api.pub.skeleton.dto.auth.UserSessionRecordDto
 import com.rex.api.pub.skeleton.dto.user.PasswordChangeDto
 import com.rex.api.pub.skeleton.enums.auth.UserStatus
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.auth.SessionCacheBizService
 import com.rex.api.pub.skeleton.service.auth.UserSessionRevocationBizService
@@ -25,8 +25,8 @@ import java.time.LocalDateTime
  */
 class UserSelfBizServicePasswordChangeTest : BehaviorSpec({
     class Fixture {
-        val userEntityService = mockk<UserEntityService>(relaxUnitFun = true)
-        val userSessionEntityService = mockk<UserSessionEntityService>(relaxUnitFun = true)
+        val userEntityService = mockk<UserJpaEntityService>(relaxUnitFun = true)
+        val userSessionEntityService = mockk<UserSessionJpaEntityService>(relaxUnitFun = true)
         val sessionCacheBizService = mockk<SessionCacheBizService>(relaxUnitFun = true)
         val userSessionRevocationBizService = mockk<UserSessionRevocationBizService>(relaxUnitFun = true)
         val passwordEncoder = mockk<PasswordEncoder>()
@@ -34,7 +34,7 @@ class UserSelfBizServicePasswordChangeTest : BehaviorSpec({
             UserSelfBizService(
                 userEntityService = userEntityService,
                 userSessionEntityService = userSessionEntityService,
-                tokenEntityService = mockk<TokenEntityService>(relaxed = true),
+                tokenEntityService = mockk<TokenJpaEntityService>(relaxed = true),
                 sessionCacheBizService = sessionCacheBizService,
                 passwordEncoder = passwordEncoder,
                 auditBizService = mockk<AuditBizService>(relaxed = true),

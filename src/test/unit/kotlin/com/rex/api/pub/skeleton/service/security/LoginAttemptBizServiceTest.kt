@@ -3,7 +3,7 @@ package com.rex.api.pub.skeleton.service.security
 import com.rex.api.pub.skeleton.config.security.SecurityProperties
 import com.rex.api.pub.skeleton.dto.security.BlockedIpDto
 import com.rex.api.pub.skeleton.enums.auth.BlockReason
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.security.BlockedIpEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.security.BlockedIpJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
@@ -22,7 +22,7 @@ import org.springframework.data.redis.core.ValueOperations
 class LoginAttemptBizServiceTest : BehaviorSpec({
     val redisTemplate = mockk<StringRedisTemplate>()
     val valueOperations = mockk<ValueOperations<String, String>>()
-    val blockedIpEntityService = mockk<BlockedIpEntityService>(relaxed = true)
+    val blockedIpEntityService = mockk<BlockedIpJpaEntityService>(relaxed = true)
     val auditBizService = mockk<AuditBizService>(relaxUnitFun = true)
 
     fun service(properties: SecurityProperties = SecurityProperties()) = LoginAttemptBizService(redisTemplate, blockedIpEntityService, auditBizService, properties)

@@ -2,7 +2,7 @@ package com.rex.api.pub.skeleton.service.oidc
 
 import com.rex.api.pub.skeleton.config.security.OidcProperties
 import com.rex.api.pub.skeleton.dto.auth.UserDto
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenJpaEntityService
 import io.jsonwebtoken.Jwts
 import org.springframework.stereotype.Service
 import java.time.Instant
@@ -13,7 +13,7 @@ import java.util.UUID
 class IdTokenBizService(
     private val oidcProperties: OidcProperties,
     private val jwkBizService: JwkBizService,
-    private val tokenEntityService: TokenEntityService,
+    private val tokenEntityService: TokenJpaEntityService,
 ) {
     fun generateIdToken(
         user: UserDto,

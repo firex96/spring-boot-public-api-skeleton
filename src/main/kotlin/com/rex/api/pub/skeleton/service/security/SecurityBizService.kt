@@ -2,7 +2,7 @@ package com.rex.api.pub.skeleton.service.security
 
 import com.rex.api.pub.skeleton.dto.security.BlockIpRequestDto
 import com.rex.api.pub.skeleton.dto.security.BlockedIpDto
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.security.BlockedIpEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.security.BlockedIpJpaEntityService
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
@@ -16,7 +16,7 @@ import java.time.LocalDateTime
 @Service
 @Transactional(readOnly = true, transactionManager = "authTransactionManager")
 class SecurityBizService(
-    private val blockedIpEntityService: BlockedIpEntityService,
+    private val blockedIpEntityService: BlockedIpJpaEntityService,
     private val loginAttemptBizService: LoginAttemptBizService,
 ) {
     // ===== IP 차단 =====

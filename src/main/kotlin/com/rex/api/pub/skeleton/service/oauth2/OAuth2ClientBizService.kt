@@ -5,8 +5,8 @@ import com.rex.api.pub.skeleton.dto.oauth2.OAuth2ClientDto
 import com.rex.api.pub.skeleton.dto.oauth2.OAuth2ClientWithSecretDto
 import com.rex.api.pub.skeleton.dto.oauth2.UpdateOAuth2ClientRequestDto
 import com.rex.api.pub.skeleton.exception.auth.ResourceNotFoundException
-import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2ClientEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2TokenEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2ClientJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2TokenJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
@@ -21,8 +21,8 @@ import java.util.Base64
  */
 @Service
 class OAuth2ClientBizService(
-    private val oAuth2ClientEntityService: OAuth2ClientEntityService,
-    private val oAuth2TokenEntityService: OAuth2TokenEntityService,
+    private val oAuth2ClientEntityService: OAuth2ClientJpaEntityService,
+    private val oAuth2TokenEntityService: OAuth2TokenJpaEntityService,
     private val passwordEncoder: PasswordEncoder,
 ) {
     private val log = logger()

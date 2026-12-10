@@ -11,8 +11,8 @@ import com.rex.api.pub.skeleton.model.auth.GroupModel
 import com.rex.api.pub.skeleton.model.auth.GroupPermissionModel
 import com.rex.api.pub.skeleton.model.auth.PermissionModel
 import com.rex.api.pub.skeleton.model.auth.UserGroupModel
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.PermissionEntity
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.RoleEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.PermissionJpaEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.RoleJpaEntity
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
 
@@ -27,14 +27,14 @@ interface AccessControlMapper {
     // is-prefix Boolean: getter isSystem()/isDefault() → 소스 프로퍼티명 system/default, 생성자 파라미터 isSystem/isDefault
     @Mapping(source = "system", target = "isSystem")
     @Mapping(source = "default", target = "isDefault")
-    fun toRoleDto(entity: RoleEntity): RoleDto
+    fun toRoleDto(entity: RoleJpaEntity): RoleDto
 
-    fun toRoleDtoList(entities: List<RoleEntity>): List<RoleDto>
+    fun toRoleDtoList(entities: List<RoleJpaEntity>): List<RoleDto>
 
     @Mapping(source = "system", target = "isSystem")
-    fun toPermissionDto(entity: PermissionEntity): PermissionDto
+    fun toPermissionDto(entity: PermissionJpaEntity): PermissionDto
 
-    fun toPermissionDtoList(entities: List<PermissionEntity>): List<PermissionDto>
+    fun toPermissionDtoList(entities: List<PermissionJpaEntity>): List<PermissionDto>
 
     // ===== DTO ↔ Model (MappingService에서 사용) =====
 

@@ -10,7 +10,7 @@ import javax.crypto.spec.SecretKeySpec
  * TOTP (RFC 6238) — HMAC-SHA1, 6자리, 30초 구간. 인증 앱(Google Authenticator 등)의 기본값과 같다.
  *
  * 시계 오차를 위해 현재 구간과 앞뒤 한 구간까지 받는다. 같은 구간의 재사용 방지는 호출자가 일치한 구간 번호로 한다
- * (`UserMfaEntityService.markTotpStepUsed` — DB 조건부 UPDATE).
+ * (`UserMfaJpaEntityService.markTotpStepUsed` — DB 조건부 UPDATE).
  */
 object Totp {
     const val DIGITS = 6

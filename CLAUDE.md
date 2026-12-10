@@ -359,13 +359,13 @@ db/migration/{schema}/
 | Controller | Controller | `UserController` |
 | MappingService | MappingService | `UserSelfMappingService`, `AuthMappingService` |
 | BizService | BizService | `UserBizService`, `AuthBizService` |
-| EntityService | EntityService | `UserEntityService`, `UserSessionEntityService` |
+| EntityService | JpaEntityService · JdbcEntityService | `UserJpaEntityService`, `UserSessionJpaEntityService` |
 | Client (외부 API 어댑터) | Client | `GoogleOAuth2Client`, `CoreApiClient` |
-| Repository | Repository | `UserRepository` |
+| Repository | JpaRepository · JdbcRepository | `UserJpaRepository` |
 | Mapper | Mapper | `UserMapper` |
 | DTO | Dto | `UserDto`, `UserProfileDto` |
 | Model | Model | `UserModel`, `UserProfileModel` |
-| Entity | Entity | `UserEntity` |
+| Entity | JpaEntity · JdbcEntity | `UserJpaEntity` |
 | Configuration | Configuration | `SecurityConfiguration`, `RedisConfiguration` |
 | Enum | (접미사 없음) | `ProductStatus`, `UserStatus` |
 
@@ -379,15 +379,16 @@ db/migration/{schema}/
 
 ### 메서드명
 
-> 정본은 [.claude/rules/conventions.md](.claude/rules/conventions.md) 「명명」이다 — 단수 반환 `find`/`get`/`getBy…`/`findBy…`, 복수 반환 `findAll`/`findAllBy…`/`getAll`/`getAllBy…`/`list`.
+> 정본은 [.claude/rules/conventions.md](.claude/rules/conventions.md) 「명명」이다 — 컬렉션을 반환하면 `findAll…`·`getAll…`(뒤 명사 단수), 리포지토리는 `find`, EntityService 는 `get`.
 
-| 작업 | BizService | EntityService |
-|------|------------|---------------|
-| 조회 | `find`, `get` | `get`, `findBy...` |
-| 목록 | `findAll`, `list` | `getAll`, `findAllBy...` |
-| 생성 | `add`, `create` | `create`, `save` |
-| 수정 | `modify`, `update` | `update`, `save` |
-| 삭제 | `remove`, `delete` | `delete` |
+| 작업 | BizService | EntityService | Repository |
+|------|------------|---------------|------------|
+| 조회 | `find`, `get` | `get`, `getBy...` | `find`, `findBy...` |
+| 목록 | `findAll`, `getAll` | `getAll`, `getAllBy...` | `findAll`, `findAllBy...` |
+| 존재·개수 | — | `exists`, `count` | `exists`, `count` |
+| 생성 | `add`, `create` | `create`, `save` | `save` |
+| 수정 | `modify`, `update` | `update`, `save` | `save` |
+| 삭제 | `remove`, `delete` | `delete` | `delete` |
 
 ## Coding Guidelines
 
@@ -470,7 +471,7 @@ interface ExternalApi {
 - `MdcTaskDecorator`·`AuditorContextTaskDecorator` 로 traceId·감사 주체 전파
 - requestId 로 상태 추적(`ExampleAsyncProxyStateStore`)
 - 감사 기록(`AuditBizService`)은 비동기가 아니다 — 호출자 트랜잭션에 동기 참여
-- 감사 로그의 길이 제한 문자열은 저장 직전에 컬럼 길이로 자른다(`AuditLogEntityService.create`, 길이 정본은 `AuditLogEntity` 상수) — 긴 입력이 저장을 실패시켜 실패 감사를 지우고 응답을 500 으로 바꾸지 않게
+- 감사 로그의 길이 제한 문자열은 저장 직전에 컬럼 길이로 자른다(`AuditLogJpaEntityService.create`, 길이 정본은 `AuditLogJpaEntity` 상수) — 긴 입력이 저장을 실패시켜 실패 감사를 지우고 응답을 500 으로 바꾸지 않게
 
 ### 9-0. 로그인과 세션 발급
 - 1st-party 세션(`user_sessions` 행·access/refresh 토큰·세션 캐시)은 **`SessionIssueBizService.issue` 한 곳에서만** 만들고, 그것을 부르는 곳은 인증 완료 지점 `LoginCompletionBizService.complete`(카운터 정리·발급·성공 감사) 하나다. 1단계 출구(`AuthBizService.login`·`SocialAuthBizService.socialLogin`)는 인증 판단(비밀번호 비교·소셜 검증·로그인 보호)을 끝낸 뒤 관문 `MfaChallengeBizService.afterFirstFactor` 만 부른다 — 새 로그인 경로도 이 관문을 지나야 2차 인증을 빠뜨리지 않는다
@@ -485,7 +486,7 @@ interface ExternalApi {
 - 사용자가 스스로 켠다(`/user/mfa` — setup → activate). 수단은 TOTP(RFC 6238, HMAC-SHA1·6자리·30초, ±1 구간)와 1회용 복구 코드 10개이고 메일 코드·기기 기억은 없다. 시크릿은 `MfaSecretCipher`(AES-256-GCM, AAD `mfa:{userId}`, 키 `mfa-secret-encryption-key`)로 암호화해 `user_mfa_credentials` 에 둔다
 - **켠 계정은 어느 로그인 경로로도 2단계 없이 세션을 받지 않는다** — `user_sessions` 행·토큰·브라우저 SecurityContext 는 2단계를 통과한 뒤에만 만든다. 1단계 출구 넷(`AuthBizService.login`·`loginForBrowser`, `SocialAuthBizService.socialLogin` 네이티브·콜백)은 `LoginOutcomeDto.MfaRequired` 로 challenge 만 만든다. 그래서 authorize·refresh·`/link`·`/user/**` 에는 별도 게이트가 없다
 - 대기 상태는 Redis challenge(`MfaChallengeBizService`, `mfa:challenge:{sha256(token)}`, 5분, 저장·만료는 Lua 한 번) **하나뿐**이다 — 브라우저도 세션에는 토큰 문자열만 둔다(`MfaPendingTokenStore.begin` — 토큰을 두고 세션 ID 를 바꾼다). 완료(`complete`)는 존재 → 출처(`MfaOrigin`, API 경로는 `API_*`·브라우저는 `AUTHORIZE`·`SOCIAL_BROWSER` 만) → 차단 IP·잠금(코드 보기 전) → 코드 → `DEL` 반환 1 순서다. 출처가 틀리면 challenge 를 소비하지 않는다
-- 같은 TOTP 구간·같은 복구 코드는 한 번만 통과한다 — `last_used_step`·`used_at` 조건부 UPDATE 의 갱신 행 수(`UserMfaEntityService.markTotpStepUsed`·`markRecoveryCodeUsed`)
+- 같은 TOTP 구간·같은 복구 코드는 한 번만 통과한다 — `last_used_step`·`used_at` 조건부 UPDATE 의 갱신 행 수(`UserMfaJpaEntityService.markTotpStepUsed`·`markRecoveryCodeUsed`)
 - 복구 코드: activate 응답이 10개(`XXXX-XXXX`, Base32 40비트)를 한 번만 준다. 저장은 `TokenHasher.hash`(대소문자·하이픈 무시), 유일성은 `(user_id, code_hash)`. 재발급(`POST /user/mfa/recovery-codes`, TOTP 재인증)은 이전 코드를 모두 무효로 한다. 남은 코드가 있으면 challenge `methods` 에 `recovery` 가 들어간다. 해제는 복구 코드로도 된다
 - 2단계 실패는 비밀번호 실패와 **같은 계정 잠금 카운터**를 올리고(challenge 를 바꿔도 누적), 카운터는 **2단계 성공 때만** 지운다(1단계 성공은 지우지 않는다). challenge 하나에서 5번 틀리면 challenge 를 지운다(`FAIL_SCRIPT` — 키가 있을 때만 증가)
 - 등록·관리 API 의 재인증은 비밀번호가 아니라 현재 코드다(소셜 전용 사용자는 비밀번호가 없다). 실패는 로그인 잠금과 별개인 `mfa:manage:attempt:{userId}`(5회/15분, 429)로 막는다. activate 는 현재 세션을 뺀 나머지 세션을 폐기한다
@@ -494,7 +495,7 @@ interface ExternalApi {
 - 검출: `TotpTest`·`Base32Test`·`MfaSecretCipherTest`(유닛) · `MfaChallengeIntegrationTest`(재사용·동시 8건 중 1건(같은 TOTP·서로 다른 복구 코드)·출처·한도·잠금 우선·1단계가 카운터를 지우지 않음) · `SocialBrowserLoginIntegrationTest`「2차 인증」 · `MfaE2ETest`
 
 ### 9-1. Session Ownership (세션 표면의 인가)
-- 세션 폐기 표면 둘(`DELETE /users/me/sessions/{sessionId}` — JWT 의 `jti`, `DELETE /user/sessions/{id}` — 행 id)은 **요청자(principal) 소유 세션만** 폐기한다 — 타인 세션은 403(`ForbiddenException`)/400, 없는 세션은 204(멱등). 경로는 `Controller → UserSelfMappingService → UserSelfBizService.revokeSessionBySessionId → UserEntityService`
+- 세션 폐기 표면 둘(`DELETE /users/me/sessions/{sessionId}` — JWT 의 `jti`, `DELETE /user/sessions/{id}` — 행 id)은 **요청자(principal) 소유 세션만** 폐기한다 — 타인 세션은 403(`ForbiddenException`)/400, 없는 세션은 204(멱등). 경로는 `Controller → UserSelfMappingService → UserSelfBizService.revokeSessionBySessionId → UserJpaEntityService`
 - `GET /user/sessions` 의 `sessionId` 는 마스킹(8자 + `****`)이다 — 클라이언트에 원본 세션 식별자를 주지 않는다
 - 검출: `UserSelfBizServiceSessionTest`(유닛) · `UserControllerTest`(슬라이스 403/204) · `SessionOwnershipE2ETest`(e2e)
 
@@ -513,7 +514,7 @@ interface ExternalApi {
 ### 9-2b. OIDC userinfo · email_verified
 - `/oauth2/userinfo` 는 **이 인가 서버가 발급한 access 토큰**만 받는다(`OAuth2AuthorizationBizService.resolveUserInfoGrant` — 서명·만료, `oauth2_access_tokens` 활성 기록, 사용자 주체, `openid` scope). 1st-party 로그인 토큰은 받지 않는다. API 체인에서는 permitAll 이고 컨트롤러가 Bearer 를 직접 꺼낸다. 오류는 RFC 6750(401 `invalid_token`·403 `insufficient_scope` + `WWW-Authenticate`)
 - 클레임은 토큰 scope 만큼만(`profile`·`email`), 나머지는 응답에서 빠진다(`UserInfoModel` `NON_NULL`)
-- `email_verified` 의 정본은 `TokenEntityService.existsVerifiedEmail` — 현재 이메일의 인증 토큰에 `verified_at` 이 있는가. `is_verified` 로 보지 않는다(재요청 무효화도 `is_verified=true` 를 쓴다). userinfo · id_token · `GET /user/profile` 이 같은 규칙을 쓴다
+- `email_verified` 의 정본은 `TokenJpaEntityService.existsVerifiedEmail` — 현재 이메일의 인증 토큰에 `verified_at` 이 있는가. `is_verified` 로 보지 않는다(재요청 무효화도 `is_verified=true` 를 쓴다). userinfo · id_token · `GET /user/profile` 이 같은 규칙을 쓴다
 - 검출: `OAuth2AuthorizationBizServiceUserInfoTest`(유닛) · `EmailVerifiedQueryIntegrationTest`(실제 MySQL) · `OidcE2ETest` · `EmailVerifiedE2ETest`
 - id_token `auth_time` 은 **사용자가 인증한 시각**이다(발급 시각이 아니다). 원천은 브라우저 principal 의 사용자 세션 `user_sessions.created_at`(`SessionInfo.authenticatedAt`) — authorize·consent 가 세션 ID 로 읽어 인가 코드 `auth_time` 에 저장하고, 토큰 교환이 그 값을 쓴다. 세션이 사라졌으면 authorize 는 로그인 화면, consent 는 `login_required`. 배포 전 코드(`auth_time` NULL)는 발급 시각으로 대체한다. refresh grant 는 id_token 을 내지 않는다
 - 세션 캐시를 읽지 못하면(배포 전 형식 등) 그 키를 지우고 DB 에서 다시 읽는다 — 인증 실패로 끝내지 않는다(`SessionCacheRevocationTest` SR-L)

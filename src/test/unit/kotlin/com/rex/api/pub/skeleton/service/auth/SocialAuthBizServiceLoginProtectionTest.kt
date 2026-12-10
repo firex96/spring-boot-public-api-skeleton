@@ -16,8 +16,8 @@ import com.rex.api.pub.skeleton.exception.auth.AccountLockedException
 import com.rex.api.pub.skeleton.exception.auth.AuthenticationException
 import com.rex.api.pub.skeleton.exception.auth.ForbiddenException
 import com.rex.api.pub.skeleton.exception.auth.SocialAccountNotLinkedException
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSocialAccountEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSocialAccountJpaEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.mfa.MfaChallengeBizService
 import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
@@ -38,8 +38,8 @@ import java.time.LocalDateTime
  */
 class SocialAuthBizServiceLoginProtectionTest : BehaviorSpec({
     val client = mockk<SocialOAuth2Client>()
-    val userEntityService = mockk<UserEntityService>(relaxUnitFun = true)
-    val userSocialAccountEntityService = mockk<UserSocialAccountEntityService>(relaxUnitFun = true)
+    val userEntityService = mockk<UserJpaEntityService>(relaxUnitFun = true)
+    val userSocialAccountEntityService = mockk<UserSocialAccountJpaEntityService>(relaxUnitFun = true)
     val loginAttemptBizService = mockk<LoginAttemptBizService>(relaxUnitFun = true)
     val auditBizService = mockk<AuditBizService>(relaxUnitFun = true)
     val mfaChallengeBizService = mockk<MfaChallengeBizService>()

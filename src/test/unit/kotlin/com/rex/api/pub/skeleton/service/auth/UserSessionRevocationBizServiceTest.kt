@@ -1,7 +1,7 @@
 package com.rex.api.pub.skeleton.service.auth
 
 import com.rex.api.pub.skeleton.dto.auth.UserSessionRecordDto
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntityService
 import io.kotest.core.spec.style.BehaviorSpec
 import io.mockk.clearAllMocks
 import io.mockk.every
@@ -17,7 +17,7 @@ import java.time.LocalDateTime
  * 폐기된 세션이 캐시로 계속 통과한다. 폐기 대상과 캐시 삭제 대상이 같은 목록이어야 한다.
  */
 class UserSessionRevocationBizServiceTest : BehaviorSpec({
-    val userSessionEntityService = mockk<UserSessionEntityService>()
+    val userSessionEntityService = mockk<UserSessionJpaEntityService>()
     val sessionCacheBizService = mockk<SessionCacheBizService>()
     val service = UserSessionRevocationBizService(userSessionEntityService, sessionCacheBizService)
 

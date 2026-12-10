@@ -3,7 +3,7 @@ package com.rex.api.pub.skeleton.fixture
 import com.rex.api.pub.skeleton.dto.audit.AuditLogDto
 import com.rex.api.pub.skeleton.enums.auth.AuditEventType
 import com.rex.api.pub.skeleton.enums.auth.AuditResult
-import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.audit.AuditLogEntity
+import com.rex.api.pub.skeleton.persistence.jpa.entity.auth.audit.AuditLogJpaEntity
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -90,8 +90,8 @@ object AuditLogFixture {
         failureReason: String? = null,
         sessionId: String? = DEFAULT_SESSION_ID,
         clientId: String? = DEFAULT_CLIENT_ID,
-    ): AuditLogEntity =
-        AuditLogEntity(
+    ): AuditLogJpaEntity =
+        AuditLogJpaEntity(
             id = id,
             eventType = eventType,
             eventCategory = eventCategory,

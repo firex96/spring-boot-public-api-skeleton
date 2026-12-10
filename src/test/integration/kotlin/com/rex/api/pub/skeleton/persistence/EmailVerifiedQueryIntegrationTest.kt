@@ -1,8 +1,8 @@
 package com.rex.api.pub.skeleton.persistence
 
 import com.rex.api.pub.skeleton.config.TestcontainersConfiguration
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenEntityService
-import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.TokenJpaEntityService
+import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserJpaEntityService
 import io.kotest.core.spec.style.BehaviorSpec
 import io.kotest.matchers.shouldBe
 import org.springframework.boot.test.context.SpringBootTest
@@ -12,7 +12,7 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 /**
- * `email_verified` 의 정본(`TokenEntityService.existsVerifiedEmail`) — 실제 MySQL 에서 파생 쿼리가 `verifiedAt` 으로 판정하는지.
+ * `email_verified` 의 정본(`TokenJpaEntityService.existsVerifiedEmail`) — 실제 MySQL 에서 파생 쿼리가 `verifiedAt` 으로 판정하는지.
  *
  * 재요청 때의 무효화(`invalidateAllByUserId`)는 `isVerified=true` 를 쓰지만 `verifiedAt` 은 비워 둔다 — 그것을 인증으로 읽으면 안 된다.
  */
@@ -20,8 +20,8 @@ import java.util.UUID
 @ActiveProfiles("testcontainers")
 @ContextConfiguration(initializers = [TestcontainersConfiguration.Initializer::class])
 class EmailVerifiedQueryIntegrationTest(
-    private val tokenEntityService: TokenEntityService,
-    private val userEntityService: UserEntityService,
+    private val tokenEntityService: TokenJpaEntityService,
+    private val userEntityService: UserJpaEntityService,
 ) : BehaviorSpec({
     fun newUserId(): Long =
         userEntityService.createUser(

@@ -86,35 +86,35 @@ sequenceDiagram
     participant AuthController
     participant AuthMappingService
     participant AuthBizService
-    participant UserEntityService
-    participant UserGroupEntityService
-    participant UserRepository
-    participant UserGroupRepository
+    participant UserJpaEntityService
+    participant UserGroupJpaEntityService
+    participant UserJpaRepository
+    participant UserGroupJpaRepository
 
     Client->>AuthController: POST /auth/signup<br/>{loginId, password, email, name}
     AuthController->>AuthMappingService: signup(SignupRequestModel)
     AuthMappingService->>AuthBizService: signup(SignupDto)
 
     Note over AuthBizService: 중복 검사
-    AuthBizService->>UserEntityService: existsByLoginId(loginId)
-    UserEntityService->>UserRepository: existsByLoginId(loginId)
-    UserRepository-->>UserEntityService: false
-    UserEntityService-->>AuthBizService: false
+    AuthBizService->>UserJpaEntityService: existsByLoginId(loginId)
+    UserJpaEntityService->>UserJpaRepository: existsByLoginId(loginId)
+    UserJpaRepository-->>UserJpaEntityService: false
+    UserJpaEntityService-->>AuthBizService: false
 
     Note over AuthBizService: 비밀번호 해시
     AuthBizService->>AuthBizService: BCrypt.hashpw(password)
 
     Note over AuthBizService: 사용자 생성
-    AuthBizService->>UserEntityService: create(UserDto)
-    UserEntityService->>UserRepository: save(UserEntity)
-    UserRepository-->>UserEntityService: UserEntity
-    UserEntityService-->>AuthBizService: UserDto
+    AuthBizService->>UserJpaEntityService: create(UserDto)
+    UserJpaEntityService->>UserJpaRepository: save(UserJpaEntity)
+    UserJpaRepository-->>UserJpaEntityService: UserJpaEntity
+    UserJpaEntityService-->>AuthBizService: UserDto
 
     Note over AuthBizService: 기본 그룹 할당
-    AuthBizService->>UserGroupEntityService: getDefaultGroup()
-    UserGroupEntityService-->>AuthBizService: RoleDto(USER)
-    AuthBizService->>UserEntityService: assignGroup(userId, groupId)
-    UserEntityService->>UserGroupRepository: save(UserGroupEntity)
+    AuthBizService->>UserGroupJpaEntityService: getDefaultGroup()
+    UserGroupJpaEntityService-->>AuthBizService: RoleDto(USER)
+    AuthBizService->>UserJpaEntityService: assignGroup(userId, groupId)
+    UserJpaEntityService->>UserGroupJpaRepository: save(UserGroupJpaEntity)
 
     AuthBizService-->>AuthMappingService: SignupResultDto
     AuthMappingService->>AuthMappingService: mapper.toModel(dto)
@@ -132,8 +132,8 @@ sequenceDiagram
     participant AuthMappingService
     participant AuthBizService
     participant LoginAttemptBizService
-    participant UserEntityService
-    participant UserSessionEntityService
+    participant UserJpaEntityService
+    participant UserSessionJpaEntityService
     participant JwtTokenBizService
     participant AuditBizService
     participant Redis
@@ -150,10 +150,10 @@ sequenceDiagram
     LoginAttemptBizService-->>AuthBizService: false (차단 안됨)
 
     Note over AuthBizService: 사용자 조회
-    AuthBizService->>UserEntityService: getByLoginId(loginId)
-    UserEntityService->>DB: SELECT * FROM users
-    DB-->>UserEntityService: UserEntity
-    UserEntityService-->>AuthBizService: UserDto
+    AuthBizService->>UserJpaEntityService: getByLoginId(loginId)
+    UserJpaEntityService->>DB: SELECT * FROM users
+    DB-->>UserJpaEntityService: UserJpaEntity
+    UserJpaEntityService-->>AuthBizService: UserDto
 
     Note over AuthBizService: 비밀번호 검증
     AuthBizService->>AuthBizService: BCrypt.checkpw(password, hash)
@@ -172,16 +172,16 @@ sequenceDiagram
     JwtTokenBizService-->>AuthBizService: refreshToken
 
     Note over AuthBizService: 세션 저장
-    AuthBizService->>UserSessionEntityService: create(SessionDto)
-    UserSessionEntityService->>DB: INSERT INTO user_sessions
-    DB-->>UserSessionEntityService: SessionEntity
-    UserSessionEntityService->>Redis: SET session:{sessionId}
-    UserSessionEntityService-->>AuthBizService: SessionDto
+    AuthBizService->>UserSessionJpaEntityService: create(SessionDto)
+    UserSessionJpaEntityService->>DB: INSERT INTO user_sessions
+    DB-->>UserSessionJpaEntityService: SessionEntity
+    UserSessionJpaEntityService->>Redis: SET session:{sessionId}
+    UserSessionJpaEntityService-->>AuthBizService: SessionDto
 
     Note over AuthBizService: 로그인 성공 기록
     AuthBizService->>LoginAttemptBizService: clearAttempts(loginId)
     AuthBizService->>AuditBizService: log(LOGIN_SUCCESS)
-    AuthBizService->>UserEntityService: updateLastLoginAt(userId)
+    AuthBizService->>UserJpaEntityService: updateLastLoginAt(userId)
 
     AuthBizService-->>AuthMappingService: TokenDto
     AuthMappingService->>AuthMappingService: mapper.toModel(dto)
@@ -242,7 +242,7 @@ sequenceDiagram
     participant AuthMappingService
     participant AuthBizService
     participant JwtTokenBizService
-    participant UserSessionEntityService
+    participant UserSessionJpaEntityService
     participant Redis
     participant DB
 
@@ -257,19 +257,19 @@ sequenceDiagram
     JwtTokenBizService-->>AuthBizService: Claims(userId, sessionId)
 
     Note over AuthBizService: 세션 조회 및 검증
-    AuthBizService->>UserSessionEntityService: getBySessionId(sessionId)
-    UserSessionEntityService->>Redis: GET session:{sessionId}
+    AuthBizService->>UserSessionJpaEntityService: getBySessionId(sessionId)
+    UserSessionJpaEntityService->>Redis: GET session:{sessionId}
 
     alt Cache Miss
-        Redis-->>UserSessionEntityService: null
-        UserSessionEntityService->>DB: SELECT * FROM user_sessions
-        DB-->>UserSessionEntityService: SessionEntity
-        UserSessionEntityService->>Redis: SET session:{sessionId}
+        Redis-->>UserSessionJpaEntityService: null
+        UserSessionJpaEntityService->>DB: SELECT * FROM user_sessions
+        DB-->>UserSessionJpaEntityService: SessionEntity
+        UserSessionJpaEntityService->>Redis: SET session:{sessionId}
     else Cache Hit
-        Redis-->>UserSessionEntityService: SessionDto
+        Redis-->>UserSessionJpaEntityService: SessionDto
     end
 
-    UserSessionEntityService-->>AuthBizService: SessionDto
+    UserSessionJpaEntityService-->>AuthBizService: SessionDto
 
     Note over AuthBizService: 세션 유효성 검증
     AuthBizService->>AuthBizService: isRevoked? isExpired?
@@ -279,9 +279,9 @@ sequenceDiagram
     JwtTokenBizService-->>AuthBizService: newAccessToken
 
     Note over AuthBizService: 세션 갱신
-    AuthBizService->>UserSessionEntityService: updateAccessToken(sessionId)
-    UserSessionEntityService->>DB: UPDATE user_sessions
-    UserSessionEntityService->>Redis: SET session:{sessionId}
+    AuthBizService->>UserSessionJpaEntityService: updateAccessToken(sessionId)
+    UserSessionJpaEntityService->>DB: UPDATE user_sessions
+    UserSessionJpaEntityService->>Redis: SET session:{sessionId}
 
     AuthBizService-->>AuthMappingService: TokenDto
     AuthMappingService->>AuthMappingService: mapper.toModel(dto)
@@ -298,7 +298,7 @@ sequenceDiagram
     participant AuthController
     participant AuthMappingService
     participant AuthBizService
-    participant UserSessionEntityService
+    participant UserSessionJpaEntityService
     participant AuditBizService
     participant Redis
     participant DB
@@ -312,15 +312,15 @@ sequenceDiagram
     AuthMappingService->>AuthBizService: logout(userId, sessionId)
 
     Note over AuthBizService: 세션 무효화
-    AuthBizService->>UserSessionEntityService: revoke(sessionId, "LOGOUT")
-    UserSessionEntityService->>DB: UPDATE user_sessions<br/>SET is_revoked=1, revoked_reason='LOGOUT'
-    DB-->>UserSessionEntityService: updated
+    AuthBizService->>UserSessionJpaEntityService: revoke(sessionId, "LOGOUT")
+    UserSessionJpaEntityService->>DB: UPDATE user_sessions<br/>SET is_revoked=1, revoked_reason='LOGOUT'
+    DB-->>UserSessionJpaEntityService: updated
 
-    Note over UserSessionEntityService: 캐시 즉시 삭제
-    UserSessionEntityService->>Redis: DEL session:{sessionId}
-    Redis-->>UserSessionEntityService: OK
+    Note over UserSessionJpaEntityService: 캐시 즉시 삭제
+    UserSessionJpaEntityService->>Redis: DEL session:{sessionId}
+    Redis-->>UserSessionJpaEntityService: OK
 
-    UserSessionEntityService-->>AuthBizService: void
+    UserSessionJpaEntityService-->>AuthBizService: void
 
     Note over AuthBizService: 감사 로그
     AuthBizService->>AuditBizService: log(LOGOUT, userId, sessionId)
@@ -338,8 +338,8 @@ sequenceDiagram
     participant Client
     participant JwtAuthFilter
     participant JwtTokenBizService
-    participant UserSessionEntityService
-    participant PermissionEntityService
+    participant UserSessionJpaEntityService
+    participant PermissionJpaEntityService
     participant SecurityContext
     participant Controller
     participant Redis
@@ -357,27 +357,27 @@ sequenceDiagram
     JwtTokenBizService-->>JwtAuthFilter: Claims(userId, sessionId, groups)
 
     Note over JwtAuthFilter: 세션 검증
-    JwtAuthFilter->>UserSessionEntityService: validateSession(sessionId)
-    UserSessionEntityService->>Redis: GET session:{sessionId}
+    JwtAuthFilter->>UserSessionJpaEntityService: validateSession(sessionId)
+    UserSessionJpaEntityService->>Redis: GET session:{sessionId}
 
     alt Cache Hit
-        Redis-->>UserSessionEntityService: SessionDto
+        Redis-->>UserSessionJpaEntityService: SessionDto
     else Cache Miss
-        Redis-->>UserSessionEntityService: null
-        UserSessionEntityService->>DB: SELECT * FROM user_sessions
-        DB-->>UserSessionEntityService: SessionEntity
+        Redis-->>UserSessionJpaEntityService: null
+        UserSessionJpaEntityService->>DB: SELECT * FROM user_sessions
+        DB-->>UserSessionJpaEntityService: SessionEntity
 
-        Note over UserSessionEntityService: 권한 정보 조회
-        UserSessionEntityService->>PermissionEntityService: getPermissions(userId)
-        PermissionEntityService->>DB: SELECT permissions<br/>FROM group_permissions
-        DB-->>PermissionEntityService: List<Permission>
-        PermissionEntityService-->>UserSessionEntityService: List<String>
+        Note over UserSessionJpaEntityService: 권한 정보 조회
+        UserSessionJpaEntityService->>PermissionJpaEntityService: getPermissions(userId)
+        PermissionJpaEntityService->>DB: SELECT permissions<br/>FROM group_permissions
+        DB-->>PermissionJpaEntityService: List<Permission>
+        PermissionJpaEntityService-->>UserSessionJpaEntityService: List<String>
 
-        Note over UserSessionEntityService: 캐시 저장
-        UserSessionEntityService->>Redis: SET session:{sessionId}<br/>TTL: token_expiry
+        Note over UserSessionJpaEntityService: 캐시 저장
+        UserSessionJpaEntityService->>Redis: SET session:{sessionId}<br/>TTL: token_expiry
     end
 
-    UserSessionEntityService-->>JwtAuthFilter: SessionDto (revoked=false)
+    UserSessionJpaEntityService-->>JwtAuthFilter: SessionDto (revoked=false)
 
     Note over JwtAuthFilter: SecurityContext 설정
     JwtAuthFilter->>SecurityContext: setAuthentication(<br/>userId, groups, permissions)
@@ -426,7 +426,7 @@ sequenceDiagram
     participant SocialAuthMappingService
     participant SocialAuthorizationStateBizService
     participant SocialAuthBizService
-    participant UserSocialAccountEntityService
+    participant UserSocialAccountJpaEntityService
     participant AuthBizService
     participant AuditBizService
     participant Redis
@@ -449,7 +449,7 @@ sequenceDiagram
         Provider-->>SocialAuthBizService: {access_token}
         SocialAuthBizService->>Provider: GET user info
         Provider-->>SocialAuthBizService: {id, email, ...}
-        SocialAuthBizService->>UserSocialAccountEntityService: getByProviderAndProviderId(provider, providerId)
+        SocialAuthBizService->>UserSocialAccountJpaEntityService: getByProviderAndProviderId(provider, providerId)
         alt 연동된 계정 없음
             SocialAuthBizService->>AuditBizService: logSocialLoginFailure(...)
             SocialAuthBizService-->>SocialAuthController: SocialAccountNotLinkedException (401)
@@ -478,7 +478,7 @@ sequenceDiagram
     participant UserSocialController
     participant UserSocialMappingService
     participant SocialAuthBizService
-    participant UserSocialAccountEntityService
+    participant UserSocialAccountJpaEntityService
     participant AuditBizService
     participant DB
 
@@ -492,15 +492,15 @@ sequenceDiagram
     SocialAuthBizService->>SocialAuthBizService: exchangeCodeAndGetUserInfo(code)
 
     Note over SocialAuthBizService: 중복 연동 확인
-    SocialAuthBizService->>UserSocialAccountEntityService: findByProviderAndProviderId(provider, providerId)
-    UserSocialAccountEntityService->>DB: SELECT * FROM user_social_accounts
-    DB-->>UserSocialAccountEntityService: null (미연동)
+    SocialAuthBizService->>UserSocialAccountJpaEntityService: findByProviderAndProviderId(provider, providerId)
+    UserSocialAccountJpaEntityService->>DB: SELECT * FROM user_social_accounts
+    DB-->>UserSocialAccountJpaEntityService: null (미연동)
 
     Note over SocialAuthBizService: 소셜 계정 연동
-    SocialAuthBizService->>UserSocialAccountEntityService: create(SocialAccountDto)
-    UserSocialAccountEntityService->>DB: INSERT INTO user_social_accounts
-    DB-->>UserSocialAccountEntityService: SocialAccountEntity
-    UserSocialAccountEntityService-->>SocialAuthBizService: SocialAccountDto
+    SocialAuthBizService->>UserSocialAccountJpaEntityService: create(SocialAccountDto)
+    UserSocialAccountJpaEntityService->>DB: INSERT INTO user_social_accounts
+    DB-->>UserSocialAccountJpaEntityService: SocialAccountEntity
+    UserSocialAccountJpaEntityService-->>SocialAuthBizService: SocialAccountDto
 
     SocialAuthBizService->>AuditBizService: log(SOCIAL_LINK, provider)
 
@@ -519,8 +519,8 @@ sequenceDiagram
     participant UserSocialController
     participant UserSocialMappingService
     participant SocialAuthBizService
-    participant UserSocialAccountEntityService
-    participant UserEntityService
+    participant UserSocialAccountJpaEntityService
+    participant UserJpaEntityService
     participant AuditBizService
     participant DB
 
@@ -529,22 +529,22 @@ sequenceDiagram
     UserSocialMappingService->>SocialAuthBizService: unlinkAccount(userId, provider)
 
     Note over SocialAuthBizService: 로그인 수단 확인
-    SocialAuthBizService->>UserEntityService: hasPassword(userId)
-    UserEntityService->>DB: SELECT password_hash FROM users
-    DB-->>UserEntityService: password_hash
-    UserEntityService-->>SocialAuthBizService: true (비밀번호 있음)
+    SocialAuthBizService->>UserJpaEntityService: hasPassword(userId)
+    UserJpaEntityService->>DB: SELECT password_hash FROM users
+    DB-->>UserJpaEntityService: password_hash
+    UserJpaEntityService-->>SocialAuthBizService: true (비밀번호 있음)
 
-    SocialAuthBizService->>UserSocialAccountEntityService: countByUserId(userId)
-    UserSocialAccountEntityService->>DB: SELECT COUNT(*) FROM user_social_accounts
-    DB-->>UserSocialAccountEntityService: 2
+    SocialAuthBizService->>UserSocialAccountJpaEntityService: countByUserId(userId)
+    UserSocialAccountJpaEntityService->>DB: SELECT COUNT(*) FROM user_social_accounts
+    DB-->>UserSocialAccountJpaEntityService: 2
 
     Note over SocialAuthBizService: 최소 1개 로그인 수단 필요
     SocialAuthBizService->>SocialAuthBizService: 검증: password OR 다른 소셜 계정 존재
 
     Note over SocialAuthBizService: 연동 해제
-    SocialAuthBizService->>UserSocialAccountEntityService: deleteByUserIdAndProvider(userId, provider)
-    UserSocialAccountEntityService->>DB: DELETE FROM user_social_accounts
-    DB-->>UserSocialAccountEntityService: deleted
+    SocialAuthBizService->>UserSocialAccountJpaEntityService: deleteByUserIdAndProvider(userId, provider)
+    UserSocialAccountJpaEntityService->>DB: DELETE FROM user_social_accounts
+    DB-->>UserSocialAccountJpaEntityService: deleted
 
     SocialAuthBizService->>AuditBizService: log(SOCIAL_UNLINK, provider)
 
@@ -566,7 +566,7 @@ sequenceDiagram
     participant UserController
     participant UserMappingService
     participant PermissionService
-    participant PermissionEntityService
+    participant PermissionJpaEntityService
     participant Redis
     participant DB
 
@@ -575,28 +575,28 @@ sequenceDiagram
     UserMappingService->>PermissionService: getUserPermissions(userId)
 
     Note over PermissionService: 캐시 조회
-    PermissionService->>PermissionEntityService: getPermissionsByUserId(userId)
-    PermissionEntityService->>Redis: GET user:permissions:{userId}
+    PermissionService->>PermissionJpaEntityService: getPermissionsByUserId(userId)
+    PermissionJpaEntityService->>Redis: GET user:permissions:{userId}
 
     alt Cache Hit
-        Redis-->>PermissionEntityService: List<PermissionDto>
-        PermissionEntityService-->>PermissionService: List<PermissionDto>
+        Redis-->>PermissionJpaEntityService: List<PermissionDto>
+        PermissionJpaEntityService-->>PermissionService: List<PermissionDto>
     else Cache Miss
-        Redis-->>PermissionEntityService: null
+        Redis-->>PermissionJpaEntityService: null
 
-        Note over PermissionEntityService: 사용자 그룹 조회
-        PermissionEntityService->>DB: SELECT g.* FROM groups g<br/>JOIN user_groups ug<br/>WHERE ug.user_id = ?
-        DB-->>PermissionEntityService: List<GroupEntity>
+        Note over PermissionJpaEntityService: 사용자 그룹 조회
+        PermissionJpaEntityService->>DB: SELECT g.* FROM groups g<br/>JOIN user_groups ug<br/>WHERE ug.user_id = ?
+        DB-->>PermissionJpaEntityService: List<GroupEntity>
 
-        Note over PermissionEntityService: 그룹별 권한 조회
-        PermissionEntityService->>DB: SELECT DISTINCT p.*<br/>FROM permissions p<br/>JOIN group_permissions gp<br/>WHERE gp.group_id IN (?)
-        DB-->>PermissionEntityService: List<PermissionEntity>
+        Note over PermissionJpaEntityService: 그룹별 권한 조회
+        PermissionJpaEntityService->>DB: SELECT DISTINCT p.*<br/>FROM permissions p<br/>JOIN group_permissions gp<br/>WHERE gp.group_id IN (?)
+        DB-->>PermissionJpaEntityService: List<PermissionJpaEntity>
 
-        Note over PermissionEntityService: 캐시 저장
-        PermissionEntityService->>Redis: SET user:permissions:{userId}<br/>TTL: 5분
-        Redis-->>PermissionEntityService: OK
+        Note over PermissionJpaEntityService: 캐시 저장
+        PermissionJpaEntityService->>Redis: SET user:permissions:{userId}<br/>TTL: 5분
+        Redis-->>PermissionJpaEntityService: OK
 
-        PermissionEntityService-->>PermissionService: List<PermissionDto>
+        PermissionJpaEntityService-->>PermissionService: List<PermissionDto>
     end
 
     PermissionService-->>UserMappingService: UserPermissionsDto
@@ -614,8 +614,8 @@ sequenceDiagram
     participant AdminUserController
     participant AdminUserMappingService
     participant UserGroupBizService
-    participant UserGroupEntityService
-    participant PermissionEntityService
+    participant UserGroupJpaEntityService
+    participant PermissionJpaEntityService
     participant AuditBizService
     participant Redis
     participant DB
@@ -629,21 +629,21 @@ sequenceDiagram
     AdminUserMappingService->>UserGroupBizService: assignGroup(userId, groupId, assignedBy)
 
     Note over UserGroupBizService: 중복 확인
-    UserGroupBizService->>UserGroupEntityService: exists(userId, groupId)
-    UserGroupEntityService->>DB: SELECT 1 FROM user_groups<br/>WHERE user_id=? AND group_id=?
-    DB-->>UserGroupEntityService: null (미존재)
-    UserGroupEntityService-->>UserGroupBizService: false
+    UserGroupBizService->>UserGroupJpaEntityService: exists(userId, groupId)
+    UserGroupJpaEntityService->>DB: SELECT 1 FROM user_groups<br/>WHERE user_id=? AND group_id=?
+    DB-->>UserGroupJpaEntityService: null (미존재)
+    UserGroupJpaEntityService-->>UserGroupBizService: false
 
     Note over UserGroupBizService: 그룹 할당
-    UserGroupBizService->>UserGroupEntityService: create(UserRoleDto)
-    UserGroupEntityService->>DB: INSERT INTO user_groups
-    DB-->>UserGroupEntityService: UserGroupEntity
-    UserGroupEntityService-->>UserGroupBizService: UserRoleDto
+    UserGroupBizService->>UserGroupJpaEntityService: create(UserRoleDto)
+    UserGroupJpaEntityService->>DB: INSERT INTO user_groups
+    DB-->>UserGroupJpaEntityService: UserGroupJpaEntity
+    UserGroupJpaEntityService-->>UserGroupBizService: UserRoleDto
 
     Note over UserGroupBizService: 권한 캐시 무효화
-    UserGroupBizService->>PermissionEntityService: evictPermissionCache(userId)
-    PermissionEntityService->>Redis: DEL user:permissions:{userId}
-    Redis-->>PermissionEntityService: OK
+    UserGroupBizService->>PermissionJpaEntityService: evictPermissionCache(userId)
+    PermissionJpaEntityService->>Redis: DEL user:permissions:{userId}
+    Redis-->>PermissionJpaEntityService: OK
 
     Note over UserGroupBizService: 활성 세션 캐시 무효화
     UserGroupBizService->>Redis: DEL session:* (해당 사용자)
@@ -665,8 +665,8 @@ sequenceDiagram
     participant AdminGroupController
     participant AdminGroupMappingService
     participant GroupPermissionBizService
-    participant GroupPermissionEntityService
-    participant UserGroupEntityService
+    participant GroupPermissionJpaEntityService
+    participant UserGroupJpaEntityService
     participant AuditBizService
     participant Redis
     participant DB
@@ -677,21 +677,21 @@ sequenceDiagram
     AdminGroupMappingService->>GroupPermissionBizService: setPermissions(<br/>groupId, permissionIds, grantedBy)
 
     Note over GroupPermissionBizService: 기존 권한 삭제
-    GroupPermissionBizService->>GroupPermissionEntityService: deleteAllByGroupId(groupId)
-    GroupPermissionEntityService->>DB: DELETE FROM group_permissions<br/>WHERE group_id = ?
-    DB-->>GroupPermissionEntityService: deleted
+    GroupPermissionBizService->>GroupPermissionJpaEntityService: deleteAllByGroupId(groupId)
+    GroupPermissionJpaEntityService->>DB: DELETE FROM group_permissions<br/>WHERE group_id = ?
+    DB-->>GroupPermissionJpaEntityService: deleted
 
     Note over GroupPermissionBizService: 새 권한 할당
     loop 각 permissionId에 대해
-        GroupPermissionBizService->>GroupPermissionEntityService: create(GroupPermissionDto)
-        GroupPermissionEntityService->>DB: INSERT INTO group_permissions
-        DB-->>GroupPermissionEntityService: GroupPermissionEntity
+        GroupPermissionBizService->>GroupPermissionJpaEntityService: create(GroupPermissionDto)
+        GroupPermissionJpaEntityService->>DB: INSERT INTO group_permissions
+        DB-->>GroupPermissionJpaEntityService: GroupPermissionJpaEntity
     end
 
     Note over GroupPermissionBizService: 해당 그룹 소속 모든 사용자 캐시 무효화
-    GroupPermissionBizService->>UserGroupEntityService: getAllUserIdByGroupId(groupId)
-    UserGroupEntityService->>DB: SELECT user_id FROM user_groups<br/>WHERE group_id = ?
-    DB-->>UserGroupEntityService: List<Long>
+    GroupPermissionBizService->>UserGroupJpaEntityService: getAllUserIdByGroupId(groupId)
+    UserGroupJpaEntityService->>DB: SELECT user_id FROM user_groups<br/>WHERE group_id = ?
+    DB-->>UserGroupJpaEntityService: List<Long>
 
     loop 각 userId에 대해
         GroupPermissionBizService->>Redis: DEL user:permissions:{userId}
@@ -766,7 +766,7 @@ sequenceDiagram
     participant OAuth2AuthMappingService as OAuth2AuthorizationMappingService
     participant OAuth2AuthorizationBizService
     participant AuthBizService
-    participant OAuth2ClientEntityService
+    participant OAuth2ClientJpaEntityService
     participant AuthCodeEntityService
     participant Redis
     participant DB
@@ -777,7 +777,7 @@ sequenceDiagram
 
     OAuth2AuthController->>OAuth2AuthMappingService: authorize(request, 브라우저 세션 userId?)
     Note over OAuth2AuthorizationBizService: client·redirect_uri 검증 — 실패면 JSON 401/400, 리다이렉트 없음
-    OAuth2AuthorizationBizService->>OAuth2ClientEntityService: getActiveClient(clientId)
+    OAuth2AuthorizationBizService->>OAuth2ClientJpaEntityService: getActiveClient(clientId)
     OAuth2AuthorizationBizService-->>OAuth2AuthController: LOGIN_REQUIRED
     Note over OAuth2AuthController: 원래 authorize URL 을 서버가 다시 조립해<br/>세션 PENDING_AUTHORIZATION_REQUEST 에 둔다
     OAuth2AuthController-->>Browser: 302 /oauth2/login
@@ -819,11 +819,11 @@ sequenceDiagram
     OAuth2AuthMappingService->>OAuth2AuthorizationBizService: exchangeCodeForToken(code, clientId, clientSecret)
 
     Note over OAuth2AuthorizationBizService: Client 인증
-    OAuth2AuthorizationBizService->>OAuth2ClientEntityService: authenticate(clientId, clientSecret)
-    OAuth2ClientEntityService->>DB: SELECT * FROM oauth_clients
-    DB-->>OAuth2ClientEntityService: OAuthClientEntity
-    OAuth2ClientEntityService->>OAuth2ClientEntityService: BCrypt.verify(secret)
-    OAuth2ClientEntityService-->>OAuth2AuthorizationBizService: OAuthClientDto
+    OAuth2AuthorizationBizService->>OAuth2ClientJpaEntityService: authenticate(clientId, clientSecret)
+    OAuth2ClientJpaEntityService->>DB: SELECT * FROM oauth_clients
+    DB-->>OAuth2ClientJpaEntityService: OAuthClientEntity
+    OAuth2ClientJpaEntityService->>OAuth2ClientJpaEntityService: BCrypt.verify(secret)
+    OAuth2ClientJpaEntityService-->>OAuth2AuthorizationBizService: OAuthClientDto
 
     Note over OAuth2AuthorizationBizService: Authorization Code 검증
     OAuth2AuthorizationBizService->>AuthCodeEntityService: getByCode(code)
@@ -853,7 +853,7 @@ sequenceDiagram
     participant OAuth2TokenController
     participant OAuth2TokenMappingService
     participant OAuth2AuthorizationBizService
-    participant OAuth2ClientEntityService
+    participant OAuth2ClientJpaEntityService
     participant DB
 
     ServiceApp->>OAuth2TokenController: POST /oauth2/token<br/>{grant_type=client_credentials,<br/>client_id, client_secret, scope}
@@ -862,13 +862,13 @@ sequenceDiagram
     OAuth2TokenMappingService->>OAuth2AuthorizationBizService: processClientCredentials(<br/>clientId, clientSecret, scope)
 
     Note over OAuth2AuthorizationBizService: Client 인증
-    OAuth2AuthorizationBizService->>OAuth2ClientEntityService: authenticate(clientId, clientSecret)
-    OAuth2ClientEntityService->>DB: SELECT * FROM oauth_clients<br/>WHERE client_id = ?
-    DB-->>OAuth2ClientEntityService: OAuthClientEntity
+    OAuth2AuthorizationBizService->>OAuth2ClientJpaEntityService: authenticate(clientId, clientSecret)
+    OAuth2ClientJpaEntityService->>DB: SELECT * FROM oauth_clients<br/>WHERE client_id = ?
+    DB-->>OAuth2ClientJpaEntityService: OAuthClientEntity
 
-    OAuth2ClientEntityService->>OAuth2ClientEntityService: BCrypt.verify(clientSecret, hash)
-    OAuth2ClientEntityService->>OAuth2ClientEntityService: grant_types.contains('client_credentials')
-    OAuth2ClientEntityService-->>OAuth2AuthorizationBizService: OAuthClientDto
+    OAuth2ClientJpaEntityService->>OAuth2ClientJpaEntityService: BCrypt.verify(clientSecret, hash)
+    OAuth2ClientJpaEntityService->>OAuth2ClientJpaEntityService: grant_types.contains('client_credentials')
+    OAuth2ClientJpaEntityService-->>OAuth2AuthorizationBizService: OAuthClientDto
 
     Note over OAuth2AuthorizationBizService: Scope 검증
     OAuth2AuthorizationBizService->>OAuth2AuthorizationBizService: validateScopes(requestedScopes, allowedScopes)
@@ -892,7 +892,7 @@ sequenceDiagram
     participant OAuth2IntrospectMappingService
     participant OAuth2IntrospectionService
     participant JwtTokenBizService
-    participant UserSessionEntityService
+    participant UserSessionJpaEntityService
     participant Redis
     participant DB
 
@@ -915,10 +915,10 @@ sequenceDiagram
         OAuth2IntrospectionService->>OAuth2IntrospectionService: claims.exp > now()
 
         Note over OAuth2IntrospectionService: 세션 검증 (user token인 경우)
-        OAuth2IntrospectionService->>UserSessionEntityService: isSessionActive(sessionId)
-        UserSessionEntityService->>Redis: GET session:{sessionId}
-        Redis-->>UserSessionEntityService: SessionDto(revoked=false)
-        UserSessionEntityService-->>OAuth2IntrospectionService: true
+        OAuth2IntrospectionService->>UserSessionJpaEntityService: isSessionActive(sessionId)
+        UserSessionJpaEntityService->>Redis: GET session:{sessionId}
+        Redis-->>UserSessionJpaEntityService: SessionDto(revoked=false)
+        UserSessionJpaEntityService-->>OAuth2IntrospectionService: true
 
         OAuth2IntrospectionService-->>OAuth2IntrospectMappingService: IntrospectionResultDto(active=true)
     else 서명 무효 또는 만료
@@ -943,7 +943,7 @@ sequenceDiagram
     participant Client
     participant OidcController
     participant OidcMappingService
-    participant UserEntityService
+    participant UserJpaEntityService
     participant OidcMapper
     participant DB
 
@@ -953,10 +953,10 @@ sequenceDiagram
     OidcController->>OidcController: getCurrentUserId()
 
     OidcController->>OidcMappingService: getUserInfo(userId)
-    OidcMappingService->>UserEntityService: getUserById(userId)
-    UserEntityService->>DB: SELECT * FROM users WHERE id = ?
-    DB-->>UserEntityService: UserEntity
-    UserEntityService-->>OidcMappingService: UserDto
+    OidcMappingService->>UserJpaEntityService: getUserById(userId)
+    UserJpaEntityService->>DB: SELECT * FROM users WHERE id = ?
+    DB-->>UserJpaEntityService: UserJpaEntity
+    UserJpaEntityService-->>OidcMappingService: UserDto
 
     Note over OidcMappingService: OIDC 표준 클레임 매핑
     OidcMappingService->>OidcMappingService: UserInfoDto(<br/>sub: userId,<br/>name: name,<br/>nickname: nickname,<br/>picture: profileImage,<br/>email: email,<br/>email_verified: true,<br/>phone_number: phone,<br/>updated_at: updatedAt)
@@ -1012,10 +1012,10 @@ sequenceDiagram
 
     AuditBizService->>AuditEntityService: create(auditLogDto)
     AuditEntityService->>AuditEntityService: mapper.toEntity(dto)
-    AuditEntityService->>AuditRepository: save(AuditLogEntity)
+    AuditEntityService->>AuditRepository: save(AuditLogJpaEntity)
     AuditRepository->>DB: INSERT INTO audit_logs
-    DB-->>AuditRepository: AuditLogEntity
-    AuditRepository-->>AuditEntityService: AuditLogEntity
+    DB-->>AuditRepository: AuditLogJpaEntity
+    AuditRepository-->>AuditEntityService: AuditLogJpaEntity
     AuditEntityService-->>AuditBizService: AuditLogDto
 
     AuditBizService-->>BizService: void
@@ -1031,7 +1031,7 @@ sequenceDiagram
     participant AuthMappingService
     participant AuthBizService
     participant LoginAttemptBizService
-    participant BlockedIpEntityService
+    participant BlockedIpJpaEntityService
     participant AuditBizService
     participant Redis
     participant DB
@@ -1042,10 +1042,10 @@ sequenceDiagram
 
     Note over AuthBizService: IP 차단 확인
     AuthBizService->>LoginAttemptBizService: isIpBlocked(ipAddress)
-    LoginAttemptBizService->>BlockedIpEntityService: existsActiveBlock(ipAddress)
-    BlockedIpEntityService->>DB: SELECT * FROM blocked_ips<br/>WHERE ip_address = ? AND is_active = 1
-    DB-->>BlockedIpEntityService: null (차단 안됨)
-    BlockedIpEntityService-->>LoginAttemptBizService: false
+    LoginAttemptBizService->>BlockedIpJpaEntityService: existsActiveBlock(ipAddress)
+    BlockedIpJpaEntityService->>DB: SELECT * FROM blocked_ips<br/>WHERE ip_address = ? AND is_active = 1
+    DB-->>BlockedIpJpaEntityService: null (차단 안됨)
+    BlockedIpJpaEntityService-->>LoginAttemptBizService: false
     LoginAttemptBizService-->>AuthBizService: false
 
     Note over AuthBizService: 사용자 계정 잠금 확인
@@ -1096,7 +1096,7 @@ sequenceDiagram
     participant Client
     participant AdminSecurityController
     participant SecurityMappingService
-    participant BlockedIpEntityService
+    participant BlockedIpJpaEntityService
     participant AuditBizService
     participant SecurityMapper
     participant DB
@@ -1112,13 +1112,13 @@ sequenceDiagram
     SecurityMappingService->>SecurityMappingService: expiresAt = now() + durationMinutes
 
     Note over SecurityMappingService: Entity 생성
-    SecurityMappingService->>SecurityMappingService: BlockedIpEntity(<br/>ipAddress, blockReason,<br/>description, expiresAt, blockedBy)
+    SecurityMappingService->>SecurityMappingService: BlockedIpJpaEntity(<br/>ipAddress, blockReason,<br/>description, expiresAt, blockedBy)
 
-    SecurityMappingService->>BlockedIpEntityService: createFromEntity(entity)
-    BlockedIpEntityService->>DB: INSERT INTO blocked_ips
-    DB-->>BlockedIpEntityService: BlockedIpEntity
-    BlockedIpEntityService->>BlockedIpEntityService: mapper.toDto(entity)
-    BlockedIpEntityService-->>SecurityMappingService: BlockedIpDto
+    SecurityMappingService->>BlockedIpJpaEntityService: createFromEntity(entity)
+    BlockedIpJpaEntityService->>DB: INSERT INTO blocked_ips
+    DB-->>BlockedIpJpaEntityService: BlockedIpJpaEntity
+    BlockedIpJpaEntityService->>BlockedIpJpaEntityService: mapper.toDto(entity)
+    BlockedIpJpaEntityService-->>SecurityMappingService: BlockedIpDto
 
     SecurityMappingService->>SecurityMapper: toModel(dto)
     SecurityMapper-->>SecurityMappingService: BlockedIpModel
@@ -1138,7 +1138,7 @@ sequenceDiagram
     participant UserSelfController
     participant UserSelfMappingService
     participant UserSelfService
-    participant UserEntityService
+    participant UserJpaEntityService
     participant AuthMapper
     participant AuditBizService
     participant DB
@@ -1148,10 +1148,10 @@ sequenceDiagram
 
     UserSelfController->>UserSelfMappingService: getProfile(userId)
     UserSelfMappingService->>UserSelfService: getProfile(userId)
-    UserSelfService->>UserEntityService: getUserById(userId)
-    UserEntityService->>DB: SELECT * FROM users WHERE id = ?
-    DB-->>UserEntityService: UserEntity
-    UserEntityService-->>UserSelfService: UserDto
+    UserSelfService->>UserJpaEntityService: getUserById(userId)
+    UserJpaEntityService->>DB: SELECT * FROM users WHERE id = ?
+    DB-->>UserJpaEntityService: UserJpaEntity
+    UserJpaEntityService-->>UserSelfService: UserDto
     UserSelfService-->>UserSelfMappingService: UserProfileDto
 
     UserSelfMappingService->>AuthMapper: toUserProfileModel(dto)
@@ -1165,14 +1165,14 @@ sequenceDiagram
     UserSelfController->>UserSelfMappingService: updateProfile(userId, request)
     UserSelfMappingService->>UserSelfService: updateProfile(userId, updateDto)
 
-    UserSelfService->>UserEntityService: getUserById(userId)
-    UserEntityService->>DB: SELECT * FROM users
-    DB-->>UserEntityService: UserEntity
+    UserSelfService->>UserJpaEntityService: getUserById(userId)
+    UserJpaEntityService->>DB: SELECT * FROM users
+    DB-->>UserJpaEntityService: UserJpaEntity
 
-    UserSelfService->>UserEntityService: update(updatedDto)
-    UserEntityService->>DB: UPDATE users SET nickname=?, phone=?
-    DB-->>UserEntityService: UserEntity
-    UserEntityService-->>UserSelfService: UserDto
+    UserSelfService->>UserJpaEntityService: update(updatedDto)
+    UserJpaEntityService->>DB: UPDATE users SET nickname=?, phone=?
+    DB-->>UserJpaEntityService: UserJpaEntity
+    UserJpaEntityService-->>UserSelfService: UserDto
 
     UserSelfService->>AuditBizService: log(PROFILE_UPDATED)
 
@@ -1192,8 +1192,8 @@ sequenceDiagram
     participant UserSelfController
     participant UserSelfMappingService
     participant UserSelfService
-    participant UserEntityService
-    participant UserSessionEntityService
+    participant UserJpaEntityService
+    participant UserSessionJpaEntityService
     participant AuditBizService
     participant Redis
     participant DB
@@ -1205,10 +1205,10 @@ sequenceDiagram
     UserSelfMappingService->>UserSelfService: changePassword(userId, dto, ipAddress)
 
     Note over UserSelfService: 현재 비밀번호 검증
-    UserSelfService->>UserEntityService: getUserById(userId)
-    UserEntityService->>DB: SELECT * FROM users
-    DB-->>UserEntityService: UserEntity
-    UserEntityService-->>UserSelfService: UserDto
+    UserSelfService->>UserJpaEntityService: getUserById(userId)
+    UserJpaEntityService->>DB: SELECT * FROM users
+    DB-->>UserJpaEntityService: UserJpaEntity
+    UserJpaEntityService-->>UserSelfService: UserDto
 
     UserSelfService->>UserSelfService: BCrypt.checkpw(<br/>currentPassword, dto.passwordHash)
 
@@ -1220,18 +1220,18 @@ sequenceDiagram
     UserSelfService->>UserSelfService: BCrypt.hashpw(newPassword)
 
     Note over UserSelfService: 비밀번호 업데이트
-    UserSelfService->>UserEntityService: updatePassword(userId, newHash)
-    UserEntityService->>DB: UPDATE users SET password_hash = ?
-    DB-->>UserEntityService: updated
+    UserSelfService->>UserJpaEntityService: updatePassword(userId, newHash)
+    UserJpaEntityService->>DB: UPDATE users SET password_hash = ?
+    DB-->>UserJpaEntityService: updated
 
     Note over UserSelfService: 모든 세션 무효화 (보안)
-    UserSelfService->>UserSessionEntityService: revokeAllByUserId(userId, "PASSWORD_CHANGED")
-    UserSessionEntityService->>DB: UPDATE user_sessions<br/>SET is_revoked = 1<br/>WHERE user_id = ?
-    DB-->>UserSessionEntityService: updated
+    UserSelfService->>UserSessionJpaEntityService: revokeAllByUserId(userId, "PASSWORD_CHANGED")
+    UserSessionJpaEntityService->>DB: UPDATE user_sessions<br/>SET is_revoked = 1<br/>WHERE user_id = ?
+    DB-->>UserSessionJpaEntityService: updated
 
-    Note over UserSessionEntityService: 모든 세션 캐시 삭제
-    UserSessionEntityService->>Redis: DEL session:* (해당 사용자)
-    Redis-->>UserSessionEntityService: OK
+    Note over UserSessionJpaEntityService: 모든 세션 캐시 삭제
+    UserSessionJpaEntityService->>Redis: DEL session:* (해당 사용자)
+    Redis-->>UserSessionJpaEntityService: OK
 
     UserSelfService->>AuditBizService: log(PASSWORD_CHANGED, ipAddress)
 
@@ -1249,7 +1249,7 @@ sequenceDiagram
     participant UserSelfController
     participant UserSelfMappingService
     participant UserSelfService
-    participant UserSessionEntityService
+    participant UserSessionJpaEntityService
     participant AuthMapper
     participant Redis
     participant DB
@@ -1260,10 +1260,10 @@ sequenceDiagram
 
     UserSelfController->>UserSelfMappingService: getUserSessions(userId, currentSessionId)
     UserSelfMappingService->>UserSelfService: getUserSessions(userId, currentSessionId)
-    UserSelfService->>UserSessionEntityService: getActiveSessionsByUserId(userId)
-    UserSessionEntityService->>DB: SELECT * FROM user_sessions<br/>WHERE user_id = ? AND is_revoked = 0
-    DB-->>UserSessionEntityService: List<SessionEntity>
-    UserSessionEntityService-->>UserSelfService: List<SessionDto>
+    UserSelfService->>UserSessionJpaEntityService: getActiveSessionsByUserId(userId)
+    UserSessionJpaEntityService->>DB: SELECT * FROM user_sessions<br/>WHERE user_id = ? AND is_revoked = 0
+    DB-->>UserSessionJpaEntityService: List<SessionEntity>
+    UserSessionJpaEntityService-->>UserSelfService: List<SessionDto>
 
     Note over UserSelfService: 현재 세션 표시
     UserSelfService->>UserSelfService: sessions.map {<br/>it.copy(isCurrent = it.sessionId == currentSessionId)<br/>}
@@ -1286,18 +1286,18 @@ sequenceDiagram
     UserSelfMappingService->>UserSelfService: revokeSession(userId, sessionId, currentSessionId)
 
     Note over UserSelfService: 본인 세션인지 확인
-    UserSelfService->>UserSessionEntityService: getByIdAndUserId(sessionId, userId)
-    UserSessionEntityService->>DB: SELECT * FROM user_sessions<br/>WHERE id = ? AND user_id = ?
-    DB-->>UserSessionEntityService: SessionEntity
+    UserSelfService->>UserSessionJpaEntityService: getByIdAndUserId(sessionId, userId)
+    UserSessionJpaEntityService->>DB: SELECT * FROM user_sessions<br/>WHERE id = ? AND user_id = ?
+    DB-->>UserSessionJpaEntityService: SessionEntity
 
     Note over UserSelfService: 현재 세션은 종료 불가
     UserSelfService->>UserSelfService: if session.sessionId == currentSessionId<br/>throw CannotRevokeCurrentSessionException
 
     Note over UserSelfService: 세션 무효화
-    UserSelfService->>UserSessionEntityService: revoke(sessionId, "USER_REVOKED")
-    UserSessionEntityService->>DB: UPDATE user_sessions<br/>SET is_revoked = 1
-    UserSessionEntityService->>Redis: DEL session:{sessionId}
-    Redis-->>UserSessionEntityService: OK
+    UserSelfService->>UserSessionJpaEntityService: revoke(sessionId, "USER_REVOKED")
+    UserSessionJpaEntityService->>DB: UPDATE user_sessions<br/>SET is_revoked = 1
+    UserSessionJpaEntityService->>Redis: DEL session:{sessionId}
+    Redis-->>UserSessionJpaEntityService: OK
 
     UserSelfService-->>UserSelfMappingService: true
     UserSelfMappingService-->>UserSelfController: true
@@ -1308,16 +1308,16 @@ sequenceDiagram
     UserSelfController->>UserSelfMappingService: revokeAllOtherSessions(userId, currentSessionId)
     UserSelfMappingService->>UserSelfService: revokeAllOtherSessions(userId, currentSessionId)
 
-    UserSelfService->>UserSessionEntityService: revokeAllExcept(userId, currentSessionId)
-    UserSessionEntityService->>DB: UPDATE user_sessions<br/>SET is_revoked = 1<br/>WHERE user_id = ?<br/>AND session_id != ?
-    DB-->>UserSessionEntityService: updatedCount (3)
+    UserSelfService->>UserSessionJpaEntityService: revokeAllExcept(userId, currentSessionId)
+    UserSessionJpaEntityService->>DB: UPDATE user_sessions<br/>SET is_revoked = 1<br/>WHERE user_id = ?<br/>AND session_id != ?
+    DB-->>UserSessionJpaEntityService: updatedCount (3)
 
-    Note over UserSessionEntityService: 해당 세션들 캐시 삭제
-    UserSessionEntityService->>Redis: DEL session:{sessionId1}
-    UserSessionEntityService->>Redis: DEL session:{sessionId2}
-    UserSessionEntityService->>Redis: DEL session:{sessionId3}
+    Note over UserSessionJpaEntityService: 해당 세션들 캐시 삭제
+    UserSessionJpaEntityService->>Redis: DEL session:{sessionId1}
+    UserSessionJpaEntityService->>Redis: DEL session:{sessionId2}
+    UserSessionJpaEntityService->>Redis: DEL session:{sessionId3}
 
-    UserSessionEntityService-->>UserSelfService: 3
+    UserSessionJpaEntityService-->>UserSelfService: 3
     UserSelfService-->>UserSelfMappingService: 3
     UserSelfMappingService-->>UserSelfController: 3
     UserSelfController-->>Client: 200 OK<br/>{revokedCount: 3,<br/>message: "3개의 세션이 종료되었습니다"}
