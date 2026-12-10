@@ -526,7 +526,7 @@ OAuth2 에러는 RFC 6749 표준 에러 코드를 사용합니다.
 ```json
 {
   "error": "invalid_request",
-  "error_description": "redirect_uri는 필수입니다"
+  "error_description": "redirect_uri 파라미터는 필수입니다"
 }
 ```
 

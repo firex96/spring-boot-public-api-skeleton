@@ -172,10 +172,6 @@ class GlobalExceptionHandler {
     protected fun handleNullPointerException(ex: NullPointerException): ResponseEntity<ErrorResponseModel> =
         respond(ErrorCode.NULL_POINT_ERROR, ErrorReason.SERVER_ERROR, ex)
 
-    @ExceptionHandler(NoSuchElementException::class)
-    protected fun handleNoSuchElementException(ex: NoSuchElementException): ResponseEntity<ErrorResponseModel> =
-        respond(ErrorCode.NOT_FOUND_ERROR, ErrorReason.TARGET_NOT_FOUND, ex)
-
     @ExceptionHandler(IOException::class)
     protected fun handleIOException(ex: IOException): ResponseEntity<ErrorResponseModel> =
         respond(ErrorCode.IO_ERROR, ErrorReason.SERVER_ERROR, ex)
@@ -188,10 +184,6 @@ class GlobalExceptionHandler {
     @ExceptionHandler(JacksonException::class)
     protected fun handleJacksonException(ex: JacksonException): ResponseEntity<ErrorResponseModel> =
         respond(ErrorCode.JACKSON_PROCESS_ERROR, ErrorReason.MALFORMED_BODY, ex)
-
-    @ExceptionHandler(IllegalArgumentException::class)
-    protected fun handleIllegalArgumentException(ex: IllegalArgumentException): ResponseEntity<ErrorResponseModel> =
-        respond(ErrorCode.NOT_VALID_ERROR, ErrorReason.INVALID_VALUE, ex)
 
     /**
      * 전용 핸들러가 없는 Spring 예외(`ErrorResponse`)는 그 상태와 그 상태의 코드로 응답한다. 상태가 보존되면 `Allow`·`Accept` 같은

@@ -183,6 +183,37 @@ class OAuth2AuthorizationE2ETest(
         }
     }
 
+    describe("POST /oauth2/token - 필수 파라미터가 없거나 비면 RFC 6749 invalid_request") {
+        // (grant_type, 빼거나 비울 파라미터, 함께 보낼 파라미터)
+        val cases =
+            listOf(
+                Triple("authorization_code", "code", mapOf("redirect_uri" to "https://client.example.com/callback")),
+                Triple("authorization_code", "redirect_uri", mapOf("code" to "any-code")),
+                Triple("refresh_token", "refresh_token", emptyMap()),
+            )
+        cases.forEach { (grantType, target, others) ->
+            listOf(null, "", "   ").forEach { value ->
+                val label = if (value == null) "없으면" else "'$value' 이면"
+                it("grant_type=$grantType 의 $target 이 $label 400 invalid_request") {
+                    val (clientId, clientSecret) = createOAuth2Client()
+                    val form =
+                        LinkedMultiValueMap<String, String>().apply {
+                            add("grant_type", grantType)
+                            add("client_id", clientId)
+                            add("client_secret", clientSecret)
+                            others.forEach { (k, v) -> add(k, v) }
+                            value?.let { add(target, it) }
+                        }
+
+                    val response = restTemplate.postForm<Map<String, Any>>("/oauth2/token", form)
+
+                    response.statusCode shouldBe HttpStatus.BAD_REQUEST
+                    response.body.shouldNotBeNull()["error"] shouldBe "invalid_request"
+                }
+            }
+        }
+    }
+
     describe("POST /oauth2/token - scope 는 승인·등록 범위를 넘을 수 없다") {
 
         fun refresh(clientId: String, clientSecret: String, refreshToken: String, scope: String) =

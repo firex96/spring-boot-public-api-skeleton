@@ -187,14 +187,13 @@ class GlobalExceptionHandlerTest(
 
             describe("Standard Exception Handlers") {
 
-                it("should handle IllegalArgumentException with a fixed reason") {
+                it("does not map IllegalArgumentException to a client status — it is an internal invariant failure (500)") {
                     mockMvc
                         .perform(get("/test/exception/illegal-argument"))
-                        .andExpect(status().isBadRequest)
-                        .andExpect(jsonPath("$.code").value("NOT_VALID_ERROR"))
-                        .andExpect(jsonPath("$.status").value(400))
-                        .andExpect(jsonPath("$.divisionCode").value("G011"))
-                        .andExpect(jsonPath("$.reason").value(ErrorReason.INVALID_VALUE))
+                        .andExpect(status().isInternalServerError)
+                        .andExpect(jsonPath("$.code").value("INTERNAL_SERVER_ERROR"))
+                        .andExpect(jsonPath("$.status").value(500))
+                        .andExpect(jsonPath("$.reason").value(ErrorReason.SERVER_ERROR))
                 }
 
                 it("should handle NullPointerException with 500 status in both HTTP and body") {
@@ -217,12 +216,12 @@ class GlobalExceptionHandlerTest(
                         .andExpect(jsonPath("$.reason").value(ErrorReason.SERVER_ERROR))
                 }
 
-                it("should handle NoSuchElementException with 404 status and a fixed reason") {
+                it("does not map NoSuchElementException to 404 — it is an internal invariant failure (500)") {
                     mockMvc
                         .perform(get("/test/exception/no-such-element"))
-                        .andExpect(status().isNotFound)
-                        .andExpect(jsonPath("$.code").value("NOT_FOUND_ERROR"))
-                        .andExpect(jsonPath("$.reason").value(ErrorReason.TARGET_NOT_FOUND))
+                        .andExpect(status().isInternalServerError)
+                        .andExpect(jsonPath("$.code").value("INTERNAL_SERVER_ERROR"))
+                        .andExpect(jsonPath("$.reason").value(ErrorReason.SERVER_ERROR))
                 }
 
                 it("should handle AuthorizationException with 403 FORBIDDEN_ERROR") {

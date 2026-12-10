@@ -15,7 +15,6 @@ object ErrorReason {
     const val MISSING_BODY = "요청 본문이 없습니다."
     const val INVALID_VALUE = "요청 값이 올바르지 않습니다."
     const val PATH_NOT_FOUND = "요청한 경로를 찾을 수 없습니다."
-    const val TARGET_NOT_FOUND = "요청한 대상을 찾을 수 없습니다."
     const val BAD_REQUEST = "잘못된 요청입니다."
     const val METHOD_NOT_ALLOWED = "허용되지 않는 요청 방식입니다."
     const val NOT_ACCEPTABLE = "요청한 응답 형식을 제공할 수 없습니다."

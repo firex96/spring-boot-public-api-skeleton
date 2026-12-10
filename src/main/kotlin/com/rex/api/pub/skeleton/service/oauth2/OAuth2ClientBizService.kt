@@ -8,6 +8,7 @@ import com.rex.api.pub.skeleton.exception.auth.ResourceNotFoundException
 import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2ClientJpaEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.oauth2.OAuth2TokenJpaEntityService
 import com.rex.api.pub.skeleton.util.logger
+import com.rex.api.pub.skeleton.util.matchesUserPassword
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -115,7 +116,7 @@ class OAuth2ClientBizService(
     /** 활성 클라이언트의 시크릿이 일치하면 true — 클라이언트 자격 인증. */
     fun validateClientCredentials(clientId: String, clientSecret: String): Boolean {
         val secretHash = oAuth2ClientEntityService.getActiveClientSecretHash(clientId) ?: return false
-        return passwordEncoder.matches(clientSecret, secretHash)
+        return passwordEncoder.matchesUserPassword(clientSecret, secretHash)
     }
 
     fun getActiveClient(clientId: String): OAuth2ClientDto? = oAuth2ClientEntityService.getActiveByClientId(clientId)

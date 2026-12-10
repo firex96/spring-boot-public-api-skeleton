@@ -47,6 +47,10 @@ class OAuth2AuthorizationBizService(
 ) {
     private val log = logger()
 
+    /** 토큰 요청의 필수 파라미터 — 없거나 비면 `invalid_request`. */
+    private fun String?.requireParameter(name: String): String =
+        takeUnless { it.isNullOrBlank() } ?: throw OAuth2Exception(ERROR_INVALID_REQUEST, "$name 파라미터는 필수입니다")
+
     companion object {
         private const val AUTHORIZATION_CODE_LENGTH = 32
         private const val AUTHORIZATION_CODE_VALIDITY_SECONDS = 600L // 10분
@@ -229,14 +233,15 @@ class OAuth2AuthorizationBizService(
         scope: String?,
         codeVerifier: String?,
     ): OidcTokenResponseDto = when (grantType) {
+        // 필수 파라미터 누락·빈 값은 클라이언트 입력 오류다 — RFC 6749 §5.2 invalid_request(JDK 예외로 상태를 정하지 않는다)
         GRANT_TYPE_AUTHORIZATION_CODE -> {
-            requireNotNull(code) { "code는 필수입니다" }
-            requireNotNull(redirectUri) { "redirect_uri는 필수입니다" }
-            exchangeAuthorizationCode(code = code, redirectUri = redirectUri, clientId = clientId, codeVerifier = codeVerifier)
+            val requiredCode = code.requireParameter("code")
+            val requiredRedirectUri = redirectUri.requireParameter("redirect_uri")
+            exchangeAuthorizationCode(code = requiredCode, redirectUri = requiredRedirectUri, clientId = clientId, codeVerifier = codeVerifier)
         }
         GRANT_TYPE_REFRESH_TOKEN -> {
-            requireNotNull(refreshToken) { "refresh_token은 필수입니다" }
-            refreshAccessToken(refreshTokenValue = refreshToken, clientId = clientId, clientSecret = clientSecret, scope = scope).toOidc()
+            val requiredRefreshToken = refreshToken.requireParameter("refresh_token")
+            refreshAccessToken(refreshTokenValue = requiredRefreshToken, clientId = clientId, clientSecret = clientSecret, scope = scope).toOidc()
         }
         GRANT_TYPE_CLIENT_CREDENTIALS -> clientCredentialsGrant(clientId = clientId, scope = scope).toOidc()
         else -> throw OAuth2Exception(ERROR_UNSUPPORTED_GRANT_TYPE, "지원하지 않는 grant_type입니다: $grantType")

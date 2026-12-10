@@ -22,7 +22,9 @@ import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSessionJpaEntit
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
 import com.rex.api.pub.skeleton.service.mfa.MfaChallengeBizService
 import com.rex.api.pub.skeleton.service.security.LoginAttemptBizService
+import com.rex.api.pub.skeleton.util.encodeUserPassword
 import com.rex.api.pub.skeleton.util.logger
+import com.rex.api.pub.skeleton.util.matchesUserPassword
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -123,7 +125,7 @@ class AuthBizService(
 
         // 사용자 조회·비밀번호 검증 — 존재하지 않는 ID 도 같은 메시지·같은 기록(계정 열거 방지)
         val user = userEntityService.getActiveUserByLoginId(request.loginId)
-        if (user == null || user.passwordHash == null || !passwordEncoder.matches(request.password, user.passwordHash)) {
+        if (user == null || !passwordEncoder.matchesUserPassword(request.password, user.passwordHash)) {
             // 실패 기록 — 임계 도달 시 계정 잠금(Redis)·IP 자동 차단(DB). 호출자의 noRollbackFor 로 예외 뒤에도 커밋된다
             loginAttemptBizService.recordFailedAttempt(request.loginId, ipAddress)
             auditBizService.logLoginFailure(request.loginId, ipAddress, request.deviceInfo, FAILURE_INVALID_CREDENTIALS)
@@ -202,7 +204,7 @@ class AuthBizService(
         val user =
             userEntityService.getUserById(userId)
                 ?: throw AuthenticationException("사용자를 찾을 수 없습니다")
-        if (user.passwordHash == null || !passwordEncoder.matches(request.currentPassword, user.passwordHash)) {
+        if (!passwordEncoder.matchesUserPassword(request.currentPassword, user.passwordHash)) {
             throw AuthenticationException("현재 비밀번호가 올바르지 않습니다")
         }
 
@@ -240,8 +242,7 @@ class AuthBizService(
             groups = groups,
         )
 
-    private fun encodePassword(raw: String): String =
-        passwordEncoder.encode(raw) ?: throw IllegalStateException("PasswordEncoder 가 null 을 반환했다")
+    private fun encodePassword(raw: String): String = passwordEncoder.encodeUserPassword(raw)
 
     companion object {
         /** 로그인 실패 감사의 사유 — `audit_logs.failure_reason`. 사용자에게 내보내는 메시지와 별개다(계정 열거 방지). */

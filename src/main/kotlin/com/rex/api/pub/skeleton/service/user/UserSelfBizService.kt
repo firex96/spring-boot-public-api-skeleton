@@ -18,7 +18,9 @@ import com.rex.api.pub.skeleton.service.auth.SessionCacheBizService
 import com.rex.api.pub.skeleton.service.auth.UserSessionRevocationBizService
 import com.rex.api.pub.skeleton.service.notification.MailSender
 import com.rex.api.pub.skeleton.util.TokenHasher
+import com.rex.api.pub.skeleton.util.encodeUserPassword
 import com.rex.api.pub.skeleton.util.logger
+import com.rex.api.pub.skeleton.util.matchesUserPassword
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -127,7 +129,7 @@ class UserSelfBizService(
             ?: throw ResourceNotFoundException("사용자를 찾을 수 없습니다")
 
         // 현재 비밀번호 확인
-        if (!passwordEncoder.matches(request.currentPassword, user.passwordHash)) {
+        if (!passwordEncoder.matchesUserPassword(request.currentPassword, user.passwordHash)) {
             return false
         }
 
@@ -300,8 +302,7 @@ class UserSelfBizService(
         }
     }
 
-    private fun encodePassword(raw: String): String =
-        passwordEncoder.encode(raw) ?: throw IllegalStateException("PasswordEncoder 가 null 을 반환했다")
+    private fun encodePassword(raw: String): String = passwordEncoder.encodeUserPassword(raw)
 
     /** Entity 의 `isValid()` 와 같은 판정 — 미사용·미만료. */
     private fun PasswordResetTokenDto.isValid(): Boolean = !isUsed && LocalDateTime.now().isBefore(expiresAt)
