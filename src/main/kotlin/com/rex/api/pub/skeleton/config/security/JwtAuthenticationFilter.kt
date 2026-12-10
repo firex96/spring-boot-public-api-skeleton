@@ -20,7 +20,6 @@ class JwtAuthenticationFilter(
 
     companion object {
         private const val AUTHORIZATION_HEADER = "Authorization"
-        private const val BEARER_PREFIX = "Bearer "
         private const val USERINFO_PATH = "/oauth2/userinfo"
     }
 
@@ -66,12 +65,5 @@ class JwtAuthenticationFilter(
         filterChain.doFilter(request, response)
     }
 
-    private fun extractToken(request: HttpServletRequest): String? {
-        val header = request.getHeader(AUTHORIZATION_HEADER)
-        return if (header != null && header.startsWith(BEARER_PREFIX)) {
-            header.substring(BEARER_PREFIX.length)
-        } else {
-            null
-        }
-    }
+    private fun extractToken(request: HttpServletRequest): String? = extractBearerToken(request.getHeader(AUTHORIZATION_HEADER))
 }

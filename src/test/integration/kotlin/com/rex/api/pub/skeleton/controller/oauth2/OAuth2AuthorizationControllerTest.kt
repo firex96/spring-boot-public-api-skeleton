@@ -19,6 +19,8 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.verify
+import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.not
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.context.annotation.Import
@@ -32,7 +34,7 @@ import org.springframework.test.web.servlet.post
  *
  * OAuth2 Authorization Server API (토큰 발급, 검증, 취소) 엔드포인트를 테스트합니다.
  * 컨트롤러는 `OAuth2AuthorizationMappingService` 만 주입받고 Model 을 응답한다 — 판정(`AuthorizeDecisionModel`)에 따른 리다이렉트와
- * `@ExceptionHandler` 의 상태 매핑이 이 테스트의 대상이다. JSON 필드명 단언은 DTO 시절과 글자 동일(응답 계약 무변경).
+ * `@ExceptionHandler` 의 상태 매핑이 이 테스트의 대상이다. introspection 키는 RFC 7662 이름이고 값이 없는 키는 응답에서 빠진다.
  *
  * 테스트 실행:
  * ```bash
@@ -320,6 +322,8 @@ class OAuth2AuthorizationControllerTest(
                     }.andExpect {
                         status { isBadRequest() }
                         jsonPath("$.error") { value("unsupported_grant_type") }
+                        // null 키는 본문에 없다 — jsonPath 의 doesNotExist 는 값이 null 인 키도 통과시켜 쓸 수 없다
+                        content { string(not(containsString("error_uri"))) }
                     }
                 }
             }
@@ -398,8 +402,13 @@ class OAuth2AuthorizationControllerTest(
                         status { isOk() }
                         jsonPath("$.active") { value(true) }
                         jsonPath("$.scope") { value("openid profile email") }
-                        jsonPath("$.clientId") { value("web-app") }
+                        jsonPath("$.client_id") { value("web-app") }
+                        jsonPath("$.token_type") { value("Bearer") }
                         jsonPath("$.username") { value("testuser") }
+                        // RFC 7662 이름만 — camelCase 키는 없고, null 인 nbf 는 키째 빠진다
+                        jsonPath("$.clientId") { doesNotExist() }
+                        jsonPath("$.tokenType") { doesNotExist() }
+                        content { string(not(containsString("\"nbf\""))) }
                     }
                 }
             }
@@ -430,7 +439,7 @@ class OAuth2AuthorizationControllerTest(
                         param("client_secret", "client-secret")
                     }.andExpect {
                         status { isOk() }
-                        jsonPath("$.active") { value(false) }
+                        content { string("""{"active":false}""") }
                     }
                 }
             }

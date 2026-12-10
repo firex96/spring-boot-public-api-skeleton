@@ -1,18 +1,20 @@
 package com.rex.api.pub.skeleton.model.oauth2
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
 
-/** 토큰 검사 응답(RFC 7662) — `POST /oauth2/introspect`. 필드 이름은 기존 DTO 계약(camelCase) 그대로. */
+/** 토큰 검사 응답(RFC 7662 §2.2) — `POST /oauth2/introspect`. 키는 RFC 이름이고 null 키는 생략한다 — 비활성은 `{"active": false}` 만 나간다. */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 data class TokenIntrospectionResponseModel(
     @field:JsonProperty("active")
     val active: Boolean,
     @field:JsonProperty("scope")
     val scope: String?,
-    @field:JsonProperty("clientId")
+    @field:JsonProperty("client_id")
     val clientId: String?,
     @field:JsonProperty("username")
     val username: String?,
-    @field:JsonProperty("tokenType")
+    @field:JsonProperty("token_type")
     val tokenType: String?,
     @field:JsonProperty("exp")
     val exp: Long?,

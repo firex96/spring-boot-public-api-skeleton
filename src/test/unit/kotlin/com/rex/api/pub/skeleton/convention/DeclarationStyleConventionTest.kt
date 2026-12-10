@@ -100,9 +100,10 @@ class DeclarationStyleConventionTest : BehaviorSpec({
         /** kotlin.Metadata.kind — 1 = 클래스. 2(파일 파사드)·3(합성)·4/5(멀티파일) 는 선언 규약의 대상이 아니다. */
         private const val KOTLIN_CLASS_KIND = 1
 
-        /** 외부 계약(OIDC Discovery·UserInfo 표준 필드명)이라 snake_case 를 쓰는 Model — 그 외 Model 은 프로퍼티명과 같아야 한다. */
-        // OIDC Discovery · userinfo · 토큰 응답(RFC 6749 §5.1) · 오류 응답(§5.2)
-        private val SNAKE_CASE_CONTRACT = setOf("OpenIdConfigurationModel", "UserInfoModel", "OidcTokenResponseModel", "OAuth2ErrorResponseModel")
+        /** 외부 계약(OIDC Discovery·UserInfo·OAuth2 토큰·오류·introspection 표준 필드명)이라 snake_case 를 쓰는 Model — 그 외 Model 은 프로퍼티명과 같아야 한다. */
+        // OIDC Discovery · userinfo · 토큰 응답(RFC 6749 §5.1) · 오류 응답(§5.2) · introspection(RFC 7662)
+        private val SNAKE_CASE_CONTRACT =
+            setOf("OpenIdConfigurationModel", "UserInfoModel", "OidcTokenResponseModel", "OAuth2ErrorResponseModel", "TokenIntrospectionResponseModel")
 
         private fun scan(vararg packages: String): List<KClass<*>> {
             val provider = ClassPathScanningCandidateComponentProvider(false).apply { addIncludeFilter { _, _ -> true } }

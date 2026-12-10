@@ -938,7 +938,7 @@ curl -X POST https://api.example.com/oauth2/token \
 | token | Y | 검증할 토큰 |
 | token_type_hint | N | `access_token` 또는 `refresh_token` |
 | client_id | Y | 클라이언트 ID |
-| client_secret | N | 클라이언트 시크릿 |
+| client_secret | Y | 클라이언트 시크릿(시크릿 없는 클라이언트 인증은 거절한다) |
 
 #### Response `200 OK`
 
@@ -971,7 +971,7 @@ curl -X POST https://api.example.com/oauth2/token \
 | token | Y | 취소할 토큰 |
 | token_type_hint | N | `access_token` 또는 `refresh_token` |
 | client_id | Y | 클라이언트 ID |
-| client_secret | N | 클라이언트 시크릿 |
+| client_secret | Y | 클라이언트 시크릿(시크릿 없는 클라이언트 인증은 거절한다) |
 
 #### Response `200 OK`
 
@@ -1047,7 +1047,7 @@ ID Token 검증을 위한 공개 키 정보를 반환합니다.
 
 ---
 
-### GET /oauth2/userinfo
+### GET·POST /oauth2/userinfo
 
 사용자 정보 조회 (OIDC Core §5.3)
 

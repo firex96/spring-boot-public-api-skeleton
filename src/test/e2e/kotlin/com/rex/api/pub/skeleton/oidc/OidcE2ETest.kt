@@ -244,6 +244,46 @@ class OidcE2ETest(
                 userinfo("invalid-token").statusCode shouldBe HttpStatus.UNAUTHORIZED
             }
         }
+
+        context("POST 로 부르면 (OIDC Core §5.3.1 — GET·POST 를 받는다)") {
+            fun userinfoPost(token: String?) =
+                restTemplate.exchange(
+                    "/oauth2/userinfo",
+                    HttpMethod.POST,
+                    HttpEntity<Void>(HttpHeaders().apply { token?.let { setBearerAuth(it) } }),
+                    String::class.java,
+                )
+
+            it("GET 과 같은 200 본문을 준다") {
+                val user = newUser()
+                val token = restTemplate.authorizationServerTokens(resources, user.loginId, "openid profile email")["access_token"] as String
+
+                val post = userinfoPost(token)
+
+                post.statusCode shouldBe HttpStatus.OK
+                post.body shouldBe userinfo(token).body
+            }
+
+            it("토큰이 없으면 401") {
+                userinfoPost(null).statusCode shouldBe HttpStatus.UNAUTHORIZED
+            }
+        }
+    }
+
+    describe("Bearer 스킴은 대소문자를 구분하지 않는다 (RFC 9110 §11.1)") {
+        it("소문자 bearer 로 보낸 로그인 토큰으로 GET /users/me 가 200") {
+            val user = restTemplate.createAndLoginUser(resources, "e2e_bearer_")
+
+            val response =
+                restTemplate.exchange(
+                    "/users/me",
+                    HttpMethod.GET,
+                    HttpEntity<Void>(HttpHeaders().apply { set(HttpHeaders.AUTHORIZATION, "bearer ${user.accessToken}") }),
+                    String::class.java,
+                )
+
+            response.statusCode shouldBe HttpStatus.OK
+        }
     }
 
     describe("OIDC Discovery와 JWKS 연동 검증") {

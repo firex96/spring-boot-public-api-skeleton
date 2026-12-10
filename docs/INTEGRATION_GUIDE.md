@@ -1356,18 +1356,15 @@ curl -X POST https://api.example.com/oauth2/introspect \
   -d "token={access_token}"
 ```
 
-**응답** (필드 이름은 camelCase 입니다. client_credentials 토큰은 사용자가 없어 `username`·`sub` 가 `null` 입니다):
+**응답** (키는 RFC 7662 이름이고 값이 없는 키는 빠집니다. client_credentials 토큰은 사용자가 없어 `username`·`sub` 가 없습니다):
 ```json
 {
   "active": true,
   "scope": "your.scope",
-  "clientId": "your-client-id",
-  "username": null,
-  "tokenType": "Bearer",
+  "client_id": "your-client-id",
+  "token_type": "Bearer",
   "exp": 1767225600,
   "iat": 1767222000,
-  "nbf": null,
-  "sub": null,
   "aud": "your-client-id",
   "iss": "https://api.example.com",
   "jti": "…"
@@ -1437,7 +1434,7 @@ def introspect(auth_base_url: str, client_id: str, client_secret: str, token: st
         timeout=TIMEOUT_SECONDS,
     )
     response.raise_for_status()
-    return response.json()  # {"active": bool, "scope": ..., "clientId": ..., ...}
+    return response.json()  # {"active": bool, "scope": ..., "client_id": ..., ...} — 비활성은 {"active": false} 만
 
 
 # 사용 예시
@@ -1559,7 +1556,7 @@ router.get('/oauth/callback', async (req, res) => {
 
 ### 3. 받은 토큰의 쓰임
 
-- `GET /oauth2/userinfo` — `openid` scope 를 받은 access token 으로 사용자 정보를 조회합니다.
+- `GET`·`POST /oauth2/userinfo` — `openid` scope 를 받은 access token 으로 사용자 정보를 조회합니다(토큰은 `Authorization` 헤더).
 - `id_token` — RS256 으로 서명되며 `/.well-known/jwks.json` 의 공개키로 검증합니다.
 - access token 은 HMAC 서명이라 JWKS 로 검증할 수 없습니다. 자원 서버는 [`/oauth2/introspect`](#3-자원-서버에서-토큰-검사) 로 검사합니다.
 - `/users/me` 등 이 스켈레톤의 1st-party API 는 이 토큰을 받지 않습니다(`/auth/login` 계열 토큰 전용).

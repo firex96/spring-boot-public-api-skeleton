@@ -1,5 +1,6 @@
 package com.rex.api.pub.skeleton.controller.oidc
 
+import com.rex.api.pub.skeleton.config.security.extractBearerToken
 import com.rex.api.pub.skeleton.exception.oauth2.OAuth2Exception
 import com.rex.api.pub.skeleton.model.oauth2.OAuth2ErrorResponseModel
 import com.rex.api.pub.skeleton.model.oidc.OpenIdConfigurationModel
@@ -15,6 +16,8 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestMethod
 import org.springframework.web.bind.annotation.RestController
 
 @Tag(name = "OpenID Connect", description = "OIDC Discovery, JWKS, UserInfo 엔드포인트")
@@ -34,14 +37,14 @@ class OidcController(
 
     @Operation(
         summary = "UserInfo 조회",
-        description = "이 인가 서버가 발급한 access 토큰(openid scope)으로 사용자 정보 조회. 1st-party 로그인 토큰은 받지 않는다",
+        description = "이 인가 서버가 발급한 access 토큰(openid scope)으로 사용자 정보 조회. 1st-party 로그인 토큰은 받지 않는다. GET·POST(OIDC Core §5.3.1) — 토큰은 Authorization 헤더로만 받는다",
     )
-    @GetMapping("/oauth2/userinfo", produces = [MediaType.APPLICATION_JSON_VALUE])
+    @RequestMapping("/oauth2/userinfo", method = [RequestMethod.GET, RequestMethod.POST], produces = [MediaType.APPLICATION_JSON_VALUE])
     fun getUserInfo(
         @RequestHeader(HttpHeaders.AUTHORIZATION, required = false) authorization: String?,
     ): ResponseEntity<UserInfoModel> {
         val accessToken =
-            authorization?.takeIf { it.startsWith(BEARER_PREFIX, ignoreCase = true) }?.substring(BEARER_PREFIX.length)?.trim()
+            extractBearerToken(authorization)
                 ?: throw OAuth2Exception(OAuth2AuthorizationBizService.ERROR_INVALID_TOKEN, "Bearer 토큰이 필요합니다")
         return ResponseEntity.ok(mappingService.getUserInfo(accessToken))
     }
@@ -59,9 +62,5 @@ class OidcController(
         return ResponseEntity.status(if (insufficientScope) HttpStatus.FORBIDDEN else HttpStatus.UNAUTHORIZED)
             .header(HttpHeaders.WWW_AUTHENTICATE, challenge)
             .body(mappingService.toErrorModel(e))
-    }
-
-    companion object {
-        private const val BEARER_PREFIX = "Bearer "
     }
 }
