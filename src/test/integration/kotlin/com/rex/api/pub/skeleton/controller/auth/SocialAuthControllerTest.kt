@@ -4,7 +4,9 @@ import com.ninjasquad.springmockk.MockkBean
 import com.rex.api.pub.skeleton.config.security.browser.BrowserSessionAuthenticator
 import com.rex.api.pub.skeleton.config.security.browser.MfaPendingTokenStore
 import com.rex.api.pub.skeleton.dto.auth.SocialLoginRequestDto
+import com.rex.api.pub.skeleton.enums.ErrorCode
 import com.rex.api.pub.skeleton.enums.auth.SocialProvider
+import com.rex.api.pub.skeleton.exception.CodedException
 import com.rex.api.pub.skeleton.model.auth.LoginOutcomeModel
 import com.rex.api.pub.skeleton.model.auth.TokenResponseModel
 import com.rex.api.pub.skeleton.service.mapping.SocialAuthMappingService
@@ -23,6 +25,8 @@ import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 /**
  * SocialAuthController 통합 테스트.
@@ -120,6 +124,33 @@ class SocialAuthControllerTest(
                     }.andExpect {
                         status { isFound() }
                         header { string("Location", "/demo/auth/callback?error=access+denied&error_description=a%26b%23c+d") }
+                    }
+                }
+            }
+        }
+
+        Given("GET /auth/oauth2/{provider}/callback - 로그인 처리 중 예상하지 못한 오류") {
+            listOf(
+                "업무 예외가 아닌 예외" to RuntimeException("internal detail"),
+                "5xx 업무 예외" to CodedException(ErrorCode.INTERNAL_SERVER_ERROR, "internal detail"),
+            ).forEach { (name, failure) ->
+                When("로그인 처리가 $name 을 던지면") {
+                    every { socialAuthMappingService.consumeState(SocialProvider.GOOGLE, any(), "issued") } returns true
+                    every { clientIpResolver.resolve(any()) } returns "127.0.0.1"
+                    every { socialAuthMappingService.socialLoginForBrowser(SocialProvider.GOOGLE, "provider-code", "issued", any(), any()) } throws failure
+
+                    Then("server_error 와 고정 문장으로 콜백 페이지에 302 하고, 세션 로그인·2차 인증 대기를 만들지 않는다") {
+                        val description = URLEncoder.encode(SocialAuthController.DESCRIPTION_SERVER, StandardCharsets.UTF_8)
+                        mockMvc.get("/auth/oauth2/google/callback") {
+                            param("code", "provider-code")
+                            param("state", "issued")
+                        }.andExpect {
+                            status { isFound() }
+                            header { string("Location", "/demo/auth/callback?error=${SocialAuthController.ERROR_SERVER}&error_description=$description") }
+                        }
+
+                        verify(exactly = 0) { browserSessionAuthenticator.signIn(any(), any(), any()) }
+                        verify(exactly = 0) { mfaPendingTokenStore.begin(any(), any()) }
                     }
                 }
             }

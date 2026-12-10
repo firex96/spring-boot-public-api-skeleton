@@ -74,8 +74,9 @@ OAuth2 인증 완료 후 Provider로부터의 콜백을 처리하고, 프론트�
 
 ### 대안 흐름
 - **A0: state 불일치·만료·재사용·다른 세션** → 코드 교환 없이 `/demo/auth/callback?error=invalid_state` 로 리다이렉트(로그인 CSRF 차단)
-- **A1: 인증 실패** → 프론트엔드 error 페이지로 리다이렉트
-- **A2: Provider API 오류** → 프론트엔드 error 페이지로 리다이렉트
+- **A1: 연동되지 않은 소셜 계정** → `/demo/auth/callback?error=social_account_not_linked`(고정 `error_description`), 실패 감사 기록
+- **A2: 계정 잠금·차단 IP·provider 통신 실패 등 업무 4xx** → `/demo/auth/callback?error=login_failed`(고정 `error_description`)
+- **A3: 그 밖의 예상하지 못한 오류** → `/demo/auth/callback?error=server_error`(고정 `error_description`) — 세 경우 모두 세션 로그인·2차 인증 대기를 만들지 않는다
 
 ### 입력
 - Path: `{provider}` - NAVER, KAKAO, GOOGLE 중 하나

@@ -13,6 +13,7 @@ import com.rex.api.pub.skeleton.enums.auth.UserStatus
 import com.rex.api.pub.skeleton.exception.auth.AccountLockedException
 import com.rex.api.pub.skeleton.exception.auth.AuthenticationException
 import com.rex.api.pub.skeleton.exception.auth.ForbiddenException
+import com.rex.api.pub.skeleton.exception.auth.SocialAccountNotLinkedException
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSocialAccountEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
@@ -114,7 +115,7 @@ class SocialAuthBizService(
                 userAgent = deviceInfo,
                 reason = "연동되지 않은 소셜 계정",
             )
-            throw AuthenticationException("연동되지 않은 소셜 계정입니다. 먼저 계정에 소셜 로그인을 연동해주세요.")
+            throw SocialAccountNotLinkedException()
         }
 
         val user = userEntityService.getUserById(socialAccount.userId)

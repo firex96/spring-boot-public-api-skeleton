@@ -3,9 +3,13 @@ package com.rex.api.pub.skeleton.auth
 import com.ninjasquad.springmockk.MockkBean
 import com.rex.api.pub.skeleton.client.social.GoogleOAuth2Client
 import com.rex.api.pub.skeleton.config.TestcontainersConfiguration
+import com.rex.api.pub.skeleton.config.security.browser.BrowserSecurityPaths
+import com.rex.api.pub.skeleton.controller.auth.SocialAuthController
 import com.rex.api.pub.skeleton.dto.auth.OAuth2TokenResponse
 import com.rex.api.pub.skeleton.dto.auth.SocialUserInfo
+import com.rex.api.pub.skeleton.enums.auth.AuditEventType
 import com.rex.api.pub.skeleton.enums.auth.SocialProvider
+import com.rex.api.pub.skeleton.persistence.jpa.repository.auth.audit.AuditLogRepository
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSocialAccountEntityService
 import com.rex.api.pub.skeleton.service.mfa.MfaBizService
@@ -27,6 +31,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.data.domain.PageRequest
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.TestPropertySource
@@ -60,6 +65,7 @@ class SocialBrowserLoginIntegrationTest(
     private val userSocialAccountEntityService: UserSocialAccountEntityService,
     private val loginAttemptBizService: LoginAttemptBizService,
     private val mfaBizService: MfaBizService,
+    private val auditLogRepository: AuditLogRepository,
 ) : DescribeSpec() {
     @MockkBean
     lateinit var googleClient: GoogleOAuth2Client
@@ -125,6 +131,20 @@ class SocialBrowserLoginIntegrationTest(
         response.location() shouldNotContain "access_token"
         response.location() shouldNotContain "refresh_token"
     }
+
+    /** 실패 콜백의 공통 단언 — 기대한 `error` 와 고정 문장으로 데모 콜백에 302 하고, 로그인도 2차 인증 대기도 만들지 않는다. */
+    private fun assertFailureRedirect(cookie: String, response: HttpResponse<String>, error: String, description: String) {
+        response.statusCode() shouldBe 302
+        response.location() shouldBe "/demo/auth/callback?error=$error&error_description=${URLEncoder.encode(description, StandardCharsets.UTF_8)}"
+        val session = sessionCookie(response) ?: cookie
+        postSessionToken(session, csrfOf(session)).statusCode() shouldBe 401
+        // 2차 인증 대기가 없으면 2단계 화면은 로그인 화면으로 돌려보낸다
+        val mfaPage = get("/auth/mfa", session)
+        mfaPage.statusCode() shouldBe 302
+        mfaPage.location() shouldStartWith BrowserSecurityPaths.OAUTH2_LOGIN
+    }
+
+    private fun socialFailureAuditCount(): Long = auditLogRepository.findByEventType(AuditEventType.SOCIAL_LOGIN_FAILURE, PageRequest.of(0, 1)).totalElements
 
     /** 연동된 계정으로 콜백까지 마친 브라우저 세션 쿠키. */
     private fun loginThroughCallback(): String {
@@ -313,15 +333,44 @@ class SocialBrowserLoginIntegrationTest(
             }
         }
 
+        describe("콜백 로그인 처리 실패 — JSON 오류 대신 콜백 페이지로 보낸다") {
+            it("연동되지 않은 소셜 계정은 social_account_not_linked 이고 실패 감사가 커밋된다") {
+                val before = socialFailureAuditCount()
+                val (cookie, state) = startAuthorization()
+
+                val callback = callbackWithState(cookie, "google", state)
+
+                assertFailureRedirect(cookie, callback, SocialAuthController.ERROR_NOT_LINKED, SocialAuthController.DESCRIPTION_NOT_LINKED)
+                socialFailureAuditCount() shouldBe before + 1
+            }
+
+            it("provider 통신 실패는 401 로 감싸져 login_failed 이고, provider 오류 원문이 URL 에 없다") {
+                every { googleClient.getAccessToken(any(), any()) } throws RuntimeException("provider raw error")
+                val before = socialFailureAuditCount()
+                val (cookie, state) = startAuthorization()
+
+                val callback = callbackWithState(cookie, "google", state)
+
+                assertFailureRedirect(cookie, callback, SocialAuthController.ERROR_LOGIN_FAILED, SocialAuthController.DESCRIPTION_LOGIN_FAILED)
+                callback.location() shouldNotContain "provider"
+                socialFailureAuditCount() shouldBe before + 1
+            }
+        }
+
         describe("로그인 보호 — 잠긴 계정은 소셜로도 로그인하지 못한다") {
-            it("비밀번호 실패로 잠긴 계정의 콜백·네이티브 코드 교환은 423 이고, 잠금을 풀면 다시 된다") {
+            it("비밀번호 실패로 잠긴 계정의 콜백은 login_failed 리다이렉트·네이티브 코드 교환은 423 이고, 잠금을 풀면 다시 된다") {
                 every { googleClient.getUserInfo(any()) } returns
                     SocialUserInfo(provider = SocialProvider.GOOGLE, providerId = LINKED_PROVIDER_ID, email = null, name = null, profileImage = null)
                 repeat(5) { loginAttemptBizService.recordFailedAttempt(linkedLoginId, null) }
                 loginAttemptBizService.isUserLocked(linkedLoginId) shouldBe true
                 try {
                     val (cookie, state) = startAuthorization()
-                    callbackWithState(cookie, "google", state).statusCode() shouldBe 423
+                    assertFailureRedirect(
+                        cookie,
+                        callbackWithState(cookie, "google", state),
+                        SocialAuthController.ERROR_LOGIN_FAILED,
+                        SocialAuthController.DESCRIPTION_LOGIN_FAILED,
+                    )
 
                     nativeLogin().statusCode() shouldBe 423
                 } finally {

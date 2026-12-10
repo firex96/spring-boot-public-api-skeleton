@@ -335,7 +335,7 @@ OAuth Provider로부터의 콜백을 처리합니다. state 를 먼저 소비하
 #### Response `302 Redirect`
 
 성공: `/demo/auth/callback` (쿼리 없음) — 페이지가 `POST /auth/session/token` 으로 토큰을 받는다
-실패: `/demo/auth/callback?error=...&error_description=...` (`invalid_state` 포함)
+실패: `/demo/auth/callback?error=...&error_description=...` — `invalid_state`·`missing_code`·provider 가 준 `error`, 로그인 처리 실패는 `social_account_not_linked`(미연동)·`login_failed`(계정 잠금·차단 IP·provider 통신 실패 등 4xx)·`server_error`(그 밖). `error_description` 은 이 세 코드에서 고정 문장이다
 
 ---
 

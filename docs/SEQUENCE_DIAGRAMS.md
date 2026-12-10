@@ -452,7 +452,8 @@ sequenceDiagram
         SocialAuthBizService->>UserSocialAccountEntityService: getByProviderAndProviderId(provider, providerId)
         alt 연동된 계정 없음
             SocialAuthBizService->>AuditBizService: logSocialLoginFailure(...)
-            SocialAuthBizService-->>SocialAuthController: AuthenticationException (401)
+            SocialAuthBizService-->>SocialAuthController: SocialAccountNotLinkedException (401)
+            SocialAuthController-->>Browser: 302 /demo/auth/callback?error=social_account_not_linked
         else 연동된 계정
             SocialAuthBizService->>AuthBizService: createSession(user, ...)
             AuthBizService-->>SocialAuthBizService: TokenResponseDto

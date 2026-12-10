@@ -7,10 +7,13 @@ import com.rex.api.pub.skeleton.config.security.browser.MfaPendingTokenStore
 import com.rex.api.pub.skeleton.controller.auth.support.toResponseEntity
 import com.rex.api.pub.skeleton.dto.auth.SocialLoginRequestDto
 import com.rex.api.pub.skeleton.enums.auth.SocialProvider
+import com.rex.api.pub.skeleton.exception.CodedException
+import com.rex.api.pub.skeleton.exception.auth.SocialAccountNotLinkedException
 import com.rex.api.pub.skeleton.model.auth.BrowserLoginOutcomeModel
 import com.rex.api.pub.skeleton.model.auth.SocialAccountModel
 import com.rex.api.pub.skeleton.service.mapping.SocialAuthMappingService
 import com.rex.api.pub.skeleton.util.ClientIpResolver
+import com.rex.api.pub.skeleton.util.logger
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.servlet.http.HttpServletRequest
@@ -39,6 +42,18 @@ class SocialAuthController(
     private val browserSessionAuthenticator: BrowserSessionAuthenticator,
     private val mfaPendingTokenStore: MfaPendingTokenStore,
 ) {
+    companion object {
+        // 콜백의 로그인 처리 실패 — error_description 은 고정 문장이다(예외 메시지를 URL 에 싣지 않는다). 테스트가 참조한다
+        const val ERROR_NOT_LINKED = "social_account_not_linked"
+        const val ERROR_LOGIN_FAILED = "login_failed"
+        const val ERROR_SERVER = "server_error"
+        const val DESCRIPTION_NOT_LINKED = SocialAccountNotLinkedException.MESSAGE
+        const val DESCRIPTION_LOGIN_FAILED = "소셜 로그인에 실패했습니다."
+        const val DESCRIPTION_SERVER = "일시적인 오류로 로그인하지 못했습니다."
+    }
+
+    private val log = logger()
+
     @Operation(
         summary = "소셜 로그인 시작",
         description = "브라우저 세션에 묶인 state 를 발급하고 provider 인가 화면으로 302 한다. 브라우저가 이 경로로 직접 이동한다",
@@ -82,15 +97,21 @@ class SocialAuthController(
             return
         }
 
-        // 로그인 처리 — 토큰은 URL 에 싣지 않는다. 서버에 맡기고(교환 대기) 브라우저 세션에 로그인시킨 뒤 쿼리 없이 리다이렉트한다
+        // 로그인 처리 — 토큰은 URL 에 싣지 않는다. 서버에 맡기고(교환 대기) 브라우저 세션에 로그인시킨 뒤 쿼리 없이 리다이렉트한다.
+        // 실패도 콜백 페이지로 보낸다 — try 는 로그인 처리만 감싸고, 세션 로그인·2차 인증 대기는 성공 결과에서만 만든다
         val outcome =
-            socialAuthMappingService.socialLoginForBrowser(
-                provider = provider,
-                code = code,
-                state = state,
-                deviceInfo = httpRequest.getHeader("User-Agent"),
-                ipAddress = clientIpResolver.resolve(httpRequest),
-            )
+            try {
+                socialAuthMappingService.socialLoginForBrowser(
+                    provider = provider,
+                    code = code,
+                    state = state,
+                    deviceInfo = httpRequest.getHeader("User-Agent"),
+                    ipAddress = clientIpResolver.resolve(httpRequest),
+                )
+            } catch (e: Exception) {
+                redirectLoginFailure(httpResponse, provider, e)
+                return
+            }
         when (outcome) {
             is BrowserLoginOutcomeModel.SignedIn -> {
                 browserSessionAuthenticator.signIn(httpRequest, httpResponse, outcome.principal)
@@ -161,6 +182,27 @@ class SocialAuthController(
     ): ResponseEntity<List<SocialAccountModel>> {
         val accounts = socialAuthMappingService.getSocialAccounts(user.userId)
         return ResponseEntity.ok(accounts)
+    }
+
+    /**
+     * 콜백의 로그인 처리 실패를 콜백 페이지의 `error`·고정 `error_description` 으로 보낸다.
+     * 4xx·5xx 구분은 전역 예외 핸들러와 같은 기준([CodedException.errorCode] 의 상태)이다 — provider 통신 실패도 `SocialAuthBizService` 가
+     * 401 로 감싸 [ERROR_LOGIN_FAILED] 가 된다. 4xx 는 warn(원인 코드만), 5xx 와 업무 예외가 아닌 예외는 error + 스택.
+     */
+    private fun redirectLoginFailure(response: HttpServletResponse, provider: SocialProvider, e: Exception) {
+        val clientError = e is CodedException && e.errorCode.status in 400..499
+        val (error, description) =
+            when {
+                e is SocialAccountNotLinkedException -> ERROR_NOT_LINKED to DESCRIPTION_NOT_LINKED
+                clientError -> ERROR_LOGIN_FAILED to DESCRIPTION_LOGIN_FAILED
+                else -> ERROR_SERVER to DESCRIPTION_SERVER
+            }
+        if (clientError) {
+            log.warn("소셜 로그인 콜백 실패: provider={}, error={}", provider, error)
+        } else {
+            log.error("소셜 로그인 콜백 처리 오류: provider={}", provider, e)
+        }
+        redirectToCallbackError(response, error, description)
     }
 
     /** 데모 콜백으로 오류 리다이렉트 — 값 하나에 인코딩 한 번(provider 가 준 &·#·공백이 쿼리 구분자로 새지 않게). */

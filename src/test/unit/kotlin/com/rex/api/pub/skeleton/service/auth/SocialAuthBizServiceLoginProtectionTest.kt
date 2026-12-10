@@ -8,12 +8,14 @@ import com.rex.api.pub.skeleton.dto.auth.SocialUserInfo
 import com.rex.api.pub.skeleton.dto.auth.TokenResponseDto
 import com.rex.api.pub.skeleton.dto.auth.UserDto
 import com.rex.api.pub.skeleton.dto.auth.UserSocialAccountDto
+import com.rex.api.pub.skeleton.enums.ErrorCode
 import com.rex.api.pub.skeleton.enums.auth.MfaOrigin
 import com.rex.api.pub.skeleton.enums.auth.SocialProvider
 import com.rex.api.pub.skeleton.enums.auth.UserStatus
 import com.rex.api.pub.skeleton.exception.auth.AccountLockedException
 import com.rex.api.pub.skeleton.exception.auth.AuthenticationException
 import com.rex.api.pub.skeleton.exception.auth.ForbiddenException
+import com.rex.api.pub.skeleton.exception.auth.SocialAccountNotLinkedException
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserEntityService
 import com.rex.api.pub.skeleton.persistence.jpa.service.auth.UserSocialAccountEntityService
 import com.rex.api.pub.skeleton.service.audit.AuditBizService
@@ -135,6 +137,18 @@ class SocialAuthBizServiceLoginProtectionTest : BehaviorSpec({
                 shouldThrow<AuthenticationException> { service.socialLogin(SocialProvider.GOOGLE, "code", null, "WEB", "agent", ip, MfaOrigin.API_SOCIAL) }
             exception.message shouldBe "소셜 인증에 실패했습니다."
             exception.cause shouldBe upstream
+        }
+    }
+
+    Given("SP-6 연동되지 않은 소셜 계정") {
+        every { userSocialAccountEntityService.getByProviderAndProviderId("GOOGLE", "g-1") } returns null
+
+        Then("SocialAccountNotLinkedException(401 UNAUTHORIZED_ERROR) — 세션을 만들지 않고 실패 감사를 남긴다") {
+            val exception =
+                shouldThrow<SocialAccountNotLinkedException> { service.socialLogin(SocialProvider.GOOGLE, "code", null, "WEB", "agent", ip, MfaOrigin.API_SOCIAL) }
+            exception.errorCode shouldBe ErrorCode.UNAUTHORIZED_ERROR
+            verify(exactly = 0) { mfaChallengeBizService.afterFirstFactor(any(), any(), any(), any(), any(), any()) }
+            verify(exactly = 1) { auditBizService.logSocialLoginFailure("GOOGLE", "g-1", ip, "agent", "연동되지 않은 소셜 계정") }
         }
     }
 })
