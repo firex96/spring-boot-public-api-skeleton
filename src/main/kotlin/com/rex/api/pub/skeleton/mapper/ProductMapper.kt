@@ -4,7 +4,6 @@ import com.rex.api.pub.skeleton.client.core.response.ProductResponse
 import com.rex.api.pub.skeleton.config.MapstructConfiguration
 import com.rex.api.pub.skeleton.dto.ProductDto
 import com.rex.api.pub.skeleton.model.ProductModel
-import com.rex.api.pub.skeleton.persistence.jdbc.entity.main.ProductJdbcEntity
 import com.rex.api.pub.skeleton.persistence.jpa.entity.main.ProductJpaEntity
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
@@ -12,8 +11,6 @@ import org.mapstruct.Mapping
 @Mapper(config = MapstructConfiguration::class)
 interface ProductMapper {
     fun toDto(entity: ProductJpaEntity): ProductDto
-
-    fun toDto(entity: ProductJdbcEntity): ProductDto
 
     fun toModel(dto: ProductDto): ProductModel
 

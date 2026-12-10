@@ -144,7 +144,7 @@ SPRING_PROFILES_ACTIVE=aws AWS_SECRET_ID=… ./gradlew bootRun
                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Repository                                │
-│  - JPA Repository 또는 JDBC Template                             │
+│  - JPA Repository 또는 JDBC Repository                           │
 │  - 순수 데이터 접근만 담당                                        │
 │  위치: persistence/jpa/repository/, persistence/jdbc/repository/ │
 └─────────────────────────────────────────────────────────────────┘
@@ -273,8 +273,7 @@ com.rex.api.pub.skeleton/
 │   │   ├── repository/      # JPA Repository
 │   │   └── service/         # JPA EntityService (auth/ · oauth2/)
 │   └── jdbc/
-│       ├── entity/          # JDBC Entity
-│       ├── repository/      # JDBC Repository
+│       ├── repository/      # JDBC Repository (클래스 형태 — Spring Data JDBC 인터페이스를 두면 그 매핑 대상을 entity/ 에)
 │       └── service/         # JDBC EntityService
 ├── exception/               # 커스텀 예외
 ├── filter/                  # HTTP 필터
@@ -287,7 +286,7 @@ com.rex.api.pub.skeleton/
 
 1. **Multi-Datasource Architecture**: MySQL 스키마 2개 동시 지원 (main @Primary — 업무 예제·수동 DDL, auth — 인증·인가·Flyway) — 각각 read/write 분리
 
-2. **Dual Persistence Strategy**: JPA + JDBC Template 병행 사용
+2. **Dual Persistence Strategy**: JPA + JDBC `~JdbcRepository` 병행 사용 (형태는 `.claude/rules/conventions.md` 「데이터베이스」 4)
    - JPA: 표준 CRUD 작업
    - JDBC: 복잡한 쿼리
 
