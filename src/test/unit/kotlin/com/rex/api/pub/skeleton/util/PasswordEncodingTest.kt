@@ -31,10 +31,11 @@ class PasswordEncodingTest : BehaviorSpec({
             encoder.matchesUserPassword("a".repeat(72) + "b", stored) shouldBe false
         }
 
-        Then("72바이트를 넘는 입력은 PasswordEncoder.matches 를 부르지 않는다, 해시가 없으면 불일치") {
+        Then("72바이트를 넘는 입력은 PasswordEncoder.matches 를 부르지 않는다, 해시가 없거나 비면 불일치") {
             val spy = mockk<PasswordEncoder>(relaxed = true)
             spy.matchesUserPassword("a".repeat(73), "hash") shouldBe false
             spy.matchesUserPassword("a", null) shouldBe false
+            spy.matchesUserPassword("a", "") shouldBe false
             verify(exactly = 0) { spy.matches(any(), any()) }
         }
     }

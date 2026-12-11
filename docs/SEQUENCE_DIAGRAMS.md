@@ -338,6 +338,7 @@ sequenceDiagram
     participant Client
     participant JwtAuthFilter
     participant JwtTokenBizService
+    participant AuthBizService
     participant SessionCacheBizService
     participant PermissionJdbcEntityService
     participant SecurityContext
@@ -357,11 +358,12 @@ sequenceDiagram
     JwtTokenBizService-->>JwtAuthFilter: Claims(userId, sessionId, groups)
 
     Note over JwtAuthFilter: 세션 검증
-    JwtAuthFilter->>SessionCacheBizService: validateSession(sessionId)
+    JwtAuthFilter->>AuthBizService: validateSession(sessionId)
+    AuthBizService->>SessionCacheBizService: getSession(sessionId)
     SessionCacheBizService->>Redis: GET session:{sessionId}
 
     alt Cache Hit
-        Redis-->>SessionCacheBizService: SessionDto
+        Redis-->>SessionCacheBizService: SessionInfo
     else Cache Miss
         Redis-->>SessionCacheBizService: null
         SessionCacheBizService->>DB: SELECT * FROM user_sessions
@@ -378,7 +380,8 @@ sequenceDiagram
         SessionCacheBizService->>Redis: SET session:{sessionId}<br/>TTL: token_expiry
     end
 
-    SessionCacheBizService-->>JwtAuthFilter: SessionDto (revoked=false)
+    SessionCacheBizService-->>AuthBizService: SessionInfo
+    AuthBizService-->>JwtAuthFilter: SessionInfo (revoked=false)
 
     Note over JwtAuthFilter: SecurityContext 설정
     JwtAuthFilter->>SecurityContext: setAuthentication(<br/>userId, groups, permissions)
@@ -567,12 +570,16 @@ sequenceDiagram
     participant AdminUserController
     participant UserAccessMappingService
     participant AuthorizationBizService
+    participant SessionCacheBizService
     participant PermissionJdbcEntityService
     participant DB
 
     Client->>AdminUserController: GET /admin/users/{userId}/permissions
     AdminUserController->>UserAccessMappingService: getAllUserPermission(userId)
     UserAccessMappingService->>AuthorizationBizService: getAllUserPermission(userId)
+
+    AuthorizationBizService->>SessionCacheBizService: getSessionByUserId(userId)
+    Note over SessionCacheBizService: 캐시가 비어 있으면 DB 세션으로 채운다 (반환값은 쓰지 않음)
 
     Note over AuthorizationBizService: 사용자 권한 조회 (단일 JOIN)
     AuthorizationBizService->>PermissionJdbcEntityService: getAllByUserId(userId)

@@ -71,6 +71,7 @@ class PasswordByteLengthIntegrationTest(
                     content = json.writeValueAsString(mapOf("currentPassword" to password, "newPassword" to "b".repeat(73)))
                 }.andReturn().response
             response.status shouldBe 400
+            json.readTree(response.contentAsString)["code"].asString() shouldBe "NOT_VALID_ERROR"
             login(loginId, password).status shouldBe 200
         }
     }

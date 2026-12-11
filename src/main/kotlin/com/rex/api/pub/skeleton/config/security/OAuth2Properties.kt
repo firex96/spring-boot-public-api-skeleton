@@ -33,11 +33,13 @@ data class OAuth2Properties(
 
         /** `/` 하나로 시작하는 이 서버 경로면 그 path(쿼리·fragment 제외), 아니면 null. */
         fun serverPathOf(url: String): String? =
-            url.takeIf { it.startsWith("/") && !it.startsWith("//") }?.let { UriComponentsBuilder.fromUriString(it).build().path }
+            url.takeIf { it.startsWith("/") && !it.startsWith("//") && '\\' !in it }?.let { UriComponentsBuilder.fromUriString(it).build().path }
 
-        /** 형식 검증 — 어기면 기동 실패. 비어 있지 않고, http(s) 절대 URL 이거나 `/` 하나로 시작하는 이 서버 경로(`..`·와일드카드 없음). */
+        /** 형식 검증 — 어기면 기동 실패. 비어 있지 않고 공백·역슬래시가 없으며, http(s) 절대 URL 이거나 `/` 하나로 시작하는 이 서버 경로(`..`·와일드카드 없음). */
         private fun validateSocialCallbackPageUrl(url: String) {
             require(url.isNotBlank() && url.none { it.isWhitespace() }) { "oauth2.social-callback-page-url 이 비었거나 공백을 담고 있다: '$url'" }
+            // 브라우저는 \ 를 / 로 바꿔 읽기도 한다 — `/\evil.com` 이 프로토콜 상대 URL 이 된다
+            require('\\' !in url) { "oauth2.social-callback-page-url 에 \\ 를 쓰지 않는다: $url" }
             if (url.startsWith("http://") || url.startsWith("https://")) {
                 val host = runCatching { URI(url).host }.getOrNull()
                 require(!host.isNullOrBlank()) { "oauth2.social-callback-page-url 절대 URL 의 호스트를 읽을 수 없다: $url" }
