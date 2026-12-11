@@ -1,6 +1,6 @@
 package com.rex.api.pub.skeleton.config.persistence
 
-import com.rex.api.pub.skeleton.converter.ProductStatusReadingConverter
+import com.rex.api.pub.skeleton.converter.StringEnumReadingConverterFactory
 import com.rex.api.pub.skeleton.converter.StringEnumWritingConverter
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.context.annotation.Bean
@@ -37,7 +37,7 @@ class MainJdbcConfiguration {
     @Bean
     fun jdbcCustomConversions(): JdbcCustomConversions = JdbcCustomConversions(
         listOf(
-            ProductStatusReadingConverter(),
+            StringEnumReadingConverterFactory(),
             StringEnumWritingConverter(),
         ),
     )

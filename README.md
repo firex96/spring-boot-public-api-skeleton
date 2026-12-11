@@ -179,7 +179,7 @@ Controller 는 **MappingService 만** 주입받는다. BizService 를 직접 주
 
 **`@Async` 도 같은 프록시 규칙이다** — 같은 클래스 안 호출은 동기로 돈다. 비동기는 별도 빈으로 나눈다(`.claude/rules/conventions.md` 「데이터베이스」 3).
 
-**문자열 값을 갖는 Enum 은 `StringEnum` 인터페이스를 구현한다.** JPA 영속화는 `AbstractStringEnumConverter`, 역변환은 `StringEnumUtil.fromValue()` 를 쓴다. `name()` 을 DB 값으로 쓰지 않는다 — 이름을 바꾸면 데이터가 깨진다.
+**문자열 값을 갖는 Enum 은 `StringEnum` 인터페이스를 구현한다.** JPA 영속화는 `AbstractStringEnumConverter`, 역변환은 `StringEnumUtil.fromValue()` 를 쓴다. JDBC 는 `StringEnumReadingConverterFactory`(읽기)·`StringEnumWritingConverter`(쓰기)를 `jdbcCustomConversions()` 에 한 번 등록하고, enum 마다 변환기를 만들지 않는다. `name()` 을 DB 값으로 쓰지 않는다 — 이름을 바꾸면 데이터가 깨진다.
 
 **업무 예외는 `CodedException` 을 상속하고, HTTP 상태와 오류 코드는 `ErrorCode` 하나가 정한다.** 새 오류는 `ErrorCode` 에 항목을 추가하고 `throw CodedException(ErrorCode.X)` 로 던진다. `GlobalExceptionHandler` 는 `CodedException` 하나로 받으며, 응답 본문 모양이나 노출 정책이 다른 예외만 전용 핸들러를 둔다. 오류 응답의 문구 필드에는 사용자에게 보여도 되는 문장만 싣는다 — 업무 예외 4xx 는 예외 메시지(하위 예외·외부 응답 문구를 합치지 않는다), 검증 실패는 필드별 검증 메시지, 그 밖은 고정 문장이고 내부 상세는 로그에 남긴다. 전용 핸들러가 없는 Spring 예외(405·406·413·415·503 등)는 그 HTTP 상태와 그 상태의 코드로 응답하고, 코드가 없는 상태는 4xx 400·5xx 500 코드와 그 상태로 낮춘다. 예외를 삼키지 않는다. JDK `IllegalArgumentException`·`NoSuchElementException`·`IllegalStateException` 으로 응답 상태를 정하지 않는다 — 클라이언트 입력 오류는 업무 예외로 던지고, JDK 예외는 내부 불변식 위반(500)이다. 검출 `ExceptionConventionTest`.
 

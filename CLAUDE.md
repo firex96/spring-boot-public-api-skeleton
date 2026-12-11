@@ -453,6 +453,7 @@ enum class UserStatus(override val value: String) : StringEnum {
 ```
 - `StringEnum` 인터페이스 구현
 - JPA: `AbstractStringEnumConverter` 사용
+- JDBC: `StringEnumReadingConverterFactory`(읽기)·`StringEnumWritingConverter`(쓰기)를 `jdbcCustomConversions()` 에 한 번 등록 — enum 마다 변환기를 만들지 않는다
 - 변환: `StringEnumUtil.fromValue()` 사용
 
 ### 8. External API Client Pattern
