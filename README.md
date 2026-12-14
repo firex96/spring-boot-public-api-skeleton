@@ -23,7 +23,7 @@
 | Spring Boot | 4.1.1 |
 | Kotlin | 2.3.21 |
 | Java | 21 |
-| Gradle | 9.3.0 |
+| Gradle | 9.9.4 |
 | ktlint | 1.7.1 |
 | DB | MySQL 8 |
 

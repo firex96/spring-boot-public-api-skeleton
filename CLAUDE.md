@@ -13,6 +13,8 @@ Spring Boot 기반 Public API 스켈레톤 프로젝트입니다.
 
 ## Build and Development Commands
 
+Gradle 버전과 배포 ZIP의 SHA-256은 `gradle/wrapper/gradle-wrapper.properties`에서 관리한다. 현재 버전은 Kotlin 2.3.21의 [공식 완전 지원 범위](https://kotlinlang.org/docs/gradle-configure-project.html)를 넘으므로 변경 시 빌드와 통합 테스트를 다시 확인한다.
+
 CI(`.github/workflows/ci.yml`)에서 외부 액션은 공식 릴리스의 전체 커밋 SHA로 고정하고 버전을 주석에 적는다.
 
 ### Build
