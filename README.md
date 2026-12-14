@@ -293,6 +293,8 @@ SPRING_PROFILES_ACTIVE=gcp GCP_PROJECT_ID=<project> DB_HOST=… java -jar app.wa
 
 ## 빌드·실행
 
+GitHub Actions(`.github/workflows/ci.yml`)에서 외부 액션은 공식 릴리스의 전체 커밋 SHA로 고정하고 버전을 주석에 적는다.
+
 ```bash
 ./gradlew ktlintFormat        # 커밋 전 필수
 ./gradlew ktlintCheck         # 검사만

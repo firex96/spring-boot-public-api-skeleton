@@ -13,6 +13,8 @@ Spring Boot 기반 Public API 스켈레톤 프로젝트입니다.
 
 ## Build and Development Commands
 
+CI(`.github/workflows/ci.yml`)에서 외부 액션은 공식 릴리스의 전체 커밋 SHA로 고정하고 버전을 주석에 적는다.
+
 ### Build
 ```bash
 # Build the project
