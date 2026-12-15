@@ -20,12 +20,14 @@
 
 | 항목 | 버전 |
 |---|---|
-| Spring Boot | 4.1.1 |
-| Kotlin | 2.3.21 |
-| Java | 21 |
+| Spring Boot | 4.2.0 |
+| Kotlin | 2.5.0 |
+| Java | 25 |
 | Gradle | 9.9.4 |
 | ktlint | 1.7.1 |
 | DB | MySQL 8 |
+
+Gradle 9.9.4는 [Kotlin 2.5.0의 공식 완전 지원 범위](https://kotlinlang.org/docs/gradle-configure-project.html)(Gradle 9.8.1까지)를 넘는다. 버전을 바꿀 때 빌드와 통합 테스트를 함께 확인한다.
 
 **여기 적힌 숫자는 빌드 파일이 정본이다.** 어긋나면 `build.gradle.kts` · `gradle-wrapper.properties` 를 따른다. Jackson 등 **Spring Boot BOM 이 관리하는 라이브러리는 여기 적지 않는다** — 확인하려면 `./gradlew dependencies` 를 쓴다.
 
@@ -34,7 +36,8 @@
 ### 1. 사전 준비
 
 ```bash
-sdk list java && sdk use java 21.0.2-tem     # JDK 21
+sdk list java                              # JDK 25 LTS 식별자 확인
+sdk use java 25.0.5.1+2-tem                # 설치한 Temurin 25 식별자로 변경
 ./gradlew --version                           # Gradle 은 wrapper 를 쓴다 — 별도 설치 불필요
 docker info                                   # 로컬 실행(docker compose)과 통합 테스트(Testcontainers)에 쓴다
 ```

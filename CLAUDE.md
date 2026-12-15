@@ -13,7 +13,7 @@ Spring Boot 기반 Public API 스켈레톤 프로젝트입니다.
 
 ## Build and Development Commands
 
-Gradle 버전과 배포 ZIP의 SHA-256은 `gradle/wrapper/gradle-wrapper.properties`에서 관리한다. 현재 버전은 Kotlin 2.3.21의 [공식 완전 지원 범위](https://kotlinlang.org/docs/gradle-configure-project.html)를 넘으므로 변경 시 빌드와 통합 테스트를 다시 확인한다.
+Gradle 버전과 배포 ZIP의 SHA-256은 `gradle/wrapper/gradle-wrapper.properties`에서 관리한다. Gradle 9.9.4는 Kotlin 2.5.0의 [공식 완전 지원 범위](https://kotlinlang.org/docs/gradle-configure-project.html)(Gradle 9.8.1까지)를 넘으므로 변경 시 빌드와 통합 테스트를 다시 확인한다.
 
 CI(`.github/workflows/ci.yml`)에서 외부 액션은 공식 릴리스의 전체 커밋 SHA로 고정하고 버전을 주석에 적는다.
 
@@ -309,7 +309,7 @@ com.rex.api.pub.skeleton/
 
 6. **Secret Source Profiles**: 비밀값은 kebab-case 논리 키(`${jwt-secret}`)로만 참조한다. 환경변수 또는 `aws`(Secrets Manager) · `azure`(Key Vault) · `gcp`(Secret Manager) 프로필이 채운다. 세 클라우드 starter 는 `runtimeOnly` 이고 기본 `application.yml` 에서 꺼져 있다
 
-7. **Virtual Threads**: Java 21 가상 스레드 활성화
+7. **Virtual Threads**: Java 25 가상 스레드 활성화
 
 8. **Flyway Database Migration**: DDL/DML 분리 관리
    - 자세한 내용은 아래 "Database Migration" 섹션 참조

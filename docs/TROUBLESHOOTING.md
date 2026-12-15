@@ -32,9 +32,10 @@ e: /path/to/file.kt: Unresolved reference: ...
 # Java 버전 확인
 java -version
 
-# sdkman으로 Java 21 설치
-sdk install java 21.0.2-tem
-sdk use java 21.0.2-tem
+# SDKMAN 목록에서 Temurin 25 LTS 식별자를 확인하고 아래 예시에 적용
+sdk list java
+sdk install java 25.0.5.1+2-tem
+sdk use java 25.0.5.1+2-tem
 
 # Gradle이 올바른 JDK 사용 확인
 ./gradlew -version
